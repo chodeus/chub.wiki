@@ -1,10 +1,15 @@
 ### User Guide
 
 - [Home](Home)
-- [Installation](Installation)
+- **Install**
+  - [Installation](Installation)
+  - [Unraid](Installation-Unraid)
+  - [Bare metal](Installation-Bare-Metal)
+  - [First run](First-Run)
 - [Configuration](Configuration)
 - [Modules](Modules)
-- [UI Guide](UI-Guide)
+- [Kometa integration](Kometa-Integration)
+- [UI guide](UI-Guide)
 - [Webhooks](Webhooks)
 - [Troubleshooting](Troubleshooting)
 - [FAQ](FAQ)

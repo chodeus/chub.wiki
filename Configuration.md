@@ -1,62 +1,240 @@
 # Configuration
 
-CHUB reads a single YAML file on startup: `config.yml`, kept in `${CONFIG_DIR}` (in Docker, that's `/config/config.yml` — i.e. the host folder you mounted as `/config`).
+CHUB reads a single YAML file on startup: `config.yml`, kept under `${CONFIG_DIR}` (inside the Docker container, that's `/config/config.yml`).
 
-You can edit `config.yml` by hand, but the **Settings** pages in the web UI are the easier path — every Settings page writes back through a validated API. If you do hand-edit the file:
+The easiest way to edit is the web UI — every **Settings** page writes back through a validated API. If you hand-edit the file:
 
-- Keep permissions at `0600` — it contains API keys.
-- CHUB revalidates the whole file on startup. If validation fails, CHUB won't start and the container log tells you which field is wrong.
+- Keep permissions at `0600`. It contains API keys.
+- CHUB revalidates the whole file on startup. If validation fails, the container log tells you which field is wrong and CHUB refuses to start.
 
-## What the file looks like
+Per-module config lives on the [Modules](Modules) page, next to each module's description. This page covers the top-level blocks only.
 
-At the top level, `config.yml` has these sections:
+Jump to:
+
+- 🧭 [At a glance — top-level layout](#-at-a-glance--top-level-layout)
+- 📝 [Full example config.yml](#-full-example-configyml)
+- ⚙️ [general](#-general)
+- 🔐 [auth](#-auth)
+- 🔌 [instances](#-instances)
+- ⏰ [schedule](#-schedule)
+- 📣 [notifications](#-notifications)
+- 🎨 [user_interface](#-user_interface)
+- 🔒 [Secret handling](#-secret-handling)
+- 🚨 [If CHUB won't start](#-if-chub-wont-start)
+
+---
+
+## 🧭 At a glance — top-level layout
 
 ```yaml
-schedule:          {}   # when each module runs
-instances:         {}   # your Radarr / Sonarr / Lidarr / Plex connections
-notifications:     {}   # Discord / Email / Apprise per module
 general:           {}   # global toggles
+auth:              {}   # admin user (managed by the UI)
+instances:         {}   # Radarr / Sonarr / Lidarr / Plex connections
+schedule:          {}   # when each module runs
+notifications:     {}   # Discord / Email / Apprise per module
 user_interface:    {}   # theme
-auth:              {}   # your admin user (managed by the UI)
 
-# One section per module
-sync_gdrive:       {}
-unmatched_assets:  {}
+# one section per module — see the Modules page for fields
 poster_renamerr:   {}
 border_replacerr:  {}
+poster_cleanarr:   {}
+labelarr:          {}
+jduparr:           {}
+nohl:              {}
+unmatched_assets:  {}
 upgradinatorr:     {}
 renameinatorr:     {}
-nohl:              {}
-labelarr:          {}
 health_checkarr:   {}
-jduparr:           {}
 nestarr:           {}
-poster_cleanarr:   {}
+sync_gdrive:       {}
 ```
 
-Unused module sections can be omitted entirely — CHUB uses safe defaults for anything missing.
+Anything you omit falls back to safe defaults.
 
-## `general`
+---
 
-Global toggles, shown in **Settings → General**:
+## 📝 Full example `config.yml`
+
+A complete, working example with every top-level block populated and each module enabled minimally. Copy this as a starting point and trim or extend as needed.
+
+```yaml
+general:
+  log_level: info
+  update_notifications: false
+  max_logs: 9
+  webhook_initial_delay: 30
+  webhook_retry_delay: 60
+  webhook_max_retries: 3
+  webhook_secret: ""               # set to require shared secret on inbound webhooks
+  duplicate_exclude_groups: []
+
+auth:
+  username: admin                  # managed by the UI; leave the rest to CHUB
+  password_hash: ""
+  jwt_secret: ""
+  token_expiry_hours: 24
+
+instances:
+  radarr:
+    radarr_main:
+      url: http://radarr:7878
+      api: <radarr-api-key>
+      enabled: true
+  sonarr:
+    sonarr_main:
+      url: http://sonarr:8989
+      api: <sonarr-api-key>
+      enabled: true
+  lidarr:
+    lidarr_main:
+      url: http://lidarr:8686
+      api: <lidarr-api-key>
+      enabled: true
+  plex:
+    plex_main:
+      url: http://plex:32400
+      api: <x-plex-token>
+      enabled: true
+
+schedule:
+  poster_renamerr:
+    type: cron
+    expression: "0 */4 * * *"      # every 4 hours
+  jduparr:
+    type: interval
+    minutes: 720                   # every 12 hours
+  upgradinatorr:
+    type: cron
+    expression: "15 3 * * *"       # daily at 03:15
+
+notifications:
+  main:
+    discord:
+      enabled: true
+      webhook: https://discord.com/api/webhooks/...
+  health_checkarr:
+    email:
+      enabled: true
+      from: chub@example.com
+      to: [you@example.com]
+      smtp_host: smtp.example.com
+      smtp_port: 587
+      username: chub
+      password: <smtp-password>
+
+user_interface:
+  theme: dark                      # light | dark
+
+# --- Modules ---
+# See the Modules page for every field. Examples below are a minimal subset.
+
+poster_renamerr:
+  dry_run: false
+  action_type: hardlink
+  asset_folders: true
+  source_dirs: [/kometa]
+  destination_dir: /posters
+  instances:
+    - radarr_main
+    - sonarr_main
+    - plex_main:
+        library_names: ["Movies", "TV Shows"]
+        add_posters: true
+
+border_replacerr:
+  dry_run: false
+  source_dirs: [/posters]
+  destination_dir: /posters
+  border_width: 26
+  border_colors: ["#ff7300"]
+  holidays:
+    - name: halloween
+      schedule: "10-01:10-31"
+      colors: ["#FF6600", "#000000"]
+
+poster_cleanarr:
+  mode: report
+  plex_path: "/plex-config/Library/Application Support/Plex Media Server/Metadata"
+  instances: [plex_main]
+
+labelarr:
+  mappings:
+    - app_instance: sonarr_main
+      labels: [watched, favorite]
+      plex_instances:
+        - instance: plex_main
+          library_names: ["TV Shows"]
+
+jduparr:
+  hash_database: /config/jduparr.db
+  source_dirs: [/media/movies, /media/tv]
+
+nohl:
+  searches: 10
+  source_dirs:
+    - { path: /media/movies, mode: movie }
+    - { path: /media/tv,     mode: series }
+  instances: [radarr_main, sonarr_main]
+
+unmatched_assets:
+  instances: [radarr_main, sonarr_main, plex_main]
+
+upgradinatorr:
+  instances_list:
+    - instance: radarr_main
+      count: 10
+      tag_name: chub-upgradinatorr
+      ignore_tag: ignore
+      search_mode: upgrade
+
+renameinatorr:
+  rename_folders: true
+  count: 100
+  tag_name: chub-renameinatorr
+  instances: [radarr_main, sonarr_main]
+
+health_checkarr:
+  report_only: false
+  instances: [radarr_main, sonarr_main, lidarr_main]
+
+nestarr:
+  library_mappings:
+    - arr_instance: radarr_main
+      plex_instances:
+        - { instance: plex_main, library_names: [Movies] }
+
+sync_gdrive:
+  gdrive_sa_location: /config/gdrive-sa.json
+  gdrive_list:
+    - id: "<google-drive-folder-id>"
+      location: /posters/gdrive-pull
+```
+
+---
+
+## ⚙️ `general`
+
+Global toggles. All editable from **Settings → General**.
 
 ```yaml
 general:
   log_level: info              # debug | info | warning | error
-  update_notifications: false  # show a banner when a new CHUB release is out
-  max_logs: 9                  # how many rotated log files to keep per module
+  update_notifications: false  # banner when a new CHUB release is out
+  max_logs: 9                  # rotated log files kept per module
   webhook_initial_delay: 30    # seconds to wait after an inbound webhook before acting
   webhook_retry_delay: 60      # seconds between retries
   webhook_max_retries: 3
-  webhook_secret: ""           # empty = webhooks unauthenticated; set to require a shared secret
+  webhook_secret: ""           # empty = unauthenticated; set to require a shared secret
   duplicate_exclude_groups: [] # duplicate group IDs the UI should hide
 ```
 
-If `webhook_secret` is set, every inbound webhook must send `X-Webhook-Secret: <secret>` (or `?secret=<secret>` in the URL). See [Webhooks](Webhooks).
+If `webhook_secret` is set, every inbound webhook must send `X-Webhook-Secret: <secret>` (or `?secret=<secret>`). See [Webhooks](Webhooks).
 
-## `auth`
+---
 
-Managed by the web UI. Don't edit unless you're trying to reset things.
+## 🔐 `auth`
+
+Managed by the web UI. Don't edit unless you're resetting things.
 
 ```yaml
 auth:
@@ -66,9 +244,11 @@ auth:
   token_expiry_hours: 24
 ```
 
-To reset the admin password, see [Installation → Resetting the admin password](Installation#resetting-the-admin-password).
+To reset the admin password, see [First Run → Resetting the admin password](First-Run#resetting-the-admin-password).
 
-## `instances`
+---
+
+## 🔌 `instances`
 
 Your Radarr, Sonarr, Lidarr, and Plex connections. The key under each service is the name you'll reference elsewhere in `config.yml` (`radarr_main`, `sonarr_4k`, etc.).
 
@@ -77,10 +257,6 @@ instances:
   radarr:
     radarr_main:
       url: http://radarr:7878
-      api: <api_key>
-      enabled: true
-    radarr_4k:
-      url: http://radarr-4k:7878
       api: <api_key>
       enabled: true
   sonarr:
@@ -97,13 +273,15 @@ instances:
       api: <x_plex_token>
 ```
 
-For Plex, the `api` field is the `X-Plex-Token`, not your Plex Pass login. Plex has a [short guide](https://support.plex.tv/articles/204059436-finding-an-authentication-token-x-plex-token/) for finding your token.
+**Plex:** the `api` field is the `X-Plex-Token`, not a Plex login. [Finding your token](https://support.plex.tv/articles/204059436-finding-an-authentication-token-x-plex-token/).
 
-**About URLs**: CHUB refuses to connect to cloud-metadata addresses or unrouteable ranges as a safety check. Use a normal IP or hostname your container can resolve — `http://radarr:7878` works if CHUB and Radarr share a Docker network.
+**About URLs:** CHUB refuses to connect to cloud-metadata addresses or unrouteable ranges as a safety check. Use a normal IP or hostname your container can resolve — `http://radarr:7878` works if CHUB and Radarr share a Docker network.
 
-**Testing**: in **Settings → Instances**, each instance has a **Test** button. Run it after adding or editing an entry.
+**Testing:** in **Settings → Instances**, each row has a **Test** button. Run it after adding or editing an entry.
 
-## `schedule`
+---
+
+## ⏰ `schedule`
 
 One entry per module that should run on a schedule. Anything not listed here is manual-only (triggered by you from the dashboard, or by a webhook).
 
@@ -115,16 +293,15 @@ schedule:
   jduparr:
     type: interval
     minutes: 720                # every 12 hours
-  upgradinatorr:
-    type: cron
-    expression: "15 3 * * *"    # daily at 03:15
 ```
 
-`type` is either `cron` (with `expression`) or `interval` (with `minutes`). The **Settings → Schedule** page has a form that writes this for you.
+`type` is either `cron` (with `expression`) or `interval` (with `minutes`). **Settings → Schedule** has a form that writes this for you.
 
-CHUB also runs a built-in system-health probe every 6 hours. You don't configure it.
+A built-in system health probe runs every 6 hours on its own; you don't configure it.
 
-## `notifications`
+---
+
+## 📣 `notifications`
 
 One entry per module that should send notifications, plus an optional `main` entry for global notifications.
 
@@ -156,126 +333,20 @@ notifications:
 
 Discord, Email, and Apprise are supported. Apprise's URL format covers dozens of other services — see the [Apprise README](https://github.com/caronc/apprise#supported-notifications) for the catalog.
 
-## `user_interface`
+---
+
+## 🎨 `user_interface`
 
 ```yaml
 user_interface:
   theme: dark    # light | dark
 ```
 
-This is the server-wide default. Each browser also remembers its own choice, so toggling the theme in the header sticks on that device.
+Server-wide default. Each browser also remembers its own choice, so toggling the theme in the header sticks on that device.
 
-## Module sections
+---
 
-Every module has its own section. See [Modules](Modules) for what each one does and the full set of fields; a few common shapes:
-
-### `poster_renamerr`
-
-```yaml
-poster_renamerr:
-  dry_run: false
-  action_type: copy                     # copy | move | hardlink
-  source_dirs: [/kometa]
-  destination_dir: /posters
-  run_border_replacerr: false
-  run_cleanarr: false
-  report_unmatched_assets: false
-  instances:
-    - radarr_main
-    - sonarr_main
-    - plex_main:
-        library_names: ["Movies", "TV Shows"]
-        add_posters: true
-```
-
-### `upgradinatorr`
-
-```yaml
-upgradinatorr:
-  dry_run: false
-  instances_list:
-    - instance: radarr_main
-      count: 10
-      tag_name: chub-upgradinatorr
-      ignore_tag: ignore
-      unattended: false
-      search_mode: upgrade       # upgrade | missing | cutoff
-```
-
-### `border_replacerr`
-
-```yaml
-border_replacerr:
-  source_dirs: [/posters]
-  destination_dir: /posters
-  border_width: 26
-  border_colors: ["#ff7300"]
-  holidays:
-    - name: halloween
-      schedule: "10-01:10-31"
-      colors: ["#FF6600", "#000000"]
-```
-
-### `labelarr`
-
-```yaml
-labelarr:
-  mappings:
-    - app_instance: sonarr_main
-      labels: [watched, favorite]
-      plex_instances:
-        - instance: plex_main
-          library_names: ["TV Shows"]
-```
-
-### `sync_gdrive`
-
-CHUB pulls posters from Google Drive using `rclone` under the hood. You have two options for authenticating:
-
-- **Service account JSON** (recommended) — one file, no browser prompts, survives forever.
-- **OAuth client + token** — involves a browser consent step; fine if you already have one.
-
-**YAML (service account path)**
-
-```yaml
-sync_gdrive:
-  dry_run: false
-  gdrive_sa_location: /config/gdrive-sa.json
-  gdrive_list:
-    - id: "<google-drive-folder-id>"
-      location: /posters/gdrive-pull
-```
-
-**YAML (OAuth path)**
-
-```yaml
-sync_gdrive:
-  dry_run: false
-  client_id: "<oauth-client-id>"
-  client_secret: "<oauth-client-secret>"
-  token: "<rclone-token-json>"
-  gdrive_list:
-    - id: "<google-drive-folder-id>"
-      location: /posters/gdrive-pull
-```
-
-#### Creating a Google service account
-
-The one-time setup, straight from Google Cloud:
-
-1. Go to the [Google Cloud Console](https://console.cloud.google.com/).
-2. Pick or create a project (you need one to own the service account).
-3. Open **IAM & Admin → Service Accounts**.
-4. Click **Create Service Account**. Fill in a name and an ID — anything that identifies this client.
-5. Click **Create and Continue**. Steps 2 and 3 (roles, grants) are optional — skip them.
-6. From the service account's **Actions → Manage Keys**, click **Add Key → Create new key → JSON**.
-7. Save the JSON file somewhere CHUB can read — typically `$CONFIG_DIR/gdrive-sa.json` so it's inside the `/config` bind mount.
-8. Set `gdrive_sa_location` in `sync_gdrive` to the in-container path (e.g. `/config/gdrive-sa.json`).
-9. Share each Google Drive folder you want CHUB to read *with the service account's email address* (shown on the SA detail page). Without this step, the SA can authenticate but won't see anything.
-
-If you ever need to revoke access, delete the key from **Manage Keys** in the Cloud Console — CHUB will fail the next sync and you can swap in a new one.
-
-## How secrets are handled
+## 🔒 Secret handling
 
 When CHUB returns your config to the UI, it replaces these fields with `********` so they don't leak into browser storage or screenshots:
 
@@ -283,14 +354,16 @@ When CHUB returns your config to the UI, it replaces these fields with `********
 - `access_token`, `refresh_token`, `token`, `client_secret`
 - `password_hash`, `jwt_secret`, `webhook_secret`
 
-When you save the config back through the UI, any field still equal to `********` is kept as-is — so editing non-sensitive fields in the UI won't wipe your API keys.
+When you save config back through the UI, any field still equal to `********` is kept as-is — so editing non-sensitive fields won't wipe your API keys.
 
-## If CHUB won't start because of a bad config
+---
 
-The container log prints which field failed validation. Either fix the field or remove the bad section and restart — CHUB will fall back to defaults for anything missing.
+## 🚨 If CHUB won't start
+
+The container log prints which field failed validation. Either fix the field or remove the bad section and restart — CHUB falls back to defaults for anything missing.
 
 ```bash
 docker compose logs chub
 ```
 
-See [Troubleshooting](Troubleshooting) for more.
+See [Troubleshooting](Troubleshooting) for common failures.

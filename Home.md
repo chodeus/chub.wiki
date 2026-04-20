@@ -14,21 +14,20 @@ CHUB is a self-hosted web app that keeps a Plex library tidy. Point it at your R
 
 You run it in Docker, open it in a browser, configure it once, and then let it work on a schedule.
 
-## Where to start
+## 🚀 Where to start
 
-If you're installing for the first time, follow these three pages in order:
+If you're installing for the first time, follow these in order:
 
-1. **[Installation](Installation)** — get CHUB running in Docker (10 minutes).
-2. **[Configuration](Configuration)** — connect Radarr / Sonarr / Plex and pick the modules you want.
-3. **[Modules](Modules)** — read the one-line summary for each module and decide which ones to turn on.
+1. **[Installation](Installation)** — get CHUB running in Docker (10 minutes). Unraid and bare-metal alternatives: [Unraid](Installation-Unraid) · [Bare metal](Installation-Bare-Metal).
+2. **[First Run](First-Run)** — admin user, instance connections, module enablement, schedule.
+3. **[Modules](Modules)** — pick which chores you want, with a YAML snippet for each.
 
-If CHUB is already running, jump to:
+Once CHUB is running:
 
 - **[UI Guide](UI-Guide)** — what every page in the app does.
-- **[Webhooks](Webhooks)** — wire Sonarr/Radarr/Tautulli to trigger CHUB automatically.
-- **[Troubleshooting](Troubleshooting)** — fixes for the things that usually go wrong.
-- **[FAQ](FAQ)** — short answers to common questions.
-- **[Credits](Credits)** — DAPS lineage and third-party thanks.
+- **[Kometa integration](Kometa-Integration)** — align Kometa + `poster_renamerr` so posters flow end-to-end.
+- **[Webhooks](Webhooks)** — trigger CHUB from Sonarr / Radarr / Tautulli.
+- **[Troubleshooting](Troubleshooting)** · **[FAQ](FAQ)** · **[Credits](Credits)**.
 
 Scripting against CHUB or extending it? See the **[Developer Guide](Developer-Guide)**.
 
