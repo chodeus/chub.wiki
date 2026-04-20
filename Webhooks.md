@@ -58,21 +58,7 @@ Tip: CHUB's **Settings → Webhooks** page generates ready-to-paste URLs with th
 
 ## Origin tracking
 
-Every webhook-created job records who called it:
-
-```json
-{
-  "origin": {
-    "source": "webhook",
-    "endpoint": "poster/add",
-    "client_host": "192.168.1.42",
-    "event_type": "OnImport",
-    "user_agent": "Sonarr/4.0.0"
-  }
-}
-```
-
-Aggregate view: `GET /api/jobs/webhook-origins?days=7`. You'll see a count per `(client_host, endpoint, event_type)` combination — handy for spotting noisy integrations or unexpected callers.
+Every webhook-created job records who called it — the source host, the endpoint hit, the event type, and the user agent. **Settings → Webhooks → Recent origins** shows a rollup of the last 7 days: useful for spotting a noisy integration or catching an unexpected caller.
 
 ## Retry behaviour
 

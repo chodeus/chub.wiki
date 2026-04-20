@@ -8,7 +8,7 @@ A self-hosted web app that keeps a Plex library tidy. Point it at Radarr, Sonarr
 
 ### How is it different from DAPS?
 
-Same module set, different direction. CHUB is a fork of [DAPS](https://github.com/Drazzilb08/daps) with a refreshed UI, cooperative cancellation on 11 of the 12 modules, live updates via server-sent events, inline metadata editing with an audit trail, duplicate resolution, 6-hour system-health snapshots, token-bucket login rate limiter, SSRF guard, and expanded log redaction. See [Credits](Credits) for the full list.
+Same module set, different direction. CHUB is a fork of [DAPS](https://github.com/Drazzilb08/daps) with a refreshed UI, live status updates, inline metadata editing with an audit trail, duplicate resolution, and tightened-up security. See [Credits](Credits) for the full list.
 
 ### Can I migrate my DAPS install to CHUB?
 
@@ -16,7 +16,7 @@ No. CHUB is a clean break — no data migration, no compatibility shims. Pull `g
 
 ### Is CHUB safe to expose on the public internet?
 
-**Not directly.** CHUB is built for a private network — LAN or VPN. It has built-in auth (bcrypt + JWT), a login rate limiter, and SSRF protection, but no WAF, IP allow-list, or DDoS mitigation. For remote access, put it behind a reverse proxy with TLS plus a second auth layer (Authelia, Authentik, Cloudflare Access, etc.).
+**Not directly.** CHUB is built for a private network — LAN or VPN. It has built-in login and rate limiting, but nothing to defend against a determined attacker. For remote access, put it behind a reverse proxy with TLS plus a second auth layer (Authelia, Authentik, Cloudflare Access, etc.).
 
 ### How do I reset the admin password?
 
@@ -40,26 +40,20 @@ Yes for `upgradinatorr` — full album search, artist grouping, and all three se
 
 ### How do I run a module right now instead of waiting for the schedule?
 
-From the UI: **Dashboard → New run**, pick the module, **Run**.
-
-From the API: `POST /api/modules/{name}/execute`.
+**Dashboard → New run**, pick the module, **Run**.
 
 ### How do I stop a running module?
 
-From the UI: **Settings → Jobs → click the running job → Cancel**.
-
-From the API: `DELETE /api/modules/{name}/execution/{job_id}`.
-
-Cancellation is cooperative — the module has to check a cancel flag in its loop. 11 of the 12 modules do: `poster_renamerr`, `poster_cleanarr`, `labelarr`, `jduparr`, `nohl`, `unmatched_assets`, `upgradinatorr`, `renameinatorr`, `health_checkarr`, `nestarr`, `sync_gdrive`. `border_replacerr` doesn't yet — if you start a big run you have to restart the container to stop it.
+**Settings → Jobs → click the running job → Cancel**. Every module except `border_replacerr` stops cleanly within a few seconds. To interrupt `border_replacerr`, restart the container.
 
 ### Where does CHUB keep its data?
 
-Everything under `${CONFIG_DIR}` (default `/config` inside the container):
+Everything lives under whatever folder you mounted to `/config` in Docker:
 
-- `config.yml` — YAML config
-- `chub.db` — SQLite database (users, jobs, media cache, edit history, health snapshots, poster cache)
+- `config.yml` — your settings
+- `chub.db` — the database (users, jobs, media, poster index, edit history)
 - `logs/` — per-module log files
-- `backups/` — zips from `POST /api/backup`
+- `backups/` — backup zips
 
 Your poster and media trees live on the volumes you mount separately.
 
@@ -67,8 +61,8 @@ Your poster and media trees live on the volumes you mount separately.
 
 Two options:
 
-1. From the UI (or API): `POST /api/backup` returns a zip of `config.yml` + `chub.db`. It's also written to `$CONFIG_DIR/backups/`.
-2. Filesystem: stop the container (for SQLite consistency), `tar` the config directory, restart.
+1. **From the UI:** Settings → Backup → **Create backup**. Downloads a zip of your config and database; a copy is also kept under `backups/` in your config folder.
+2. **From the filesystem:** stop the container, copy the whole config folder somewhere safe, start it back up.
 
 ### How do I update?
 
@@ -85,7 +79,7 @@ Yes. Multi-instance support is optional — configure only the instances you act
 
 ### Does CHUB have an API key for integrations?
 
-No dedicated API-key system. Use the JWT from `POST /api/auth/login` as a bearer token; bump `auth.token_expiry_hours` if you need long-lived automation. For inbound webhooks, use `general.webhook_secret` instead.
+There's no separate API key. For inbound webhooks from Sonarr/Radarr/Tautulli, set `general.webhook_secret` in `config.yml` (or in **Settings → General**). If you want to script against CHUB itself, see the [Developer Guide](Developer-Guide).
 
 ### Do I need both Kometa and CHUB?
 
@@ -101,9 +95,4 @@ The image runs as `dockeruser`, with UID/GID set via `PUID`/`PGID` env vars. The
 
 ### How do I contribute?
 
-1. Open an issue first for anything non-trivial.
-2. Fork, branch, PR against `main`.
-3. Run linters (`ruff` for Python, `eslint` for JS) and build the frontend (`npm run build`) before pushing.
-4. Keep PRs focused — one feature per PR.
-
-Small fixes can skip the issue step.
+See the [Developer Guide](Developer-Guide) for the contributing checklist and local dev setup.

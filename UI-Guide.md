@@ -109,7 +109,7 @@ Combined log viewer. The left rail lists modules; the right panel tails the sele
 - Auto-scroll toggle
 - Download the full file
 
-All output is scrubbed server-side: JWTs, Bearer tokens, API keys, Plex tokens, OAuth and webhook secrets, Discord webhook URLs, AWS keys, and GitHub tokens are replaced with placeholders before they hit disk.
+Secrets (API keys, tokens, webhook URLs, etc.) are automatically replaced with placeholders before anything is written to disk — so log excerpts are safe to paste into issue reports without leaking credentials.
 
 ## Conventions
 
@@ -120,7 +120,3 @@ All output is scrubbed server-side: JWTs, Bearer tokens, API keys, Plex tokens, 
 **Responsive.** Below 768px the sidebar collapses to a drawer and grids reduce to one or two columns.
 
 **Navigation shortcuts.** `/` redirects to `/dashboard`; `/media` redirects to `/media/search`; `/poster` redirects to `/poster/search/gdrive`. Unknown URLs bounce to the dashboard.
-
-## Theme notes
-
-CHUB's visual system is indigo-led and RoomSketch-inspired. The light theme leads with `#463fbc`; the dark theme shifts to `#8767f7`. Display type is Manrope, body type is Inter. The sidebar uses a deep indigo-black with small-caps section dividers. Dashboard accents use five pastel badge palettes (rose, sky, lavender, peach, lime).

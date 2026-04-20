@@ -67,7 +67,7 @@ From **Settings → Instances**, click **Test** on the failing instance. Common 
 - **Connection refused** — URL or port wrong. `http://radarr:7878` only works if both containers are on the same Docker network.
 - **Timeout** — the ARR isn't running or there's a firewall between them. Confirm from inside the CHUB container: `docker compose exec chub curl -sS <url>/api/v3/system/status -H 'X-Api-Key: <key>'`.
 - **403 / 401** — wrong API key. Copy it fresh from the ARR's **Settings → General → Security**.
-- **SSRF-blocked** — your URL resolves to a reserved / cloud-metadata / link-local IP range. Use a routable IP or hostname.
+- **"URL blocked by network safety check"** — your URL resolves to a cloud-metadata or reserved internal range (a safety check, not a bug). Use a normal routable IP or hostname.
 
 ### Plex returns 401
 
@@ -107,7 +107,7 @@ Likely causes:
 
 ### `jduparr` runs forever
 
-It's hashing your whole library. On a large tree the first run takes hours. Subsequent runs are incremental because CHUB persists hashes to `hash_database`. To cancel: **Settings → Jobs → Cancel** (or `DELETE /api/modules/jduparr/execution/{job_id}`) — it will stop at the next file boundary.
+It's hashing your whole library. The first run on a large tree takes hours; every run after that is fast because CHUB remembers what it hashed last time. To stop mid-run, go to **Settings → Jobs → Cancel** — it'll stop at the next file boundary.
 
 ### `sync_gdrive` fails with "invalid path"
 
@@ -132,11 +132,11 @@ Also check that `plex_path` is a filesystem path to the Plex `Metadata/` directo
 
 ### Thumbnails are slow on first view
 
-`GET /api/posters/{id}/thumbnail` generates and caches a JPEG thumbnail on demand. The first hit is slow; subsequent hits are fast. To pre-warm a whole library, trigger `POST /api/posters/backfill-dimensions` and then open the posters page.
+CHUB generates thumbnails on demand and caches them — the first view of a poster is slow, every view after that is instant. To pre-warm a whole library, click **Backfill dimensions** on the poster stats page and then browse the posters section.
 
 ### Low-resolution filter returns nothing
 
-It needs `width` / `height` on each poster. Run `POST /api/posters/backfill-dimensions` (or click **Backfill dimensions** on the poster stats page) once and it'll populate the columns.
+CHUB needs to know each poster's size before the filter can match. Click **Backfill dimensions** on the poster stats page — it fills in the missing dimensions and the filter starts working.
 
 ## Database
 
@@ -146,13 +146,7 @@ SQLite allows exactly one writer. You'll see this briefly during concurrent canc
 
 ### Database is huge
 
-Run the retention endpoint:
-
-```
-DELETE /api/jobs/old?days=30
-```
-
-The scheduler also auto-prunes `system_health_snapshots` older than 30 days on every 6-hour tick.
+From **Settings → Jobs**, use the bulk action to purge completed jobs older than 30 days. Health snapshots older than 30 days are pruned automatically on the next 6-hour tick.
 
 ## Webhooks
 
@@ -176,7 +170,7 @@ Lower `general.max_logs` (default 9 rotated files per module). Old rotations are
 
 ### Log redaction ate a value I actually needed
 
-The redaction filter only replaces known secret patterns (JWTs, Bearer tokens, API keys, Plex tokens, OAuth/webhook secrets, Discord webhook URLs, AWS keys, GitHub tokens). False positives should be rare — if it redacted something it shouldn't have, file an issue with the offending pattern.
+CHUB automatically redacts things that look like secrets (tokens, API keys, webhook URLs). False positives should be rare — if it scrubbed something that wasn't a secret, open an issue with the pattern it caught.
 
 ## Still stuck?
 

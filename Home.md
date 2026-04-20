@@ -28,8 +28,9 @@ If CHUB is already running, jump to:
 - **[Webhooks](Webhooks)** — wire Sonarr/Radarr/Tautulli to trigger CHUB automatically.
 - **[Troubleshooting](Troubleshooting)** — fixes for the things that usually go wrong.
 - **[FAQ](FAQ)** — short answers to common questions.
-- **[API](API)** — REST endpoints if you want to automate from scripts.
 - **[Credits](Credits)** — DAPS lineage and third-party thanks.
+
+Scripting against CHUB or extending it? See the **[Developer Guide](Developer-Guide)**.
 
 ## What CHUB does for you
 
@@ -44,7 +45,7 @@ If CHUB is already running, jump to:
 ## What CHUB is not
 
 - **Not a replacement for Kometa.** Kometa manages Plex metadata and collections; CHUB manages poster files and media chores. They complement each other.
-- **Not for public internet exposure.** CHUB has built-in login, rate limiting, and SSRF protection, but no WAF or DDoS protection. Keep it on a LAN or behind a VPN / reverse proxy.
+- **Not for public internet exposure.** CHUB has built-in login and rate limiting, but no WAF or DDoS protection. Keep it on a LAN or behind a VPN / reverse proxy.
 - **Not a DAPS upgrade.** CHUB is a fork of [DAPS](https://github.com/Drazzilb08/daps) with a refreshed UI and extra audit work. There's no data migration — it's a clean install. See [Credits](Credits).
 
 ## Screenshots

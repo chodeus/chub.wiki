@@ -99,7 +99,7 @@ instances:
 
 For Plex, the `api` field is the `X-Plex-Token`, not your Plex Pass login. Plex has a [short guide](https://support.plex.tv/articles/204059436-finding-an-authentication-token-x-plex-token/) for finding your token.
 
-**About URLs**: CHUB blocks outbound calls to reserved / cloud-metadata / link-local ranges (this is the SSRF guard — it prevents a misconfigured URL from probing sensitive internal endpoints). Use a routable IP or a hostname your container can resolve. `http://radarr:7878` works if CHUB and Radarr share a Docker network.
+**About URLs**: CHUB refuses to connect to cloud-metadata addresses or unrouteable ranges as a safety check. Use a normal IP or hostname your container can resolve — `http://radarr:7878` works if CHUB and Radarr share a Docker network.
 
 **Testing**: in **Settings → Instances**, each instance has a **Test** button. Run it after adding or editing an entry.
 
