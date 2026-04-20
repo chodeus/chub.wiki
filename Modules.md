@@ -101,9 +101,9 @@ Below, each module has four quick sections: what it does, what to configure, whe
 
 ## `nestarr`
 
-**What it does.** Moves items between split Plex libraries (e.g. a "Movies" and a "Movies 4K" library) based on ARR path mappings. Reads an item's path from the ARR, translates it into its Plex path, and tells Plex which library it belongs in.
+**What it does.** Scans for two kinds of library problems and *reports* them — it never moves or deletes anything. First, it compares your ARR (Radarr / Sonarr / Lidarr) cache against Plex and flags mismatches (items in an ARR that haven't landed in Plex, and items in Plex that aren't tracked by any ARR). Second, it detects **nested paths** — tracked media whose folder sits inside another tracked item's folder, which usually means a botched import. You get the list; you decide what to fix.
 
-**Configure:** `mappings`, each with a `path_mapping` (`arr_prefix` → `plex_prefix`) and a list of Plex libraries.
+**Configure:** nothing required — by default it scans every enabled ARR and Plex instance. Use `library_mappings` to scope it to specific ARR↔Plex library pairs, and `path_mapping` to translate ARR paths into Plex paths when the two systems see the same volume at different mount points.
 
 **Cancellable:** yes.
 
@@ -111,7 +111,7 @@ Below, each module has four quick sections: what it does, what to configure, whe
 
 **What it does.** Pulls poster assets from Google Drive folders into a local directory, using `rclone` under the hood. Supports OAuth tokens or a service-account JSON file.
 
-**Configure:** either (`client_id` + `client_secret` + `token`) or (`gdrive_sa_location`), plus at least one entry in `gdrive_list` (folder ID → local path).
+**Configure:** either (`client_id` + `client_secret` + `token`) or (`gdrive_sa_location`), plus at least one entry in `gdrive_list` (folder ID → local path). Step-by-step guide for creating a Google service account: [Configuration → sync_gdrive](Configuration#sync_gdrive).
 
 **Cancellable:** yes.
 

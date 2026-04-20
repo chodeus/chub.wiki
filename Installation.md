@@ -32,7 +32,7 @@ services:
       - /srv/apps/chub/config:/config
       - /srv/apps/chub/posters:/posters
       - /srv/media:/media
-      - /srv/kometa/assets:/kometa:ro
+      - /srv/kometa/assets:/kometa
     healthcheck:
       test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8000/api/health >/dev/null || exit 1"]
       interval: 30s
@@ -77,7 +77,7 @@ docker run -d \
   -v /srv/apps/chub/config:/config \
   -v /srv/apps/chub/posters:/posters \
   -v /srv/media:/media \
-  -v /srv/kometa/assets:/kometa:ro \
+  -v /srv/kometa/assets:/kometa \
   ghcr.io/chodeus/chub:latest
 ```
 
@@ -94,7 +94,7 @@ No Community Applications template yet. Add CHUB through Unraid's **Docker → A
 | Path `/config` | `/mnt/user/appdata/chub/` |
 | Path `/posters` | your poster tree |
 | Path `/media` | `/mnt/user/Media/` |
-| Path `/kometa` | your Kometa asset folder (read-only) |
+| Path `/kometa` | your Kometa asset folder |
 | Variable `PUID` | `99` |
 | Variable `PGID` | `100` |
 | Variable `UMASK` | `002` |

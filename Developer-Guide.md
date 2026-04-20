@@ -97,7 +97,8 @@ End-user security advice lives in [Configuration](Configuration) and the [FAQ](F
 
 - Passwords hashed with `bcrypt` (cost factor 12), stored in `config.yml` under `auth.password_hash`.
 - JWTs signed with a per-install random `jwt_secret` (regenerated on `--reset-auth`).
-- `AuthMiddleware` in `backend/api/main.py` validates every `/api/*` request except a small exempt set (`/api/auth/*`, `/api/health`, `/api/webhooks/*`).
+- `AuthMiddleware` in `backend/api/main.py` validates every `/api/*` request. Exempt prefixes (no JWT required): `/api/auth/`, `/api/health`, `/api/version`, plus static paths (`/assets/`, `/icons/`, `/img/`, `/posters/`).
+- Webhooks (`/api/webhooks/*`) don't use JWT — they gate on the optional `general.webhook_secret` via the `verify_webhook_secret` FastAPI dependency in `backend/api/webhooks.py`.
 - EventSource streams can't send custom headers, so `/api/modules/events` accepts `?token=<jwt>` as a fallback.
 
 ### Rate limiting

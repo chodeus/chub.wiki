@@ -228,6 +228,53 @@ labelarr:
           library_names: ["TV Shows"]
 ```
 
+### `sync_gdrive`
+
+CHUB pulls posters from Google Drive using `rclone` under the hood. You have two options for authenticating:
+
+- **Service account JSON** (recommended) — one file, no browser prompts, survives forever.
+- **OAuth client + token** — involves a browser consent step; fine if you already have one.
+
+**YAML (service account path)**
+
+```yaml
+sync_gdrive:
+  dry_run: false
+  gdrive_sa_location: /config/gdrive-sa.json
+  gdrive_list:
+    - id: "<google-drive-folder-id>"
+      location: /posters/gdrive-pull
+```
+
+**YAML (OAuth path)**
+
+```yaml
+sync_gdrive:
+  dry_run: false
+  client_id: "<oauth-client-id>"
+  client_secret: "<oauth-client-secret>"
+  token: "<rclone-token-json>"
+  gdrive_list:
+    - id: "<google-drive-folder-id>"
+      location: /posters/gdrive-pull
+```
+
+#### Creating a Google service account
+
+The one-time setup, straight from Google Cloud:
+
+1. Go to the [Google Cloud Console](https://console.cloud.google.com/).
+2. Pick or create a project (you need one to own the service account).
+3. Open **IAM & Admin → Service Accounts**.
+4. Click **Create Service Account**. Fill in a name and an ID — anything that identifies this client.
+5. Click **Create and Continue**. Steps 2 and 3 (roles, grants) are optional — skip them.
+6. From the service account's **Actions → Manage Keys**, click **Add Key → Create new key → JSON**.
+7. Save the JSON file somewhere CHUB can read — typically `$CONFIG_DIR/gdrive-sa.json` so it's inside the `/config` bind mount.
+8. Set `gdrive_sa_location` in `sync_gdrive` to the in-container path (e.g. `/config/gdrive-sa.json`).
+9. Share each Google Drive folder you want CHUB to read *with the service account's email address* (shown on the SA detail page). Without this step, the SA can authenticate but won't see anything.
+
+If you ever need to revoke access, delete the key from **Manage Keys** in the Cloud Console — CHUB will fail the next sync and you can swap in a new one.
+
 ## How secrets are handled
 
 When CHUB returns your config to the UI, it replaces these fields with `********` so they don't leak into browser storage or screenshots:
