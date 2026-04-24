@@ -51,7 +51,7 @@ Scripting against CHUB or extending it? See the **[Developer Guide](Developer-Gu
 
 | Dashboard | Media | Posters |
 | :---: | :---: | :---: |
-| ![Dashboard](images/dashboard-light.png) | ![Media](images/media-search.png) | ![Posters](images/poster-manage.png) |
+| ![Dashboard](images/dashboard-light.png) | ![Media](images/media-search.png) | ![Posters](images/poster-cleanarr.png) |
 
 ## Need help?
 
