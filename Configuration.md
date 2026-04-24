@@ -47,6 +47,7 @@ renameinatorr:     {}
 health_checkarr:   {}
 nestarr:           {}
 sync_gdrive:       {}
+plex_maintenance:  {}
 ```
 
 Anything you omit falls back to safe defaults.

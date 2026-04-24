@@ -37,7 +37,7 @@ Scripting against CHUB or extending it? See the **[Developer Guide](Developer-Gu
 
 **Keeps media tidy.** Finds duplicates with fuzzy title matching, flags low-rated or incomplete items, lets you edit metadata inline with a full audit trail, and batch-imports into Radarr or Sonarr.
 
-**Runs chores on a schedule.** Twelve built-in modules (upgrade searches, rename sweeps, health checks, hardlink audits, Google Drive sync, etc.) run on cron or interval — or on demand from the dashboard.
+**Runs chores on a schedule.** Thirteen built-in modules (upgrade searches, rename sweeps, health checks, hardlink audits, Google Drive sync, Plex maintenance, etc.) run on cron or interval — or on demand from the dashboard.
 
 **Reacts to your ARR stack.** Webhooks from Sonarr/Radarr/Tautulli trigger poster rename and cleanup jobs the moment a new item lands, so you don't wait for the next scheduled run.
 

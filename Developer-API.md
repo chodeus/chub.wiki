@@ -24,7 +24,7 @@ Base URL: `http://<host>:8000`. Request bodies are JSON. Errors come back as `{"
 - `PUT /api/modules/{name}/config` — replace the module's config block; validated before persisting.
 - `POST /api/modules/{name}/execute` — queue a manual run. Returns `{"job_id": ...}`. Body can carry one-shot overrides.
 - `GET /api/modules/{name}/status/{job_id}` — live status of a queued/running job.
-- `DELETE /api/modules/{name}/execution/{job_id}` — request cooperative cancellation. The job's cancel event is set; 11 of the 12 modules (everything except `border_replacerr`) check the event and exit cleanly on the next iteration.
+- `DELETE /api/modules/{name}/execution/{job_id}` — request cooperative cancellation. The job's cancel event is set; 11 of the 13 modules check the event and exit cleanly on the next iteration. Exceptions: `border_replacerr` runs to completion (no checks). `plex_maintenance` is partial: its PhotoTranscoder cleanup stops; the three Plex-API tasks (`empty_trash`, `clean_bundles`, `optimize_db`) run to completion.
 - `GET /api/modules/{name}/history?limit=25` — recent runs.
 - `POST /api/modules/{name}/test` — connectivity test for modules that need external services.
 
@@ -36,12 +36,12 @@ Base URL: `http://<host>:8000`. Request bodies are JSON. Errors come back as `{"
 - `POST /api/media/duplicates/{group_id}/resolve` — resolve a duplicate group. Body: `{ "keepId": "...", "removeIds": ["..."], "deleteFiles": true, "addImportExclusion": true }`.
 - `GET /api/media/low-rated?max_rating=5.0` — items below a rating threshold.
 - `GET /api/media/incomplete-metadata?fields=rating,studio,language,genre` — items missing any of the requested fields.
-- `POST /api/media/import` — batch-add to Radarr/Sonarr. Body: `{ "instance": "radarr_main", "items": [{ "tmdb_id": 603, "quality_profile_id": 1, "root_folder": "/media/movies" }] }`. Each item is validated before insert.
 - `POST /api/media/refresh` — refresh the media cache from your ARRs.
 - `POST /api/media/scan` — scan for new content.
 - `POST /api/media/export` — export the current filter as a list.
 - `POST /api/media/fix-metadata` — run a bulk metadata fix over the currently filtered set.
 - `GET /api/media/{media_id}` — single media record.
+- `GET /api/media/{media_id}/poster` — proxy the poster image from the item's source ARR instance. API keys stay server-side; SSRF guard blocks cloud-metadata and link-local targets. Response is `image/*` with `Cache-Control: public, max-age=86400`.
 - `PUT /api/media/{media_id}/metadata` — inline metadata edit. Writes a `media_edit_history` row per field changed.
 - `DELETE /api/media/{media_id}?delete_files=true` — remove from the cache and optionally delete files.
 - `POST /api/media/{media_id}/fix-metadata` — fix metadata for a single item.

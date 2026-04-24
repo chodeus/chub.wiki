@@ -4,12 +4,13 @@ CHUB stands on the shoulders of a lot of prior work. This page collects every ac
 
 ## DAPS — the direct lineage
 
-CHUB is a fork of **[DAPS](https://github.com/Drazzilb08/daps)** by **[Drazzilb08](https://github.com/Drazzilb08)**. Every one of the twelve scheduled modules — `poster_renamerr`, `jduparr`, `nohl`, `upgradinatorr`, `labelarr`, `renameinatorr`, `health_checkarr`, `border_replacerr`, `nestarr`, `poster_cleanarr`, `unmatched_assets`, `sync_gdrive` — originated in DAPS. The Plex/ARR integration patterns, the config layout, and the core idea of "one dashboard for every chore" are all DAPS inheritance.
+CHUB is a fork of **[DAPS](https://github.com/Drazzilb08/daps)** by **[Drazzilb08](https://github.com/Drazzilb08)**. Twelve of the thirteen scheduled modules — `poster_renamerr`, `jduparr`, `nohl`, `upgradinatorr`, `labelarr`, `renameinatorr`, `health_checkarr`, `border_replacerr`, `nestarr`, `poster_cleanarr`, `unmatched_assets`, `sync_gdrive` — originated in DAPS. `plex_maintenance` was added in CHUB, split out of `poster_cleanarr` so Plex-side cleanup can run on its own schedule. The Plex/ARR integration patterns, the config layout, and the core idea of "one dashboard for every chore" are all DAPS inheritance.
 
 What CHUB adds on top:
 
 - A rebranded identity (logos, palette, typography) and a RoomSketch-inspired UI redesign
-- Cooperative job cancellation on eleven of the twelve modules
+- `plex_maintenance` module — empty trash, clean bundles, optimize DB, clear PhotoTranscoder cache, on its own cron
+- Cooperative job cancellation on eleven of the thirteen modules (`border_replacerr` is non-cancellable; `plex_maintenance` is partial — PhotoTranscoder cleanup stops but the three Plex-API tasks run to completion)
 - Live run-state updates via server-sent events at `/api/modules/events`
 - Inline media editing with a per-field audit trail
 - Duplicate resolution UI with fuzzy matching

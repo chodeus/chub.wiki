@@ -1,6 +1,6 @@
 # Modules
 
-CHUB ships twelve modules. Each one is a scheduled chore you can also run on demand. Every module has its own section in `config.yml` and its own page under **Settings → Modules** in the UI.
+CHUB ships thirteen modules. Each one is a scheduled chore you can also run on demand. Every module has its own section in `config.yml` and its own page under **Settings → Modules** in the UI.
 
 Jump to a module:
 
@@ -16,6 +16,7 @@ Jump to a module:
 - 🩺 [health_checkarr](#-health_checkarr) — surface ARR health problems
 - 🪺 [nestarr](#-nestarr) — detect mismatches and nested paths
 - ☁️ [sync_gdrive](#-sync_gdrive) — pull poster assets from Google Drive
+- 🧼 [plex_maintenance](#-plex_maintenance) — run Plex-side cleanup (trash, bundles, DB, photo cache)
 
 ---
 
@@ -23,7 +24,7 @@ Jump to a module:
 
 - **Dry run** — when `dry_run: true`, the module logs what it *would* do without making changes. Turn this on the first time you try a module.
 - **Log level** — `debug` / `info` / `warning` / `error`, per module. Default is `info`. Flip to `debug` while you're diagnosing a problem, then back.
-- **Cancel from the UI** — Settings → Jobs → click the running job → **Cancel**. Eleven of the twelve modules stop cleanly on the next iteration (see each module below). `border_replacerr` is the exception — it runs to completion today; restart the container if you truly need to interrupt it.
+- **Cancel from the UI** — Settings → Jobs → click the running job → **Cancel**. Most modules stop cleanly on the next iteration. `border_replacerr` is the lone full exception — it runs to completion. `plex_maintenance` is partial: its PhotoTranscoder cleanup loop checks the cancel flag, but the three Plex-API tasks (`empty_trash`, `clean_bundles`, `optimize_db`) run to completion because Plex's own API has no interrupt. Restart the container if you truly need to kill one of those mid-run.
 - **Run history** — visible in **Settings → Jobs** with full log output.
 
 ---
@@ -97,23 +98,21 @@ border_replacerr:
 
 ## 🧹 `poster_cleanarr`
 
-**What it does.** Removes stale / orphaned poster metadata from Plex's internal folder — optionally empties the trash, cleans bundles, and optimizes the Plex database.
+**What it does.** Removes stale / orphaned poster files from Plex's Metadata folder. Finds poster variants that Plex no longer references (bloat left behind after item renames, deletes, or manual poster swaps) and reports / moves / deletes them depending on `mode`. Plex-side housekeeping (empty trash, clean bundles, optimize DB, clear PhotoTranscoder cache) lives in [`plex_maintenance`](#-plex_maintenance) on its own schedule.
 
 **Cancellable:** yes.
 
 **Gotcha:** `plex_path` must be a filesystem path (e.g. `/plex-config/Library/Application Support/Plex Media Server/Metadata`), not a URL.
 
-**Valid modes:** `report` (dry run — lists orphaned images), `move` (relocates to a `Poster Cleanarr Restore` folder), `remove` (deletes), `restore` (moves restore-folder items back), `clear` (deletes the restore folder), `nothing` (skips image work but still runs housekeeping if enabled). Start with `report`, then `move`, then `remove`.
+**Valid modes:** `report` (dry run — lists orphaned images), `move` (relocates to a `Poster Cleanarr Restore` folder), `remove` (deletes), `restore` (moves restore-folder items back), `clear` (deletes the restore folder), `nothing` (no-op). Start with `report`, then `move`, then `remove`.
 
 ```yaml
 poster_cleanarr:
   log_level: info
   mode: report                          # report | move | remove | restore | clear | nothing
   plex_path: "/plex-config/Library/Application Support/Plex Media Server/Metadata"
-  photo_transcoder: false               # also clean PhotoTranscoder cache
-  empty_trash: false                    # trigger Plex's Empty Trash
-  clean_bundles: false                  # trigger Plex's Clean Bundles
-  optimize_db: false                    # trigger Plex's Optimize DB
+  local_db: false                       # clone Plex DB before scanning (safer on a running server)
+  use_existing_db: false                # reuse the last cloned DB instead of re-cloning
   ignore_running: false                 # skip when Plex is active
   sleep: 60                             # seconds between Plex API calls
   timeout: 600                          # seconds to wait for Plex tasks
@@ -299,7 +298,6 @@ health_checkarr:
 
 ```yaml
 nestarr:
-  dry_run: false
   log_level: info
   library_mappings:                     # scope to specific ARR↔Plex library pairs
     - arr_instance: radarr_main
@@ -340,4 +338,31 @@ sync_gdrive:
     - id: "<google-drive-folder-id>"
       location: /posters/gdrive-pull
       name: "Community poster mirror"
+```
+
+---
+
+## 🧼 `plex_maintenance`
+
+**What it does.** Runs Plex-side housekeeping tasks on their own schedule, split out from `poster_cleanarr` so you can run heavier server chores (database VACUUM, bundle cleanup) less often than the fast poster sweep. Four independent toggles:
+
+- **`empty_trash`** — calls `library.emptyTrash()` to permanently remove items Plex has marked for deletion.
+- **`clean_bundles`** — calls `library.cleanBundles()` to drop orphaned `.bundle` directories from disk.
+- **`optimize_db`** — calls `library.optimize()` to VACUUM Plex's SQLite metadata DB. Longest-running of the four; run it monthly, not daily.
+- **`photo_transcoder`** — directly deletes `$PLEX/Cache/PhotoTranscoder/` files on disk. Doesn't need a Plex API connection, so runs even if the Plex server is unreachable.
+
+**Cancellable:** partial. The `photo_transcoder` cleanup loop checks the cancel flag per file and stops cleanly. The three Plex-API tasks (`empty_trash`, `clean_bundles`, `optimize_db`) run to completion — Plex's API has no interrupt, so once we've told the server to VACUUM, we have to let it finish. Restart the container if you need to kill one of those mid-run.
+
+**Gotcha:** `photo_transcoder` requires `plex_path` to be set and pointed at the Plex server's application support directory (the one containing `Cache/PhotoTranscoder/`). If `plex_path` is empty, photo transcoder cleanup is silently skipped.
+
+```yaml
+plex_maintenance:
+  log_level: info
+  empty_trash: true
+  clean_bundles: true
+  optimize_db: false            # heavier — run on a slower cron
+  photo_transcoder: true
+  plex_path: /plex              # Plex application-support dir (for photo cache cleanup)
+  instances:
+    - plex_main
 ```

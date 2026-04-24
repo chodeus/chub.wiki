@@ -50,9 +50,11 @@ Browse everything CHUB has indexed from your configured `sync_gdrive` sources. F
 
 Browse what's already landed in your `destination_dir`. Filter by low-resolution, recently-added, or type.
 
-### `/poster/manage` — Per-poster view
+### `/poster/cleanarr` — Poster Cleanarr
 
-Preview at native size plus a thumbnail strip. Use the **Download** dropdown to grab the poster at a custom size, format, or quality. The **Optimize** button queues a one-off rewrite for just this poster.
+Master-detail view over Plex's Metadata folder: find poster variants Plex no longer references ("bloat"), review them per title, and reclaim disk. Modes are **Report** (scan only), **Move** (relocate to a restore folder), and **Remove** (delete). Filter by title, type (movies / shows / collections), or use the search box. Clicking a title on the left opens the variant grid on the right, with active / bloat / Plex-referenced status colour-coded. Run from here with **Run scan**.
+
+> `/poster/manage` is an old bookmark path and redirects here.
 
 ### `/poster/statistics`
 

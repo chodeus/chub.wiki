@@ -87,11 +87,13 @@ The browser should be receiving server-sent events from `/api/modules/events`. I
 - **Auth expired mid-stream** — `EventSource` can't refresh tokens, so an expired JWT disconnects the stream. Refresh the page.
 - **Gzip on SSE** — some proxies compress event streams, which breaks framing. Disable compression for that endpoint.
 
-### Cancel button doesn't stop `border_replacerr`
+### Cancel button doesn't always stop `border_replacerr` or `plex_maintenance`
 
-Cancellation is cooperative: a module has to check a cancel flag in its loop. Eleven of the twelve modules (`poster_renamerr`, `poster_cleanarr`, `labelarr`, `jduparr`, `nohl`, `unmatched_assets`, `upgradinatorr`, `renameinatorr`, `health_checkarr`, `nestarr`, `sync_gdrive`) stop on the next iteration.
+Cancellation is cooperative: a module has to check a cancel flag in its loop. Most modules (`poster_renamerr`, `poster_cleanarr`, `labelarr`, `jduparr`, `nohl`, `unmatched_assets`, `upgradinatorr`, `renameinatorr`, `health_checkarr`, `nestarr`, `sync_gdrive`) stop on the next iteration.
 
-`border_replacerr` does **not** check the flag yet — it runs to completion. To interrupt one in progress you have to restart the container. Cancellation for `border_replacerr` is on the roadmap.
+`border_replacerr` does not check the flag yet — it runs to completion. Cancellation for it is on the roadmap.
+
+`plex_maintenance` is partial: the PhotoTranscoder cleanup loop checks the flag and stops cleanly, but the three Plex-API tasks (`empty_trash`, `clean_bundles`, `optimize_db`) run to completion because Plex's API has no interrupt. Restart the container if you need to kill one of those mid-run.
 
 ## Modules
 

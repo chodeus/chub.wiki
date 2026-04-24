@@ -44,7 +44,7 @@ Yes for `upgradinatorr` — full album search, artist grouping, and all three se
 
 ### How do I stop a running module?
 
-**Settings → Jobs → click the running job → Cancel**. Every module except `border_replacerr` stops cleanly within a few seconds. To interrupt `border_replacerr`, restart the container.
+**Settings → Jobs → click the running job → Cancel**. Most modules stop cleanly within a few seconds. `border_replacerr` is the one full exception — it runs to completion. `plex_maintenance` is partial: its PhotoTranscoder cleanup stops, but the three Plex-API tasks (`empty_trash`, `clean_bundles`, `optimize_db`) run to completion since Plex's API has no interrupt. Restart the container if you need to kill one of those.
 
 ### Where does CHUB keep its data?
 
