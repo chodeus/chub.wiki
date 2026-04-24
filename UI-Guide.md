@@ -52,6 +52,8 @@ Browse what's already landed in your `destination_dir`. Filter by low-resolution
 
 ### `/poster/cleanarr` — Poster Cleanarr
 
+![Poster Cleanarr](images/poster-cleanarr.png)
+
 Master-detail view over Plex's Metadata folder: find poster variants Plex no longer references ("bloat"), review them per title, and reclaim disk. Modes are **Report** (scan only), **Move** (relocate to a restore folder), and **Remove** (delete). Filter by title, type (movies / shows / collections), or use the search box. Clicking a title on the left opens the variant grid on the right, with active / bloat / Plex-referenced status colour-coded. Run from here with **Run scan**.
 
 > `/poster/manage` is an old bookmark path and redirects here.
