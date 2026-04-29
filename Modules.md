@@ -48,7 +48,6 @@ poster_renamerr:
   sync_posters: false
   print_only_renames: false
   run_border_replacerr: false           # chain border_replacerr after rename
-  incremental_border_replacerr: false   # only border newly renamed posters
   run_cleanarr: false                   # chain poster_cleanarr after rename
   report_unmatched_assets: false        # chain unmatched_assets report
   source_dirs:
@@ -66,11 +65,15 @@ poster_renamerr:
 
 ## 🎨 `border_replacerr`
 
-**What it does.** Re-applies a brand or holiday border to every poster in your tree. Strips any existing border and paints a new one of `border_width` pixels using a random color from `border_colors` — or a holiday palette if today falls within a holiday window.
+**What it does.** Re-applies a brand or holiday border to every matched poster. Crops `border_width` pixels off all four edges (this is *color-agnostic* — it just trusts that the source poster follows the [TPDB convention](https://github.com/Drazzilb08/daps/wiki/how-to-create-posters-the-right-way) of a default 26 px white border) and either re-paints a new colored border using a cycling color from `border_colors` or, if no colors are configured, simply resizes the cropped artwork back to 1000×1500. When today falls inside a `holidays` entry's schedule, that holiday's colors are used in place of the defaults.
 
 **Cancellable:** not yet. If you start a big run and need to stop it, you'll need to restart the container.
 
-**Gotcha:** if two holidays overlap, whichever is listed first wins.
+**Gotcha:** the configured `border_width` must match the actual border on your source posters. The default `26` is correct for any poster sourced from MediUX/TPDB or generated from the standard PSD template; if you've slipped non-standard art into the pipeline, that art will lose 26 px of real content on every edge.
+
+**Holiday-only mode:** flip `skip: true` to gate the whole module to holiday days — outside any active holiday window, `border_replacerr` will skip the run entirely. Useful if you only want themed borders during Halloween / Christmas / etc. and prefer to leave the default white border untouched the rest of the year. (The setting is labeled **Holiday-only mode** in the UI.)
+
+If two holidays overlap, whichever is listed first wins.
 
 ```yaml
 border_replacerr:
@@ -79,18 +82,18 @@ border_replacerr:
   source_dirs:
     - /posters
   destination_dir: /posters
-  border_width: 26
-  skip: false                           # skip all border work this run
+  border_width: 26                      # matches the TPDB white-border standard
+  skip: false                           # holiday-only mode: when true, only runs on active-holiday days
   border_colors:
     - "#ff7300"
-  ignore_folders: []                    # folders under source_dirs to skip
-  exclusion_list: null                  # individual filenames to leave alone
+  ignore_folders: []                    # source folder names to skip
+  exclusion_list: null                  # media titles to leave alone
   holidays:
     - name: halloween
-      schedule: "10-01:10-31"           # MM-DD:MM-DD, year-agnostic
+      schedule: "range(10/01-10/31)"    # year-agnostic; first matching window wins
       colors: ["#FF6600", "#000000"]
     - name: christmas
-      schedule: "12-01:12-26"
+      schedule: "range(12/01-12/26)"
       colors: ["#C8102E", "#00843D"]
 ```
 

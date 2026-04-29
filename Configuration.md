@@ -146,11 +146,12 @@ border_replacerr:
   dry_run: false
   source_dirs: [/posters]
   destination_dir: /posters
-  border_width: 26
+  border_width: 26                  # crops & re-applies this much; matches the TPDB 26 px standard
+  skip: false                       # holiday-only mode: when true, only runs on active-holiday days
   border_colors: ["#ff7300"]
   holidays:
     - name: halloween
-      schedule: "10-01:10-31"
+      schedule: "range(10/01-10/31)"
       colors: ["#FF6600", "#000000"]
 
 poster_cleanarr:

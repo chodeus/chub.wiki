@@ -105,7 +105,15 @@ Base URL: `http://<host>:8000`. Request bodies are JSON. Errors come back as `{"
 - `POST /api/instances/{instance_id}/test` — force a connectivity test now.
 - `POST /api/instances/{instance_id}/refresh` / `POST /api/instances/{instance_id}/sync` — kick cache refresh / full sync.
 - `GET /api/instances/{instance_id}/stats` / `/health` / `/logs` — per-instance telemetry.
-- `GET /api/plex/{instance}/libraries` — library sections for a named Plex instance.
+- `GET /api/plex/{instance}/libraries` — library sections for a named Plex instance. Returns `[{title, type}, …]` where `type` is the authoritative Plex section type (`movie`, `show`, `artist`, `photo`). The UI uses `type` to bucket libraries into Movies / TV Shows / Other so a user-renamed library (e.g. "Cinema" instead of "Movies") still categorizes correctly.
+
+## Border Replacerr — `/api/border-replacerr`
+
+Powers the [`/poster/border-replacerr`](UI-Guide#-posterborder-replacerr--border-replacerr-preview) preview page. All three endpoints are read-only / non-destructive — they generate side-by-side composites into a temp directory and serve the bytes back; nothing under `destination_dir` is touched.
+
+- `GET /api/border-replacerr/preview/options` — holiday choices for the page's dropdown. Returns `[{value, label}, …]` — always includes `default` (use `border_colors`) and `current` (run the live holiday resolver) plus one entry per configured `holidays[]`.
+- `POST /api/border-replacerr/preview?count=6&holiday=current` — generate fresh composites. `count` clamps to `[1, 24]`; `holiday` is `default`, `current`, or a configured holiday name. Returns a `previews` array — each entry has `{token, title, kind, season_number, color}`. The composite for a given `token` is fetched separately.
+- `GET /api/border-replacerr/preview/file/{token}.jpg` — serve the bytes for a token issued by the POST. Tokens are uuid4 hex; anything else returns 404. Files are wiped at the start of each new POST so the temp directory never grows.
 
 ## System — `/api`
 

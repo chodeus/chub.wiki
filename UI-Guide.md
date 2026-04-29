@@ -58,6 +58,14 @@ Master-detail view over Plex's Metadata folder: find poster variants Plex no lon
 
 > `/poster/manage` is an old bookmark path and redirects here.
 
+### `/poster/border-replacerr` — Border Replacerr preview
+
+Live preview of `border_replacerr` on a small mix of your real posters — 2 movies + 2 series + 2 collections by default. Each card shows a side-by-side composite of the original poster on the left and what `border_replacerr` would write on the right, using the colors currently configured on the module.
+
+**Holiday dropdown** lets you preview any configured holiday's palette without waiting for the date to roll around: pick **Default border colors** to see what `border_colors` does on its own; **Current state** to mirror what a real run would do today (it calls the same holiday resolver as the module); or any of your configured holidays by name. Selecting a holiday immediately re-renders all six previews. **Refresh** picks a fresh sample from the matched-media cache.
+
+The page surfaces the active holiday name and the effective `border_width` so you can sanity-check the resolution at a glance. If the matched-media cache is empty (you haven't run `poster_renamerr` yet) the page tells you so instead of returning blanks.
+
 ### `/poster/statistics`
 
 Total count, storage used, orphan count, duplicate count, and how many posters are below your resolution threshold. A **Backfill dimensions** button populates width/height for older posters so the low-resolution filter works on them.
