@@ -157,6 +157,7 @@ border_replacerr:
 poster_cleanarr:
   mode: report
   plex_path: "/plex-config/Library/Application Support/Plex Media Server/Metadata"
+  overlays_only: false                 # true: only sweep Kometa-tagged overlays; preserve custom uploads
   instances: [plex_main]
 
 labelarr:
@@ -185,6 +186,12 @@ upgradinatorr:
   instances_list:
     - instance: radarr_main
       count: 10
+      tag_name: chub-upgradinatorr
+      ignore_tag: ignore
+      search_mode: upgrade
+    - instance: sonarr_main
+      count: 5
+      count_mode: season_album         # series_artist (default) | season_album
       tag_name: chub-upgradinatorr
       ignore_tag: ignore
       search_mode: upgrade

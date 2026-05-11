@@ -101,13 +101,15 @@ border_replacerr:
 
 ## 🧹 `poster_cleanarr`
 
-**What it does.** Removes stale / orphaned poster files from Plex's Metadata folder. Finds poster variants that Plex no longer references (bloat left behind after item renames, deletes, or manual poster swaps) and reports / moves / deletes them depending on `mode`. Plex-side housekeeping (empty trash, clean bundles, optimize DB, clear PhotoTranscoder cache) lives in [`plex_maintenance`](#-plex_maintenance) on its own schedule.
+**What it does.** Removes stale / orphaned poster files from Plex's Metadata folder. Finds poster variants that Plex no longer references (bloat left behind after item renames, deletes, or manual poster swaps) and reports / moves / deletes them depending on `mode`. Tracks five Plex upload columns including the "new experience" `user_clear_logo_url` and `user_square_art_url` so custom-uploaded clear logos and square art are never wrongly flagged as orphaned. Plex-side housekeeping (empty trash, clean bundles, optimize DB, clear PhotoTranscoder cache) lives in [`plex_maintenance`](#-plex_maintenance) on its own schedule.
 
 **Cancellable:** yes.
 
 **Gotcha:** `plex_path` must be a filesystem path (e.g. `/plex-config/Library/Application Support/Plex Media Server/Metadata`), not a URL.
 
 **Valid modes:** `report` (dry run — lists orphaned images), `move` (relocates to a `Poster Cleanarr Restore` folder), `remove` (deletes), `restore` (moves restore-folder items back), `clear` (deletes the restore folder), `nothing` (no-op). Start with `report`, then `move`, then `remove`.
+
+**Overlays-only mode.** If you run Kometa overlays *and* sometimes upload your own custom posters, set `overlays_only: true`. With the flag on, every bloat candidate is opened and checked for Kometa's EXIF marker (`0x04bc == "overlay"`); files without the marker — i.e. anything you uploaded yourself — are skipped, not deleted. The summary report adds a "Skipped (non-overlay)" row so you can see how many of your customs were spared. There's a small CPU cost (PIL opens every bloat file), traded for not losing past hand-picked posters that have rolled out of Plex's current reference. Default is off to preserve existing behavior.
 
 ```yaml
 poster_cleanarr:
@@ -117,6 +119,7 @@ poster_cleanarr:
   local_db: false                       # clone Plex DB before scanning (safer on a running server)
   use_existing_db: false                # reuse the last cloned DB instead of re-cloning
   ignore_running: false                 # skip when Plex is active
+  overlays_only: false                  # only sweep Kometa-tagged overlays; preserve custom uploads
   sleep: 60                             # seconds between Plex API calls
   timeout: 600                          # seconds to wait for Plex tasks
   instances:
@@ -229,6 +232,15 @@ unmatched_assets:
 
 **Cancellable:** yes.
 
+**`count_mode` (Sonarr + Lidarr only).** Controls what `count` actually meters:
+
+| Mode | What `count` caps | Tagging | Use when |
+|------|-------------------|---------|----------|
+| `series_artist` *(default)* | Number of series / artists processed per run. Every monitored season / album of each gets searched. | Parent tagged after one pass. | You want a steady rotation through your library and your indexer can handle large search bursts. |
+| `season_album` | Total number of individual `SeasonSearch` / `AlbumSearch` calls per run. | Parent tagged only when **all** its monitored children have been searched across however many runs that takes. | You want a hard ceiling on per-run tracker / indexer load. |
+
+In `season_album` mode, progress is persisted to a small SQLite table so a long-running series doesn't restart at season 1 every run. Once every monitored season of a series (or album of an artist) has been searched, the parent gets the marker tag and rotates out. Switching modes is safe — leftover progress rows are cleared automatically when a parent next gets tagged.
+
 ```yaml
 upgradinatorr:
   dry_run: false
@@ -241,10 +253,17 @@ upgradinatorr:
       unattended: false
       search_mode: upgrade              # upgrade | missing | cutoff
     - instance: sonarr_main
-      count: 5
+      count: 5                          # interpreted by count_mode
+      count_mode: season_album          # series_artist (default) | season_album
       tag_name: chub-upgradinatorr
       ignore_tag: ignore
       season_monitored_threshold: 0.5   # Sonarr: require ≥ this fraction of monitored seasons
+      search_mode: upgrade
+    - instance: lidarr_main
+      count: 5
+      count_mode: season_album          # 5 album searches per run, resumes mid-artist
+      tag_name: chub-upgradinatorr
+      ignore_tag: ignore
       search_mode: upgrade
 ```
 

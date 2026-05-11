@@ -89,6 +89,16 @@ Key points:
 
 ---
 
+## 🧹 Cleaning up old Kometa overlays safely
+
+Kometa rewrites poster files every time it runs an overlay pass, leaving the previous generation behind in Plex's `Uploads/posters` folder. Over months this is gigabytes of dead files. [`poster_cleanarr`](Modules#-poster_cleanarr) is the tool for sweeping them — but if you *also* upload your own custom posters directly through Plex, the default cleaner will treat any of your customs that have rolled out of Plex's currently-referenced set as bloat and delete them too.
+
+Set `overlays_only: true` on `poster_cleanarr` to gate every deletion on Kometa's EXIF marker (`0x04bc == "overlay"`). Only files actually written by Kometa get swept; your custom uploads, screenshots, and anything else lacking the marker are left untouched. The run summary surfaces a "Skipped (non-overlay)" row so you can see how many of your customs were spared.
+
+If you only use Kometa (no hand uploads), the default `overlays_only: false` is fine and slightly faster.
+
+---
+
 ## ✅ Verifying it works
 
 1. Run Kometa once so it writes a few items to `asset_directory`.
@@ -103,5 +113,6 @@ If `poster_renamerr` reports "No matching ARR items", enable `debug` log level a
 ## Related
 
 - [Modules → poster_renamerr](Modules#-poster_renamerr)
+- [Modules → poster_cleanarr](Modules#-poster_cleanarr)
 - [Configuration](Configuration)
 - [Troubleshooting → poster_renamerr runs but nothing moves](Troubleshooting#poster_renamerr-runs-but-nothing-moves)
