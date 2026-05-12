@@ -111,14 +111,76 @@ Browse the full set in [backend/assets/borders/](https://github.com/chodeus/chub
 
 ### Custom borders
 
-Drop your own 1000×1500 PNGs into `/config/borders/<holiday>/` to extend or override the bundled set. Resolution order is:
+Drop your own PNGs into `/config/borders/<holiday-folder>/` to extend or override the bundled set. Resolution order at runtime:
 
-1. `/config/borders/<holiday-folder>/<name>.png` (user) wins over
+1. `/config/borders/<holiday-folder>/<name>.png` (user) — wins over
 2. `/app/backend/assets/borders/<holiday-folder>/<name>.png` (bundled)
 
-So dropping a file named `v1.png` in `/config/borders/christmas/` replaces the bundled Christmas v1 without touching the image. Add new names like `custom-wreath.png` to extend the rotation. The `<holiday-folder>` slug is the lowercased, emoji-stripped, space-stripped holiday name (e.g. `🎄 Christmas` → `christmas`, `🍀 St. Patrick's Day` → `stpatricks`).
+So dropping a file named `v1.png` in `/config/borders/christmas/` replaces the bundled Christmas v1 without rebuilding the image. Add brand-new names like `custom-wreath.png` to extend the rotation.
 
-Custom borders must be PNGs with transparent rectangular center; the bundled assets in the repo serve as templates if you want to design your own.
+#### Holiday folder slugs
+
+The `<holiday-folder>` is the holiday's preset name stripped of emojis, lowercased, and with all non-alphanumeric characters removed. Use these exact slugs:
+
+| Preset name | Folder slug |
+|---|---|
+| 🎆 New Year's Day | `newyear` |
+| 🧧 Lunar New Year | `lunarnewyear` |
+| 💘 Valentine's Day | `valentines` |
+| 🍀 St. Patrick's Day | `stpatricks` |
+| 🐣 Easter | `easter` |
+| 🌸 Mother's Day | `mothersday` |
+| 👨‍👧‍👦 Father's Day | `fathersday` |
+| 🏳️‍🌈 Pride | `pride` |
+| 🗽 Independence Day | `independence` |
+| 🧹 Labor Day | `labor` |
+| 🎃 Halloween | `halloween` |
+| 🦃 Thanksgiving | `thanksgiving` |
+| 🎄 Christmas | `christmas` |
+
+A custom holiday name (not in the preset list) gets a fallback slug auto-generated from the same rule (alphanumeric only, lowercased, no spaces). If you're adding a brand-new holiday with custom borders, pick a name whose slug is predictable — e.g. `Anniversary` → `anniversary`, `Diwali 2026` → `diwali2026`.
+
+#### PNG technical requirements
+
+| Requirement | Value |
+|---|---|
+| Dimensions | **1000 × 1500** (poster aspect ratio 2:3) |
+| Format | PNG with **alpha channel** (RGBA) |
+| Inner transparent area | Rectangle from `(60, 60)` to `(940, 1440)` must be fully transparent — this is where the poster shows through |
+| Outer ring | The remaining 60-pixel band around all four edges should be opaque (or near-opaque) — this is your decoration zone |
+| Corner ornaments | May extend inward up to ~120 px from each corner but should not cross into the transparent center |
+| No text, no human faces, no copyrighted IP | Same rules as the bundled set — these will appear on every poster in the library, so keep them generic |
+
+If a file doesn't have a transparent center, it'll still composite — but the poster artwork will be hidden behind the opaque area. If dimensions don't match, the compositor resizes to 1000×1500 on the fly (lossy — pre-resize to exact dimensions for best results).
+
+#### Naming convention for the `borders:` config
+
+The `borders:` list in `config.yml` is the rotation order — variants cycle in the order listed, one per asset, then wrap. Entries are filenames **without** the `.png` extension (it's added automatically):
+
+```yaml
+holidays:
+  - name: 🎄 Christmas
+    schedule: "range(12/01-12/26)"
+    borders:
+      - v1                  # → /config/borders/christmas/v1.png (or bundled v1.png)
+      - v2
+      - custom-wreath       # → /config/borders/christmas/custom-wreath.png
+      - my-snowy-frame      # → /config/borders/christmas/my-snowy-frame.png
+```
+
+Both `v1` and `v1.png` work in the list (the `.png` is stripped if present), but stick to one convention for readability. Resolution is case-sensitive — `V1.png` and `v1.png` are different files.
+
+If a name resolves to nothing in either user or bundled location, that entry is skipped with a warning in the log; the remaining variants still cycle. So mistyping `christamas-v1` won't break the run — it just leaves a gap in the rotation.
+
+#### Quick workflow for adding a custom border
+
+1. Design your border in any tool that exports PNG with transparency (Photoshop, Affinity, Figma, Inkscape, GIMP) — start from one of the [bundled SVGs](https://github.com/chodeus/chub/tree/main/backend/assets/borders) if you want a template.
+2. Export at exactly **1000 × 1500** with the inner `(60, 60)` to `(940, 1440)` area transparent.
+3. Save into `/config/borders/<holiday-folder>/<your-name>.png` on your host (the mounted config volume).
+4. Add `<your-name>` to the `borders:` list under that holiday in your config (Settings → Border Replacerr → Holidays).
+5. The next BorderReplacerr run picks it up — no image rebuild needed.
+
+Custom borders override bundled ones when filenames collide, so dropping `v1.png` in the user folder shadows the bundled `v1.png` for that holiday. Use this to swap in your own version of a specific bundled variant without touching the rest.
 
 ### Config
 
