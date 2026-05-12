@@ -32,9 +32,7 @@ Click **Test** on every row. Fix anything that doesn't pass before moving on —
 
 ## 3️⃣ Global settings
 
-**Settings → General** — set the log level (`info` is fine), and — if you plan to expose webhook URLs beyond your LAN — set a `webhook_secret`.
-
-**Settings → Interface** — pick a theme (light/dark). You can toggle per-device later.
+**Settings → General** — set the theme (light/dark — toggleable per-device later), the log level (`info` is fine), and — if you plan to expose webhook URLs beyond your LAN — set a `webhook_secret`.
 
 ---
 

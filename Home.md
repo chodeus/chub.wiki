@@ -57,4 +57,4 @@ Scripting against CHUB or extending it? See the **[Developer Guide](Developer-Gu
 
 ## Need help?
 
-Open an issue at [chodeus/chub/issues](https://github.com/chodeus/chub/issues). Include the CHUB version (shown in Settings → Interface, or `GET /api/version`), your install method, and the relevant log excerpt.
+Open an issue at [chodeus/chub/issues](https://github.com/chodeus/chub/issues). Include the CHUB version (`GET /api/version`), your install method, and the relevant log excerpt.

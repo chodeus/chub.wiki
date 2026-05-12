@@ -72,15 +72,16 @@ Total count, storage used, orphan count, duplicate count, and how many posters a
 
 ## Settings
 
-The Settings section of the sidebar has eight pages.
+The Settings section of the sidebar has seven pages.
 
 ### `/settings/general`
 
-The `general` block from `config.yml` — log level, update notifications, max log files, webhook delay and retries, webhook secret, and duplicate exclude groups. Saving writes the file back immediately.
+Two cards on one page:
 
-### `/settings/interface`
+- **Interface** — theme picker (auto / dark / light). The picker sets the server-wide default; your current browser also remembers its own choice, so switching the theme in the header sticks on that device.
+- **General** — the `general` block from `config.yml`: log level, max log files, webhook delay and retries, webhook secret, and duplicate exclude groups. Saving writes the file back immediately.
 
-Theme picker (light / dark). This sets the server-wide default; your current browser also remembers its own choice, so switching the theme in the header sticks on that device.
+(The standalone **Interface** page was merged in here; `/settings/interface` now redirects to `/settings/general` for any old bookmarks.)
 
 ### `/settings/modules`
 
