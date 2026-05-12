@@ -146,13 +146,17 @@ border_replacerr:
   dry_run: false
   source_dirs: [/posters]
   destination_dir: /posters
-  border_width: 26                  # crops & re-applies this much; matches the TPDB 26 px standard
+  border_width: 26                  # color-mode only; ignored when a holiday's borders are set
   skip: false                       # holiday-only mode: when true, only runs on active-holiday days
   border_colors: ["#ff7300"]
   holidays:
-    - name: halloween
+    - name: 🎃 Halloween
       schedule: "range(10/01-10/31)"
       colors: ["#FF6600", "#000000"]
+    - name: 🎄 Christmas             # image-mode — composites bundled PNGs instead of flat color
+      schedule: "range(12/01-12/26)"
+      colors: ["#C8102E", "#00843D"] # fallback if a border PNG is missing
+      borders: [v1, v2, v3, v4, v5] # cycles per poster; resolution checks /config/borders/christmas/ first
 
 poster_cleanarr:
   mode: report

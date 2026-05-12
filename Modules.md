@@ -65,15 +65,62 @@ poster_renamerr:
 
 ## 🎨 `border_replacerr`
 
-**What it does.** Re-applies a brand or holiday border to every matched poster. Crops `border_width` pixels off all four edges (this is *color-agnostic* — it just trusts that the source poster follows the [TPDB convention](https://github.com/Drazzilb08/daps/wiki/how-to-create-posters-the-right-way) of a default 26 px white border) and either re-paints a new colored border using a cycling color from `border_colors` or, if no colors are configured, simply resizes the cropped artwork back to 1000×1500. When today falls inside a `holidays` entry's schedule, that holiday's colors are used in place of the defaults.
+**What it does.** Re-applies a brand or holiday border to every matched poster. Two modes:
+
+- **Color mode** (default): crops `border_width` pixels off all four edges and re-paints a flat colored border using a cycling color from `border_colors`. Holiday windows substitute that holiday's `colors` list.
+- **Image mode**: composites a 1000×1500 decorative PNG over the poster — the PNG's transparent center lets the poster show through. Activates per-holiday by populating the holiday's `borders:` field. `border_width` is ignored in this mode (the width is baked into the artwork).
+
+The cropping step in color mode is *color-agnostic* — it trusts that the source poster follows the [TPDB convention](https://github.com/Drazzilb08/daps/wiki/how-to-create-posters-the-right-way) of a default 26 px white border. If no colors and no borders are configured for the active holiday (or none is active), the cropped artwork is just resized back to 1000×1500 with no border.
 
 **Cancellable:** not yet. If you start a big run and need to stop it, you'll need to restart the container.
 
-**Gotcha:** the configured `border_width` must match the actual border on your source posters. The default `26` is correct for any poster sourced from MediUX/TPDB or generated from the standard PSD template; if you've slipped non-standard art into the pipeline, that art will lose 26 px of real content on every edge.
+**Gotcha (color mode):** `border_width` must match the actual border on your source posters. The default `26` is correct for any poster sourced from MediUX/TPDB or generated from the standard PSD template; non-standard art will lose 26 px of real content on every edge.
 
 **Holiday-only mode:** flip `skip: true` to gate the whole module to holiday days — outside any active holiday window, `border_replacerr` will skip the run entirely. Useful if you only want themed borders during Halloween / Christmas / etc. and prefer to leave the default white border untouched the rest of the year. (The setting is labeled **Holiday-only mode** in the UI.)
 
 If two holidays overlap, whichever is listed first wins.
+
+### Bundled themed borders
+
+CHUB ships 56 decorative SVG borders across 13 holidays. Each variant is a complete decorative ring (florals, ornaments, gradients) that wraps the poster, with a transparent rectangular center where the artwork shows through.
+
+| Holiday | Variants | Schedule (default preset) |
+|---|---|---|
+| 🎆 New Year's Day | `v1` – `v4` | 12/30 – 01/02 |
+| 🧧 Lunar New Year | `v1` – `v4` | 01/20 – 02/20 |
+| 💘 Valentine's Day | `v1` – `v5` | 02/05 – 02/15 |
+| 🍀 St. Patrick's Day | `v1` – `v4` | 03/14 – 03/18 |
+| 🐣 Easter | `v1` – `v4` | 03/31 – 04/02 |
+| 🌸 Mother's Day | `v1` – `v4` | 05/10 – 05/15 |
+| 👨‍👧‍👦 Father's Day | `v1` – `v4` | 06/15 – 06/20 |
+| 🏳️‍🌈 Pride | `v1` – `v5` | 06/01 – 06/30 |
+| 🗽 Independence Day | `v1` – `v4` | 07/01 – 07/05 |
+| 🧹 Labor Day | `v1` – `v4` | 09/01 – 09/07 |
+| 🎃 Halloween | `v1` – `v5` | 10/01 – 10/31 |
+| 🦃 Thanksgiving | `v1` – `v4` | 11/01 – 11/30 |
+| 🎄 Christmas | `v1` – `v5` | 12/01 – 12/31 |
+
+Each variant within a holiday is a distinct composition (different shapes, motifs, palette), not a palette swap of a single template. Sample SVGs:
+
+<a href="https://github.com/chodeus/chub/blob/main/backend/assets/borders/christmas/v1.svg"><img src="https://raw.githubusercontent.com/chodeus/chub/main/backend/assets/borders/christmas/v1.svg" width="180" alt="Christmas v1"/></a>
+<a href="https://github.com/chodeus/chub/blob/main/backend/assets/borders/halloween/v1.svg"><img src="https://raw.githubusercontent.com/chodeus/chub/main/backend/assets/borders/halloween/v1.svg" width="180" alt="Halloween v1"/></a>
+<a href="https://github.com/chodeus/chub/blob/main/backend/assets/borders/valentines/v1.svg"><img src="https://raw.githubusercontent.com/chodeus/chub/main/backend/assets/borders/valentines/v1.svg" width="180" alt="Valentine's v1"/></a>
+<a href="https://github.com/chodeus/chub/blob/main/backend/assets/borders/pride/v1.svg"><img src="https://raw.githubusercontent.com/chodeus/chub/main/backend/assets/borders/pride/v1.svg" width="180" alt="Pride v1"/></a>
+
+Browse the full set in [backend/assets/borders/](https://github.com/chodeus/chub/tree/main/backend/assets/borders).
+
+### Custom borders
+
+Drop your own 1000×1500 PNGs into `/config/borders/<holiday>/` to extend or override the bundled set. Resolution order is:
+
+1. `/config/borders/<holiday-folder>/<name>.png` (user) wins over
+2. `/app/backend/assets/borders/<holiday-folder>/<name>.png` (bundled)
+
+So dropping a file named `v1.png` in `/config/borders/christmas/` replaces the bundled Christmas v1 without touching the image. Add new names like `custom-wreath.png` to extend the rotation. The `<holiday-folder>` slug is the lowercased, emoji-stripped, space-stripped holiday name (e.g. `🎄 Christmas` → `christmas`, `🍀 St. Patrick's Day` → `stpatricks`).
+
+Custom borders must be PNGs with transparent rectangular center; the bundled assets in the repo serve as templates if you want to design your own.
+
+### Config
 
 ```yaml
 border_replacerr:
@@ -82,19 +129,38 @@ border_replacerr:
   source_dirs:
     - /posters
   destination_dir: /posters
-  border_width: 26                      # matches the TPDB white-border standard
+  border_width: 26                      # matches the TPDB white-border standard (color mode only)
   skip: false                           # holiday-only mode: when true, only runs on active-holiday days
-  border_colors:
+  border_colors:                        # color mode fallback when no holiday active
     - "#ff7300"
   ignore_folders: []                    # source folder names to skip
   exclusion_list: null                  # media titles to leave alone
   holidays:
-    - name: halloween
-      schedule: "range(10/01-10/31)"    # year-agnostic; first matching window wins
+    # Color-mode holiday — cycles through colors
+    - name: 🎃 Halloween
+      schedule: "range(10/01-10/31)"
       colors: ["#FF6600", "#000000"]
-    - name: christmas
+
+    # Image-mode holiday — cycles through PNG variants instead
+    # When `borders` is set, image mode wins over `colors`
+    - name: 🎄 Christmas
       schedule: "range(12/01-12/26)"
-      colors: ["#C8102E", "#00843D"]
+      colors: ["#C8102E", "#00843D"]    # kept as a fallback if a border PNG is missing
+      borders:
+        - v1
+        - v2
+        - v3
+        - v4
+        - v5
+
+    # Mixed example with a custom border
+    - name: 💘 Valentine's Day
+      schedule: "range(02/05-02/15)"
+      colors: ["#D41F3A", "#FFC0CB"]
+      borders:
+        - v1
+        - v2
+        - custom-roses                  # /config/borders/valentines/custom-roses.png
 ```
 
 ---
