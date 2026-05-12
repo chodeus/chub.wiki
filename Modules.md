@@ -72,6 +72,19 @@ poster_renamerr:
 
 The cropping step in color mode is *color-agnostic* — it trusts that the source poster follows the [TPDB convention](https://github.com/Drazzilb08/daps/wiki/how-to-create-posters-the-right-way) of a default 26 px white border. If no colors and no borders are configured for the active holiday (or none is active), the cropped artwork is just resized back to 1000×1500 with no border.
 
+### Where each setting lives in the UI
+
+The Border Replacerr settings are split across two pages so the simple "just strip the 26 px white border" flow stays uncluttered:
+
+| Page | Settings |
+|---|---|
+| **Module Settings → Border Replacerr** (form) | `border_width`, `skip` (holiday-only mode), `exclusion_list`, `ignore_folders`, `log_level`, `dry_run`, and the **list of holidays** with their `name` + `schedule` |
+| **Border Replacerr page** (`/poster/border-replacerr`) | `border_colors` (default), per-holiday `colors`, per-holiday `borders` (bundled + custom thumbnail picker), and the live preview gallery |
+
+In other words: Module Settings is the "structural" form — what holidays exist, when they're active, and the strip-only mechanics. The Border Replacerr page is the "visual" editor — colors and themed border art, with a sample-poster preview underneath. The config schema is unchanged; the YAML below is still the source of truth.
+
+Add a holiday in Module Settings, then pop over to the Border Replacerr page to pick its colors and themed art. The Border Replacerr page has a "Save changes" button at the top with an unsaved-changes badge, and the preview always reflects the saved configuration — there's a hint if you have unsaved edits.
+
 **Cancellable:** not yet. If you start a big run and need to stop it, you'll need to restart the container.
 
 **Gotcha (color mode):** `border_width` must match the actual border on your source posters. The default `26` is correct for any poster sourced from MediUX/TPDB or generated from the standard PSD template; non-standard art will lose 26 px of real content on every edge.
@@ -177,8 +190,8 @@ If a name resolves to nothing in either user or bundled location, that entry is 
 1. Design your border in any tool that exports PNG with transparency (Photoshop, Affinity, Figma, Inkscape, GIMP) — start from one of the [bundled SVGs](https://github.com/chodeus/chub/tree/main/backend/assets/borders) if you want a template.
 2. Export at exactly **1000 × 1500** with the inner `(60, 60)` to `(940, 1440)` area transparent.
 3. Save into `/config/borders/<holiday-folder>/<your-name>.png` on your host (the mounted config volume).
-4. Add `<your-name>` to the `borders:` list under that holiday in your config (Settings → Border Replacerr → Holidays).
-5. The next BorderReplacerr run picks it up — no image rebuild needed.
+4. Open the Border Replacerr page, expand the holiday card, and click the new file in the **Custom** thumbnail row to add it to the rotation. (Or edit `config.yml` directly — both paths write the same `borders:` list.)
+5. Hit **Save changes** at the top of the Border Replacerr page. The next BorderReplacerr run picks it up — no image rebuild needed.
 
 Custom borders override bundled ones when filenames collide, so dropping `v1.png` in the user folder shadows the bundled `v1.png` for that holiday. Use this to swap in your own version of a specific bundled variant without touching the rest.
 
