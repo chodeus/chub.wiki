@@ -133,7 +133,7 @@ These endpoints aren't inbound webhooks in the Sonarr/Radarr sense — they're p
 | ------ | --------------------------------- | ------------ |
 | `GET`  | `/api/webhooks/unmatched/status`  | Return the current unmatched-assets summary. |
 | `POST` | `/api/webhooks/unmatched/process` | Enqueue an `unmatched_assets` run. |
-| `GET`  | `/api/webhooks/cleanarr/status`   | Return the current orphaned-poster count. |
-| `POST` | `/api/webhooks/cleanarr/process`  | Enqueue a `poster_cleanarr` run (uses `mode: remove`). |
+| `GET`  | `/api/webhooks/cleanarr/status`   | Return the current pending-deletion count (path-precise ledger fed by sync events and manual deletes). |
+| `POST` | `/api/webhooks/cleanarr/process`  | Drain the pending-deletion queue — delete each queued file from disk and prune its DB row. |
 | `GET`  | `/api/webhooks/wiring`            | Return the poster/add path + optional secret — used by CHUB's own UI to build URLs. |
 | `GET`  | `/api/jobs/webhook-origins?days=7` | Summarize recent webhook calls by `client_host` + endpoint. |

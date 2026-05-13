@@ -117,16 +117,20 @@ The path-safety guard rejects `hash_database`, `sync_location`, `gdrive_sa_locat
 
 ### `poster_cleanarr` does nothing
 
-Check the mode. The module supports these values:
+There are two operations in this module; check the right knob.
 
-- `report` — dry-run; lists orphans without touching anything.
-- `move` — relocates orphans to a `Poster Cleanarr Restore` folder.
-- `remove` — deletes orphans outright.
+**For the Plex Metadata bloat sweep** — the top-level `mode` value drives it:
+
+- `report` — dry-run; lists bloat images without touching anything.
+- `move` — relocates bloat to a `Poster Cleanarr Restore` folder.
+- `remove` — deletes bloat outright.
 - `restore` — moves anything in the restore folder back where it came from.
 - `clear` — deletes the restore folder.
-- `nothing` — skips image work but still runs `empty_trash` / `clean_bundles` / `optimize_db` if those flags are on.
+- `nothing` — skips image work entirely.
 
-If you're in `report` you'll see a list but no changes — that's by design. Switch to `move` first (easy to undo with `restore`) then `remove` once you trust it.
+**For the orphan-asset sweep** — set `orphan_assets_enabled: true` AND populate `asset_dirs`. `orphan_assets_mode` then takes `report` / `move` / `remove`. If your log says "Library title set is empty…", run `poster_renamerr` at least once first so the `media_cache` is populated.
+
+If you're in `report` for either pass you'll see a list but no file changes — that's by design. Switch to `move` first (easy to undo) then `remove` once you trust it.
 
 Also check that `plex_path` is a filesystem path to the Plex `Metadata/` directory as visible from inside the CHUB container — not a URL.
 

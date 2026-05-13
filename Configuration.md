@@ -159,10 +159,14 @@ border_replacerr:
       borders: [v1, v2, v3, v4, v5] # cycles per poster; resolution checks /config/borders/christmas/ first
 
 poster_cleanarr:
-  mode: report
+  mode: report                         # bloat-image mode
   plex_path: "/plex-config/Library/Application Support/Plex Media Server/Metadata"
   overlays_only: false                 # true: only sweep Kometa-tagged overlays; preserve custom uploads
-  instances: [plex_main]
+  instances: [plex_main, radarr_main, sonarr_main]  # Plex needed for bloat; add *arr for orphan-asset comparison
+  orphan_assets_enabled: false         # opt in to the title-scan asset cleanup
+  orphan_assets_mode: report           # report | move | remove
+  asset_dirs: []                       # directories to scan for orphan assets
+  include_collections: true
 
 labelarr:
   mappings:

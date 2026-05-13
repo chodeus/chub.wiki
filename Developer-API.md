@@ -57,7 +57,7 @@ Base URL: `http://<host>:8000`. Request bodies are JSON. Errors come back as `{"
 - `GET /api/posters/list?type=movie&limit=100&offset=0` — paginated poster index with width/height if backfilled.
 - `GET /api/posters/search` — text search against poster filenames.
 - `GET /api/posters/browse` — directory-style browse of the poster tree.
-- `GET /api/posters/stats` — counts, storage used, orphan report.
+- `GET /api/posters/stats` — counts, storage used, pending-deletion queue size.
 - `GET /api/posters/duplicates` — exact-hash duplicates.
 - `POST /api/posters/duplicates/{group_id}/resolve` — pick which copy to keep.
 - `GET /api/posters/low-resolution?min_width=1000` — posters below a resolution threshold.
@@ -127,7 +127,7 @@ Powers the [`/poster/border-replacerr`](UI-Guide#-posterborder-replacerr--border
 - `POST /api/restore` — upload a backup zip to replace config + DB (destructive).
 - `GET /api/system/health/snapshots?days=7` — time-series of scheduler probes.
 - `GET /api/system/digest?days=7` — aggregated activity payload.
-- `GET /api/system/cleanup-candidates` — orphaned posters, errored jobs, unmatched media/collections counts.
+- `GET /api/system/cleanup-candidates` — pending-deletion queue, errored jobs, unmatched media/collections counts.
 
 ## Labelarr — `/api/labelarr`
 

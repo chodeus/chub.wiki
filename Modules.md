@@ -6,7 +6,7 @@ Jump to a module:
 
 - 🖼️ [poster_renamerr](#-poster_renamerr) — rename posters to match your library
 - 🎨 [border_replacerr](#-border_replacerr) — apply brand or holiday borders
-- 🧹 [poster_cleanarr](#-poster_cleanarr) — clean up orphaned Plex posters
+- 🧹 [poster_cleanarr](#-poster_cleanarr) — sweep Plex Metadata bloat and orphan asset files
 - 🏷️ [labelarr](#-labelarr) — mirror ARR tags into Plex labels
 - 🔍 [jduparr](#-jduparr) — find duplicate media files
 - 🔗 [nohl](#-nohl) — find non-hardlinked media
@@ -31,7 +31,7 @@ Jump to a module:
 
 ## 🖼️ `poster_renamerr`
 
-**What it does.** Walks your Kometa (or other) asset folders, matches each image against your Radarr/Sonarr/Plex libraries, renames the files to match, and copies/moves/hardlinks them into your destination tree. Can optionally chain into `border_replacerr` and `poster_cleanarr` as a post-hook.
+**What it does.** Walks your Kometa (or other) asset folders, matches each image against your Radarr/Sonarr/Plex libraries, renames the files to match, and copies/moves/hardlinks them into your destination tree. Can optionally chain into `border_replacerr` and into the orphan-asset cleanup pass from `poster_cleanarr` as a post-hook.
 
 **Cancellable:** yes.
 
@@ -48,7 +48,8 @@ poster_renamerr:
   sync_posters: false
   print_only_renames: false
   run_border_replacerr: false           # chain border_replacerr after rename
-  run_cleanarr: false                   # chain poster_cleanarr after rename
+  clean_orphan_assets: false            # chain orphan-asset cleanup after rename
+  orphan_assets_mode: report            # report | move | remove (when chained)
   report_unmatched_assets: false        # chain unmatched_assets report
   source_dirs:
     - /kometa
@@ -242,20 +243,30 @@ border_replacerr:
 
 ## 🧹 `poster_cleanarr`
 
-**What it does.** Removes stale / orphaned poster files from Plex's Metadata folder. Finds poster variants that Plex no longer references (bloat left behind after item renames, deletes, or manual poster swaps) and reports / moves / deletes them depending on `mode`. Tracks five Plex upload columns including the "new experience" `user_clear_logo_url` and `user_square_art_url` so custom-uploaded clear logos and square art are never wrongly flagged as orphaned. Plex-side housekeeping (empty trash, clean bundles, optimize DB, clear PhotoTranscoder cache) lives in [`plex_maintenance`](#-plex_maintenance) on its own schedule.
+**What it does.** Two independent cleanup operations in one module:
+
+1. **Bloat-image cleanup** — sweeps Plex's `Metadata/` folder for poster variants Plex no longer references (left behind after item renames, deletes, or manual poster swaps). Tracks five Plex upload columns including the "new experience" `user_clear_logo_url` and `user_square_art_url` so custom-uploaded clear logos and square art aren't wrongly flagged. Driven by the top-level `mode` field.
+
+2. **Orphan-asset cleanup** — walks `asset_dirs` and acts on poster files whose title doesn't match any media in the configured instances (the asset has no parent media). Comparison set is read from CHUB's `media_cache` + `collections_cache`, populated by `poster_renamerr`'s last sync — no live API calls. Catches assets placed by other tools or stranded when CHUB never tracked the source media. Driven by `orphan_assets_enabled` + `orphan_assets_mode`.
+
+> **Not the same as the [`unmatched_assets`](#-unmatched_assets) module.** Unmatched Assets reports **media missing a poster** (direction: media → asset). Orphan-asset cleanup acts on **posters missing a media** (direction: asset → media). Opposite directions, same library, easy to confuse.
+
+Plex-side housekeeping (empty trash, clean bundles, optimize DB, clear PhotoTranscoder cache) lives in [`plex_maintenance`](#-plex_maintenance) on its own schedule.
 
 **Cancellable:** yes.
 
 **Gotcha:** `plex_path` must be a filesystem path (e.g. `/plex-config/Library/Application Support/Plex Media Server/Metadata`), not a URL.
 
-**Valid modes:** `report` (dry run — lists orphaned images), `move` (relocates to a `Poster Cleanarr Restore` folder), `remove` (deletes), `restore` (moves restore-folder items back), `clear` (deletes the restore folder), `nothing` (no-op). Start with `report`, then `move`, then `remove`.
+**Bloat-image modes (`mode`):** `report` (dry run — lists bloat images), `move` (relocates to a `Poster Cleanarr Restore` folder), `remove` (deletes), `restore` (moves restore-folder items back), `clear` (deletes the restore folder), `nothing` (no-op). Start with `report`, then `move`, then `remove`.
 
-**Overlays-only mode.** If you run Kometa overlays *and* sometimes upload your own custom posters, set `overlays_only: true`. With the flag on, every bloat candidate is opened and checked for Kometa's EXIF marker (`0x04bc == "overlay"`); files without the marker — i.e. anything you uploaded yourself — are skipped, not deleted. The summary report adds a "Skipped (non-overlay)" row so you can see how many of your customs were spared. There's a small CPU cost (PIL opens every bloat file), traded for not losing past hand-picked posters that have rolled out of Plex's current reference. Default is off to preserve existing behavior.
+**Orphan-asset modes (`orphan_assets_mode`):** `report` (log only), `move` (relocates each unmatched file to a hidden `.chub_orphan_restore` subdir inside its parent `asset_dir` — fully recoverable), `remove` (permanent delete). The first time you enable orphan-asset cleanup, leave it on `report` for one run and review the log before promoting.
+
+**Overlays-only mode.** If you run Kometa overlays *and* sometimes upload your own custom posters, set `overlays_only: true`. With the flag on, every bloat candidate is opened and checked for Kometa's EXIF marker (`0x04bc == "overlay"`); files without the marker — i.e. anything you uploaded yourself — are skipped, not deleted. The summary report adds a "Skipped (non-overlay)" row so you can see how many of your customs were spared. There's a small CPU cost (PIL opens every bloat file), traded for not losing past hand-picked posters that have rolled out of Plex's current reference. Default is off. Applies only to the bloat-image pass.
 
 ```yaml
 poster_cleanarr:
   log_level: info
-  mode: report                          # report | move | remove | restore | clear | nothing
+  mode: report                          # bloat-image: report | move | remove | restore | clear | nothing
   plex_path: "/plex-config/Library/Application Support/Plex Media Server/Metadata"
   local_db: false                       # clone Plex DB before scanning (safer on a running server)
   use_existing_db: false                # reuse the last cloned DB instead of re-cloning
@@ -264,7 +275,12 @@ poster_cleanarr:
   sleep: 60                             # seconds between Plex API calls
   timeout: 600                          # seconds to wait for Plex tasks
   instances:
-    - plex_main
+    - plex_main                         # Plex needed for bloat; add Radarr/Sonarr for orphan comparison
+  # Orphan-asset cleanup (default off — opt in explicitly)
+  orphan_assets_enabled: false
+  orphan_assets_mode: report            # report | move | remove
+  asset_dirs: []                        # walked recursively; .chub_orphan_restore subdir is skipped
+  include_collections: true             # treat Plex collection titles as part of the comparison set
 ```
 
 ---
