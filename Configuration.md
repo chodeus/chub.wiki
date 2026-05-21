@@ -20,6 +20,7 @@ Jump to:
 - 📣 [notifications](#-notifications)
 - 🎨 [user_interface](#-user_interface)
 - 🔒 [Secret handling](#-secret-handling)
+- 🔄 [Auto-migration from older config formats](#-auto-migration-from-older-config-formats)
 - 🚨 [If CHUB won't start](#-if-chub-wont-start)
 
 ---
@@ -372,6 +373,41 @@ When CHUB returns your config to the UI, it replaces these fields with `********
 - `password_hash`, `jwt_secret`, `webhook_secret`
 
 When you save config back through the UI, any field still equal to `********` is kept as-is — so editing non-sensitive fields won't wipe your API keys.
+
+---
+
+## 🔄 Auto-migration from older config formats
+
+If I drop in a `config.yml` written for an older format of this tool, CHUB detects the legacy shape on load and migrates it in place — no hand-editing needed.
+
+**How it works**
+
+On startup, CHUB scans the file for shape signals that the current schema never produces (a top-level `main:` or `discord:` section, certain renamed-or-removed keys, or value types that have since changed). If any are present:
+
+1. The original file is copied to `config.yml.legacy-<ISO-timestamp>.yml` in the same directory — preserved untouched, forever.
+2. The migration rules run against the parsed YAML in memory.
+3. The migrated YAML is written back to `config.yml`.
+4. Each rule that fired is printed to the container log so I can see exactly what changed.
+
+If the file already matches the current schema, none of this happens — chub loads it normally.
+
+**What gets migrated**
+
+| Kind | Example |
+|---|---|
+| Section moves | `main.log_level` → `general.log_level`; `main.theme` → `user_interface.theme`; `main.update_notifications` → `general.update_notifications`; the now-empty `main:` section is dropped |
+| Section removals | Top-level `discord:` (per-module notifications cover it) |
+| Field renames | `unmatched_assets.ignore_root_folders` → `ignore_folders`; `renameinatorr.ignore_tag` → `ignore_tags`; `poster_cleanarr.source_dirs` → `asset_dirs`; `labelarr.mappings[].plex_instances[].plex_instance` → `instance` |
+| Field removals | `poster_renamerr.incremental_border_replacerr`, `unmatched_assets.source_dirs`, `poster_cleanarr.ignore_media` (warnings logged — those features no longer exist) |
+| Type conversions | `poster_cleanarr.dry_run: bool` → `mode: str` (`true`→`"report"`, `false`→`"remove"`); `border_replacerr.holidays: dict` → `list[{name, schedule, colors[], borders[]}]` |
+
+**Restoring the original**
+
+The `config.yml.legacy-<timestamp>.yml` file is the unmodified original. To roll back: stop CHUB, copy the backup over `config.yml`, restart with the older tool — or hand-fix anything I want kept and restart CHUB.
+
+**Re-runs are no-ops**
+
+The migrator is idempotent. If I edit `config.yml` later and restart, no legacy signals will be present (they were all rewritten on the first run), so the migration step is skipped entirely.
 
 ---
 
