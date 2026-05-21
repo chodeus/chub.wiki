@@ -401,6 +401,23 @@ If the file already matches the current schema, none of this happens — chub lo
 | Field removals | `poster_renamerr.incremental_border_replacerr`, `unmatched_assets.source_dirs`, `poster_cleanarr.ignore_media` (warnings logged — those features no longer exist) |
 | Type conversions | `poster_cleanarr.dry_run: bool` → `mode: str` (`true`→`"report"`, `false`→`"remove"`); `border_replacerr.holidays: dict` → `list[{name, schedule, colors[], borders[]}]` |
 
+**Verifying paths after migration**
+
+The migrator only rewrites the *shape* of the YAML — it can't know what's actually on the host filesystem. After the first boot, I check that every path-valued field still points at a real location inside CHUB's container. Volume mounts often differ between setups, so a path that worked under the previous tool may now point at nothing.
+
+Fields to spot-check:
+
+- `sync_gdrive.gdrive_sa_location` — the Google Drive service-account JSON file
+- `sync_gdrive.gdrive_list[].location` — the per-drive destination directories
+- `poster_renamerr.source_dirs[]` + `destination_dir`
+- `border_replacerr.source_dirs[]` + `destination_dir`
+- `poster_cleanarr.asset_dirs[]`
+- `poster_cleanarr.plex_path` and `plex_maintenance.plex_path`
+- `nohl.source_dirs[].path` (or string form)
+- `jduparr.hash_database` and `jduparr.source_dirs[]`
+
+The migration log prints a one-line reminder about this. The web UI's **Settings** pages also flag empty / unreadable paths as you save.
+
 **Restoring the original**
 
 The `config.yml.legacy-<timestamp>.yml` file is the unmodified original. To roll back: stop CHUB, copy the backup over `config.yml`, restart with the older tool — or hand-fix anything I want kept and restart CHUB.
