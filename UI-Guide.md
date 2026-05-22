@@ -70,6 +70,8 @@ The page surfaces the active holiday name and the effective `border_width` so yo
 
 Total count, storage used, orphan count, duplicate count, and how many posters are below your resolution threshold. A **Backfill dimensions** button populates width/height for older posters so the low-resolution filter works on them.
 
+Below the summary cards, three collapsible tables list **unmatched movies, series, and collections** — items the cache says have no poster linked yet, filtered through `unmatched_assets`'s status and content gates (see [Modules → unmatched_assets](Modules#-unmatched_assets) for the exact rules). Each row in the movie and series tables has a **Request** column with a copy-to-clipboard button; clicking it puts a Discord-ready block on the clipboard with the title, year, and TMDb (or TVDb fallback) link, ready to paste into a poster-request channel. Series rows also include `Missing main poster` / `Missing seasons: …` lines when applicable. A **Run Unmatched Assets** button at the top triggers a fresh `unmatched_assets` pass without leaving the page.
+
 ## Settings
 
 The Settings section of the sidebar has seven pages.

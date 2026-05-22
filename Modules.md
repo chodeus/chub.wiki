@@ -365,6 +365,30 @@ nohl:
 
 **Cancellable:** yes.
 
+### Filtering — what's actually flagged
+
+A media item shows up as unmatched only when **all** of these hold:
+
+1. **Cache says `matched=0`** — `poster_renamerr` hasn't linked a poster to it.
+2. **Status is actionable.** The `*arr`-reported status isn't in `{announced, tba, upcoming, deleted}`. This drops announced sequels and removed-from-TMDB rows that can never have a real poster yet. `inCinemas`, `released`, `continuing`, `ended`, and anything unknown all pass.
+3. **Content exists** *(when known)*. For Radarr movies: `hasFile` is true. For Sonarr seasons: at least one episode is downloaded. The check skips rows where this is `NULL` — those are pre-migration cache rows that haven't been re-stamped by an `*arr` sync yet, and the status check above is their only gate.
+4. **Passes the user `ignore_*` filters** — the lists below.
+
+The two-gate design (status **and** `has_content`) means a stale cache row whose `has_content` defaulted to `True` still gets filtered out if the `*arr` status says the item isn't ready, and a freshly-synced row whose `*arr` status is unknown still gets filtered if the file is genuinely missing.
+
+### Where to act on the report
+
+Open **Assets → Statistics** (`/poster/statistics`). The page lists unmatched movies, series, and collections in collapsible tables. Each row has a **Request** column with a copy-to-clipboard button — clicking it puts a Discord-ready block on the clipboard:
+
+```
+Movie Title (2024)
+https://www.themoviedb.org/movie/12345
+```
+
+For series the block also includes `Missing main poster` and/or `Missing seasons: 1, 3, 5` lines when applicable. If the row only has a TVDb id (legacy pre-sync rows), the link falls back to TVDb and a toast warns to add the TMDb link before posting. From there I search the usual G-drive sources and TPDB myself and pick the right forum tag in Discord.
+
+### Config
+
 ```yaml
 unmatched_assets:
   dry_run: false
