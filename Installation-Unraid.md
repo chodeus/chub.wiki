@@ -1,6 +1,21 @@
 # Installation — Unraid
 
-There's no Community Applications template yet. Add CHUB through **Docker → Add Container**:
+I publish an Unraid Docker template alongside the source. Two ways to install:
+
+## Option A — Use the template (easiest)
+
+1. In Unraid: **Docker → Add Container**
+2. Paste this into the **Template URL** field:
+   ```
+   https://raw.githubusercontent.com/chodeus/chub/main/deploy/unraid/chub.xml
+   ```
+3. Adjust the paths, port, and `TZ` to match your setup, then **Apply**.
+
+The template ships with Unraid-correct defaults: `PUID=99`, `PGID=100`, `UMASK=002`, paths under `/mnt/user/appdata/chub` and `/mnt/user/data`. Once Unraid pulls the image and starts the container, open **http://<unraid-host>:8000** and follow [First Run](First-Run).
+
+## Option B — Manual Docker → Add Container
+
+If you'd rather fill the form by hand:
 
 | Field | Value |
 | --- | --- |
@@ -14,9 +29,10 @@ There's no Community Applications template yet. Add CHUB through **Docker → Ad
 | Container | Host |
 | --- | --- |
 | `/config` | `/mnt/user/appdata/chub/` |
-| `/posters` | your poster tree |
-| `/media` | `/mnt/user/Media/` |
+| `/media` | `/mnt/user/data/media/` |
+| `/data` | `/mnt/user/data/` (for cross-volume nohl/jduparr walks) |
 | `/kometa` | your Kometa asset folder |
+| `/plex` | Plex's `Library/Application Support/Plex Media Server/` (only needed for `poster_cleanarr`) |
 
 ### Variables
 
