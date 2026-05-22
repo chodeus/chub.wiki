@@ -1,17 +1,21 @@
 # Installation — Unraid
 
-I publish an Unraid Docker template alongside the source. Two ways to install:
+CHUB isn't in the Community Applications store yet. Two ways to install:
 
-## Option A — Use the template (easiest)
+## Option A — Drop in the XML template (pre-fills the form)
 
-1. In Unraid: **Docker → Add Container**
-2. Paste this into the **Template URL** field:
-   ```
-   https://raw.githubusercontent.com/chodeus/chub/main/deploy/unraid/chub.xml
-   ```
-3. Adjust the paths, port, and `TZ` to match your setup, then **Apply**.
+I ship an Unraid Docker template at [`deploy/unraid/chub.xml`](https://github.com/chodeus/chub/blob/main/deploy/unraid/chub.xml). Putting it in your Unraid box's user-templates folder makes it appear in the **Template** dropdown of **Docker → Add Container** with all the paths, ports, and env vars pre-filled.
 
-The template ships with Unraid-correct defaults: `PUID=99`, `PGID=100`, `UMASK=002`, paths under `/mnt/user/appdata/chub` and `/mnt/user/data`. Once Unraid pulls the image and starts the container, open **http://<unraid-host>:8000** and follow [First Run](First-Run).
+From a terminal on the Unraid box:
+
+```bash
+wget -O /boot/config/plugins/dockerMan/templates-user/chub.xml \
+  https://raw.githubusercontent.com/chodeus/chub/main/deploy/unraid/chub.xml
+```
+
+Then in the web UI: **Docker → Add Container → Template** dropdown → pick **chub**. Adjust the host paths and `TZ` to match your setup, then **Apply**.
+
+Defaults: `PUID=99`, `PGID=100`, `UMASK=002`, paths under `/mnt/user/appdata/chub` and `/mnt/user/data`.
 
 ## Option B — Manual Docker → Add Container
 
