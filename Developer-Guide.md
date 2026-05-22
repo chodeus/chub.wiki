@@ -87,6 +87,12 @@ npm run dev               # Vite dev server on :5174, proxies /api
 
 **Cancellation contract:** check `self.is_cancelled()` inside any long-running loop. When a user hits the cancel endpoint, it flips a threading event the base class tracks — your module is responsible for noticing and returning.
 
+**Job-progress reporting.** If your module has a multi-minute phase, call `self._report_progress(pct)` inside the loop so the Jobs page percentage moves instead of sitting stuck. The job processor calls `set_job_context(job_id, db)` on the module before `run()`, so the helper is wired automatically — your module just decides *when* to report. Convention: define class-level constants per phase (`_X_PROGRESS_CEILING_PCT = 50`, etc.) that carve the 0..100 range proportionally to expected wall-clock duration, and call `_report_progress()` every N iterations (250–2,500 depending on iteration rate) plus a final pin at the ceiling on phase completion. See `poster_renamerr.py` for a multi-phase example covering sync → merge → match → rename.
+
+**Repetitive-progress logging.** For any line that fires N times in a run with no specific new information per emit (per-second progress ticks, per-item loop heartbeats), use `self.logger.heartbeat(msg)` instead of `self.logger.info(msg)`. It emits at INFO level with a `[hb]` marker; the frontend Logs page hides those by default via the Hide-Heartbeat toggle so they don't drown the meaningful log, but users investigating a slow run can flip the toggle off to see them.
+
+**One-shot data migrations.** When you change the meaning of a column (or fix a bug that left wrong data in existing rows), add a one-shot migration in `backend/util/database/schema.py`'s `_run_rename_migrations` via `self._apply_once(conn, name, sql, requires_table=...)`. The `name` is recorded in the `schema_migrations` table after the SQL runs, so the migration is permanently skipped on later startups even if the underlying data drifts back. Convention: ISO-date + lowercase snake_case label (`20260522_null_has_content_default_rows`). See the `_apply_once` docstring for full details.
+
 ---
 
 ## Security internals

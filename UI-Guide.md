@@ -129,10 +129,10 @@ Database statistics and maintenance actions. Four summary tiles at the top show 
 
 Combined log viewer. The left rail lists modules; the right panel tails the selected module's latest file. Controls include:
 
-- Level filter (debug / info / warning / error)
-- Search within the current buffer
-- Auto-scroll toggle
-- Download the full file
+- **Level filter** (critical / error / warning / info / debug) — each pill toggles independently; the debug pill uses a distinct accent colour so the on/off state is obvious.
+- **Hide heartbeat** — repetitive-by-design progress lines (scheduler tick, rclone stats, per-second progress heartbeats, merge-phase progress) get hidden by this toggle (on by default). Backend marks them via `Logger.heartbeat()` which prefixes the message with `[hb]`; the toggle matches that marker.
+- **Search within the current buffer** — case-insensitive substring match. Each matching line shows independently (per-line, not per-block) and the matched characters are highlighted within the line.
+- **Auto-scroll toggle** and **Download the full file**.
 
 Secrets (API keys, tokens, webhook URLs, etc.) are automatically replaced with placeholders before anything is written to disk — so log excerpts are safe to paste into issue reports without leaking credentials.
 

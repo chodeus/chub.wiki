@@ -371,8 +371,8 @@ A media item shows up as unmatched only when **all** of these hold:
 
 1. **Cache says `matched=0`** — `poster_renamerr` hasn't linked a poster to it.
 2. **Status is actionable.** The `*arr`-reported status isn't in `{announced, tba, upcoming, deleted}`. This drops announced sequels and removed-from-TMDB rows that can never have a real poster yet. `inCinemas`, `released`, `continuing`, `ended`, and anything unknown all pass.
-3. **Content exists** *(when known)*. For Radarr movies: `hasFile` is true. For Sonarr seasons: at least one episode is downloaded. The check skips rows where this is `NULL` — those are pre-migration cache rows that haven't been re-stamped by an `*arr` sync yet, and the status check above is their only gate.
-4. **Passes the user `ignore_*` filters** — the lists below.
+3. **Content exists** *(when known)*. For Radarr movies: `hasFile` is true. For Sonarr seasons: at least one episode is actually downloaded — i.e. Sonarr's `episodeFileCount > 0`. Not `episodeCount`, which would tick up the moment an episode airs even if you haven't grabbed it. A current-season show whose new season has aired episodes but no downloads stays *out* of the report.
+4. **Passes the user `ignore_*` filters** — the lists below. Notably, `ignore_unmonitored: true` honours the **per-season** monitored flag, so unmonitoring just the Specials season of a show correctly drops S0 from the report without affecting the show's other seasons.
 
 The two-gate design (status **and** `has_content`) means a stale cache row whose `has_content` defaulted to `True` still gets filtered out if the `*arr` status says the item isn't ready, and a freshly-synced row whose `*arr` status is unknown still gets filtered if the file is genuinely missing.
 
@@ -385,7 +385,7 @@ Movie Title (2024)
 https://www.themoviedb.org/movie/12345
 ```
 
-For series the block also includes `Missing main poster` and/or `Missing seasons: 1, 3, 5` lines when applicable. If the row only has a TVDb id (legacy pre-sync rows), the link falls back to TVDb and a toast warns to add the TMDb link before posting. From there I search the usual G-drive sources and TPDB myself and pick the right forum tag in Discord.
+For series the block also includes `Missing main poster` and/or `Missing seasons: 1, 3, 5` lines when applicable. When the series has exactly one missing season (and the main poster is already covered), the TMDb link points directly at that season's page (`https://www.themoviedb.org/tv/{id}/season/{n}`) so the recipient lands on the right poster spread instead of the show's main page. If the row only has a TVDb id (legacy pre-sync rows), the link falls back to TVDb at the show level and a toast warns to add the TMDb link before posting. From there I search the usual G-drive sources and TPDB myself and pick the right forum tag in Discord.
 
 ### Config
 
