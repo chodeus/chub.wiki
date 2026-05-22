@@ -113,6 +113,16 @@ Queue view with filters for status, module, and type. Per-row actions: retry, vi
 
 Generated webhook URLs for Sonarr / Radarr / Tautulli — if you set a webhook secret, the URLs have it pre-applied. A **Recent origins** panel shows which hosts and endpoints have fired webhooks in the last 7 days.
 
+### `/settings/system`
+
+Database statistics and maintenance actions. Four summary tiles at the top show **Total Rows** across CHUB tables, the **Database File** size on disk, **Reclaimable** bytes (free pages that a VACUUM would release), and the count of applied **Schema Migrations**.
+
+- **Database Statistics** table — row count per CHUB table (`media_cache`, `poster_cache`, `plex_media_cache`, `jobs`, …). Useful for spotting "why is my DB so big" surprises.
+- **Schema Migrations** table — every one-shot data migration that's been applied, with timestamps. CHUB uses this for non-idempotent fixes like the `has_content` backfill and the Specials orphan cleanup; rows here mean the migration ran on this database and won't run again.
+- **Maintenance Actions** — two buttons:
+  - **Compact Database (VACUUM)** runs SQLite's `VACUUM` to reclaim space freed by deletes and updates. Safe to run any time; holds a brief write lock (~1s for a 50 MB DB).
+  - **Rebuild Poster Cache** wipes the `poster_cache` table. The next `poster_renamerr` run does a full rescan and repopulates it. Use after a code change that affects how posters are parsed, classified, or matched — for example, if a regex bug stored some posters under the wrong asset type and you want to force-clear the lingering orphans rather than wait for natural eviction. Behind a confirm modal that shows the exact row count being deleted.
+
 ## Logs
 
 ### `/logs`
