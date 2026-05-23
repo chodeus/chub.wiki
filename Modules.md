@@ -62,6 +62,8 @@ poster_renamerr:
         add_posters: true               # push straight to Plex via API
 ```
 
+**Source priority (when listing multiple `source_dirs`).** Directories are processed top → bottom and **later entries overwrite earlier ones** for the same item. The **bottom of the list wins** — put your highest-priority source last. So if you want a Google Drive sync to override a local/manual folder, list the local folder first and the Drive folder below it. (The drag-to-reorder list in the UI uses the same convention: bottom takes precedence.)
+
 ---
 
 ## 🎨 `border_replacerr`

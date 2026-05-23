@@ -86,6 +86,7 @@ Key points:
 - **`asset_folders: true`** must match your Kometa setting.
 - **`action_type: hardlink`** is the cheapest — no extra disk use, both trees point at the same inode. Source and destination must be on the same filesystem.
 - **`add_posters: true`** on Plex instances pushes the renamed poster directly via the Plex API after CHUB copies it into `destination_dir`. Without it, Plex only picks up posters if it's scanning the folder.
+- **Source priority:** when you list more than one entry under `source_dirs`, the **bottom of the list wins**. Later entries overwrite earlier ones for the same item. If you point CHUB at both `/kometa` and a Google Drive sync folder and want the Drive posters to take precedence, list `/kometa` first and the Drive folder below it.
 
 ---
 
