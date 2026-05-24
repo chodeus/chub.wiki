@@ -335,7 +335,6 @@ notifications:
       color: "#5865F2"
       webhook: https://discord.com/api/webhooks/...
     notifiarr:
-      bot_name: Poster Bot
       color: "#5865F2"
       webhook: https://notifiarr.com/api/v1/notification/passthrough/<API_KEY>
       channel_id: 1234567890
@@ -375,10 +374,8 @@ Every module that has a notification entry sends **one notification per run**, p
 
 ### Common fields
 
-All three services share two optional fields:
-
-- **Bot Name** — for **Discord** webhooks, sets the `username` field on each message (overrides the webhook's default name in Discord). For **Notifiarr**, this is a CHUB-side label only — Notifiarr's Passthrough API has no per-notification override, so the bot identity comes from your Notifiarr Custom Bot setup. For **Email**, this field isn't used.
-- **Embed Color** — hex color for the Discord embed sidebar (e.g. `#5865F2`). Used by **Discord** and **Notifiarr** only. Output color takes precedence — error notifications are always red regardless of this setting.
+- **Bot Name** — **Discord only.** Sets the `username` field on each message, overriding the webhook's default name. (Notifiarr's Passthrough API has no per-notification bot override — set up a Notifiarr **Custom Bot** if you want to customize the bot identity there.)
+- **Embed Color** — hex color for the Discord embed sidebar (e.g. `#5865F2`). Used by **Discord** and **Notifiarr**. Output color takes precedence — error notifications are always red regardless of this setting.
 
 The **Test** button on each entry uses the same code path as a real notification (no Apprise-vs-raw-POST divergence), so a successful test means the production path will also work.
 
@@ -418,10 +415,11 @@ Use this when you want messages to flow through Notifiarr instead of hitting Dis
 
 **Filling out the form** (Settings → Notifications → Add → Notifiarr)
 
-- **Bot Name** — see [Common fields](#common-fields). Note: Notifiarr Passthrough has no per-notification bot override, so this is a CHUB-side label only. To customize the Discord bot identity, set up a Notifiarr **Custom Bot** (Notifiarr dashboard → **Settings → Custom Bot**).
 - **Embed Color** — see [Common fields](#common-fields).
 - **Webhook** — your Notifiarr Passthrough URL: `https://notifiarr.com/api/v1/notification/passthrough/<YOUR_API_KEY>`. Any trailing slash is stripped automatically.
 - **Channel ID** — the Discord channel ID where Notifiarr should post. Enable Developer Mode in Discord (**Settings → Advanced**), then right-click the target channel → **Copy Channel ID**. The Notifiarr bot needs permission to post in that channel.
+
+> The form doesn't ask for a bot name — Notifiarr's Passthrough API has no per-notification bot override, so customize the bot identity via Notifiarr's **Custom Bot** setup (Notifiarr dashboard → **Settings → Custom Bot**) if you need that.
 
 **Test it**
 
