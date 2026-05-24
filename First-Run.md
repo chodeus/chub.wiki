@@ -65,7 +65,7 @@ Good starting schedules:
 
 ## 6️⃣ (Optional) Notifications
 
-**Settings → Notifications** — wire Discord, Email, or Apprise per module. Configure them only for modules whose output you actually want delivered.
+**Settings → Notifications** — wire Discord, Notifiarr, or Email per module. Configure them only for modules whose output you actually want delivered. Set up a `main` entry to also catch unhandled errors. See [Configuration → notifications](Configuration#-notifications) for per-service setup.
 
 ---
 

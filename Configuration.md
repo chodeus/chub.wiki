@@ -32,7 +32,7 @@ general:           {}   # global toggles
 auth:              {}   # admin user (managed by the UI)
 instances:         {}   # Radarr / Sonarr / Lidarr / Plex connections
 schedule:          {}   # when each module runs
-notifications:     {}   # Discord / Email / Apprise per module
+notifications:     {}   # Discord / Notifiarr / Email per module
 user_interface:    {}   # theme
 
 # one section per module — see the Modules page for fields
@@ -112,15 +112,14 @@ schedule:
 notifications:
   main:
     discord:
-      enabled: true
       webhook: https://discord.com/api/webhooks/...
   health_checkarr:
     email:
-      enabled: true
-      from: chub@example.com
-      to: [you@example.com]
-      smtp_host: smtp.example.com
+      from: chub@example.com           # sender (single address)
+      to: you@example.com              # recipients (comma-separated for multiple)
+      smtp_server: smtp.example.com
       smtp_port: 587
+      use_tls: true
       username: chub
       password: <smtp-password>
 
@@ -327,29 +326,131 @@ One entry per module that should send notifications, plus an optional `main` ent
 notifications:
   main:
     discord:
-      enabled: true
+      bot_name: CHUB Errors
+      color: "#FF0000"
       webhook: https://discord.com/api/webhooks/...
   poster_renamerr:
     discord:
-      enabled: true
+      bot_name: Poster Bot
+      color: "#5865F2"
       webhook: https://discord.com/api/webhooks/...
-      mention_role: "123456789"
-  upgradinatorr:
-    apprise:
-      enabled: true
-      url: "discord://..."
+    notifiarr:
+      bot_name: Poster Bot
+      color: "#5865F2"
+      webhook: https://notifiarr.com/api/v1/notification/passthrough/<API_KEY>
+      channel_id: 1234567890
   health_checkarr:
     email:
-      enabled: true
-      from: chub@example.com
-      to: [you@example.com]
-      smtp_host: smtp.example.com
+      from: chub@example.com            # sender (single address)
+      to: you@example.com               # recipients (comma-separated for multiple)
+      smtp_server: smtp.example.com
       smtp_port: 587
+      use_tls: true
       username: chub
       password: <smtp_password>
 ```
 
-Discord, Email, and Apprise are supported. Apprise's URL format covers dozens of other services — see the [Apprise README](https://github.com/caronc/apprise#supported-notifications) for the catalog.
+Three services are supported through the UI: **Discord** (channel webhook), **Notifiarr** (Passthrough integration), and **Email** (SMTP). The `main` entry is special — it's the catch-all error channel (see [the `main` row](#what-gets-sent) below).
+
+### What gets sent
+
+Every module that has a notification entry sends **one notification per run**, posted after the run finishes — even on a no-op run, so you'll see "nothing to do" rather than silence. Embed color is green for success, red for errors. The body is a per-module summary:
+
+| Module             | Notification content |
+| ------------------ | -------------------- |
+| `poster_renamerr`  | Per-instance summary of posters renamed/copied for movies, series (with season breakdown), and collections. |
+| `border_replacerr` | Posters that had borders added/replaced this run, grouped by asset type. |
+| `unmatched_assets` | Movies / series / collections still without a poster match, with TMDb links — same data the Statistics page shows. |
+| `poster_cleanarr`  | Orphaned poster files removed (no longer in Plex or your *arrs). |
+| `sync_gdrive`      | Per-folder download summary: files added, updated, skipped, errors. |
+| `labelarr`         | Plex labels added/removed based on ARR tag sync. |
+| `upgradinatorr`    | Cutoff-unmet items searched, and what was grabbed. |
+| `renameinatorr`    | Files renamed by Sonarr/Radarr's rename pass, batched per instance. |
+| `nohl`             | Non-hardlinked files found (and searched/deleted, depending on config). |
+| `health_checkarr`  | Rollup from each *arr: failed downloads, queue stalls, missing items, system warnings. `report_only: true` makes this pure notification, no remediation. |
+| `jduparr`          | Hardlinks relinked after a move/rename broke them — counts per Plex library. |
+| `nestarr`          | Issues found by the nested-collection consistency check. |
+| `plex_maintenance` | Trash emptied / bundles cleaned / database optimized — whichever ops ran. |
+| `main` (catch-all) | Any `ERROR`-level log line from any module — routed by `ErrorNotifyHandler` (attached on startup if `notifications.main` is configured). Useful as a "something broke" channel separate from per-module summaries. |
+
+### Common fields
+
+All three services share two optional fields:
+
+- **Bot Name** — for **Discord** webhooks, sets the `username` field on each message (overrides the webhook's default name in Discord). For **Notifiarr**, this is a CHUB-side label only — Notifiarr's Passthrough API has no per-notification override, so the bot identity comes from your Notifiarr Custom Bot setup. For **Email**, this field isn't used.
+- **Embed Color** — hex color for the Discord embed sidebar (e.g. `#5865F2`). Used by **Discord** and **Notifiarr** only. Output color takes precedence — error notifications are always red regardless of this setting.
+
+The **Test** button on each entry uses the same code path as a real notification (no Apprise-vs-raw-POST divergence), so a successful test means the production path will also work.
+
+### Setting up Discord (channel webhook)
+
+CHUB POSTs a Discord embed payload directly to a Discord channel webhook — no third party in the middle.
+
+**Prereqs (on the Discord side)**
+
+1. In your Discord server, **Server Settings → Integrations → Webhooks → New Webhook**.
+2. Pick the target channel and (optionally) set an avatar and the webhook's default name.
+3. Click **Copy Webhook URL**.
+
+**Filling out the form** (Settings → Notifications → Add → Discord)
+
+- **Bot Name** — see [Common fields](#common-fields). Overrides the webhook's default username on the message.
+- **Embed Color** — see [Common fields](#common-fields).
+- **Webhook** — paste the Discord webhook URL. Must match `https://discord.com/api/webhooks/<id>/<token>` (a regex on the field rejects bad URLs).
+
+**Test it**
+
+After saving, click **Test**. You should see a "Test Notification" embed in the target channel within a few seconds. If it doesn't:
+
+- `401` / `404` → webhook URL is wrong or the webhook was deleted in Discord.
+- `429` → you're rate-limited (CHUB self-rate-limits to 5 req/5s, so this is rare — usually it means another integration is hammering the same webhook).
+- Check CHUB's logs for `[Notification] ❌ Discord failed (...)`.
+
+### Setting up Notifiarr (Passthrough)
+
+Use this when you want messages to flow through Notifiarr instead of hitting Discord directly — useful if you already centralize integrations there.
+
+**Prereqs (on the Notifiarr side)**
+
+1. A Notifiarr account with **Discord** linked (Notifiarr dashboard → **Settings → Integrations → Discord**).
+2. Enable the **Passthrough** integration (**Integrations → Passthrough** → toggle on, then **Save**).
+3. Grab your Notifiarr **API key** from your profile.
+
+**Filling out the form** (Settings → Notifications → Add → Notifiarr)
+
+- **Bot Name** — see [Common fields](#common-fields). Note: Notifiarr Passthrough has no per-notification bot override, so this is a CHUB-side label only. To customize the Discord bot identity, set up a Notifiarr **Custom Bot** (Notifiarr dashboard → **Settings → Custom Bot**).
+- **Embed Color** — see [Common fields](#common-fields).
+- **Webhook** — your Notifiarr Passthrough URL: `https://notifiarr.com/api/v1/notification/passthrough/<YOUR_API_KEY>`. Any trailing slash is stripped automatically.
+- **Channel ID** — the Discord channel ID where Notifiarr should post. Enable Developer Mode in Discord (**Settings → Advanced**), then right-click the target channel → **Copy Channel ID**. The Notifiarr bot needs permission to post in that channel.
+
+**Test it**
+
+After saving, click **Test**. Expect a "Test Notification" embed in the target Discord channel within a few seconds. If it doesn't show up:
+
+- `401` / `403` → API key is wrong, or Passthrough isn't enabled.
+- `200` but no Discord message → channel ID is wrong, or the Notifiarr bot can't post in that channel.
+- Check CHUB's logs for `[Notification] ❌ Notifiarr failed (...)`.
+
+### Setting up Email (SMTP)
+
+CHUB sends HTML emails through any SMTP server (Gmail, Fastmail, your own MTA, etc.). Each module's `format_for_email` formatter produces a styled HTML body.
+
+**Filling out the form** (Settings → Notifications → Add → Email)
+
+- **SMTP Server** — your provider's SMTP host, e.g. `smtp.gmail.com`, `smtp.fastmail.com`.
+- **Port** — typically `587` (STARTTLS) or `465` (implicit TLS).
+- **Use TLS** — check the box. CHUB uses `mailtos://` (TLS) when checked, `mailto://` (cleartext) when not. Most providers require it.
+- **Username** / **Password** — SMTP credentials. For Gmail and many others, you must generate an **App Password** rather than using your account password — normal passwords are rejected by the SMTP server.
+- **From** — the single sender address. May include a display name, e.g. `CHUB <chub@example.com>`.
+- **Recipients** — one or more recipient addresses, comma-separated. Example: `me@example.com, alerts@example.com`.
+
+**Test it**
+
+After saving, click **Test**. A plain-text test message should arrive within a few seconds (production sends use the HTML formatter; the test just verifies SMTP connectivity). If nothing arrives:
+
+- Check spam — first-time mail from a new sender is often filtered.
+- Auth errors usually mean an App Password is required (Gmail, iCloud, Yahoo).
+- Check CHUB's logs for `[Notification] ❌ <module> Email failed via Apprise: (...)`.
 
 ---
 
