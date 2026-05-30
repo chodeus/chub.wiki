@@ -64,6 +64,26 @@ poster_renamerr:
 
 **Source priority (when listing multiple `source_dirs`).** Directories are processed top → bottom and **later entries overwrite earlier ones** for the same item. The **bottom of the list wins** — put your highest-priority source last. So if you want a Google Drive sync to override a local/manual folder, list the local folder first and the Drive folder below it. (The drag-to-reorder list in the UI uses the same convention: bottom takes precedence.)
 
+### How matching works (and why your media folder names don't affect it)
+
+`poster_renamerr` matches each **poster file** against the **metadata your *arr already holds** — pulled live from the Radarr/Sonarr API: title, year, TVDb/TMDb/IMDb id, and (for shows) season number. It does **not** parse your media folder or file names to decide a match.
+
+**So how you name your library has no effect on match quality.** Whether your show folder is `The Series Title (2010) {tvdb-1520211}` or just `The Series Title`, and whether your season folder is `Season 1` or `Season 01`, Sonarr/Radarr hand CHUB the correct id and season number either way. Follow the [TRaSH naming schemes](https://trash-guides.info/Sonarr/Sonarr-recommended-naming-scheme/) — they're the right choice for your media server and for *where the applied poster lands* — but they are **not a lever for matching**.
+
+**What it actually matches on**, in order:
+
+1. **ID** (TVDb → TMDb → IMDb). The most reliable signal. It fires only when the **poster file** also carries the id (e.g. `Show (2020) {tvdb-1520211} - Season 1.jpg`). Your *arr always has the id; the poster set often does not.
+2. **Title + year + season**, when there's no shared id. The poster's title/year/season are parsed from its **filename**, then compared (normalized) against the *arr's title, alternate/AKA titles, and the title parsed from the media folder. A missing year on either side no longer blocks the match; a year present on **both** sides that disagrees does.
+
+**What actually drives your match rate** is therefore on two things you *can* control:
+
+- **Clean *arr metadata** — correct id and title for each item (Sonarr=TVDb, Radarr=TMDb by design, so this is usually a given).
+- **A well-named poster set** — `Title (Year) - Season N.jpg` for season art, ideally with `{tmdb-…}`/`{tvdb-…}` id tags so it matches by id. This is the **GDrive/Kometa poster set**, *not* your library folders.
+
+**Where folder naming _does_ matter:** the **destination**. When a poster is applied, `poster_renamerr` writes it into a folder named after the media's *arr folder (and `Season01.jpg` for seasons) so Kometa/Plex pick it up next to the media. Consistent library naming keeps that tidy — but it happens *after* the match, not as part of it.
+
+> **TL;DR** — Poster matching reads your *arr's API, not your disk. Name your library however TRaSH recommends; to improve matching, focus on the poster set's filenames (and id tags), not your media folders.
+
 ---
 
 ## 🎨 `border_replacerr`

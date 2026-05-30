@@ -85,6 +85,10 @@ There's no separate API key. For inbound webhooks from Sonarr/Radarr/Tautulli, s
 
 No. They solve different problems — Kometa manages Plex metadata and collections, CHUB manages poster file trees and media-asset chores. Many people run both. `poster_renamerr` is explicitly designed to consume Kometa's asset output.
 
+### Does my media folder/file naming affect poster matching?
+
+No. `poster_renamerr` matches against the metadata your *arr already holds (title, year, TVDb/TMDb/IMDb id, season number) — pulled from the Radarr/Sonarr API, **not** parsed from your disk. So `{tvdb-…}`/`{tmdb-…}` in your folders, and `Season 1` vs `Season 01`, make no difference to whether a poster matches. Name your library however the [TRaSH guides](https://trash-guides.info/) recommend — that's for your media server and for where applied posters land. To actually improve matching, focus on the **poster set's** filenames (`Title (Year) - Season N.jpg`, ideally with id tags), not your media folders. See [Modules → poster_renamerr → How matching works](Modules#how-matching-works-and-why-your-media-folder-names-dont-affect-it).
+
 ### Can I disable modules I don't use?
 
 Yes. Just don't configure them and don't schedule them. Every module has a sidebar entry, but an unconfigured module simply won't do anything when triggered.
