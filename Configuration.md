@@ -32,7 +32,7 @@ general:           {}   # global toggles
 auth:              {}   # admin user (managed by the UI)
 instances:         {}   # Radarr / Sonarr / Lidarr / Plex connections
 schedule:          {}   # when each module runs
-notifications:     {}   # Discord / Notifiarr / Email per module
+notifications:     {}   # Discord / Notifiarr per module
 user_interface:    {}   # theme
 
 # one section per module — see the Modules page for fields
@@ -114,14 +114,9 @@ notifications:
     discord:
       webhook: https://discord.com/api/webhooks/...
   health_checkarr:
-    email:
-      from: chub@example.com           # sender (single address)
-      to: you@example.com              # recipients (comma-separated for multiple)
-      smtp_server: smtp.example.com
-      smtp_port: 587
-      use_tls: true
-      username: chub
-      password: <smtp-password>
+    notifiarr:
+      webhook: https://notifiarr.com/api/v1/notification/passthrough/<API_KEY>
+      channel_id: 1234567890
 
 user_interface:
   theme: dark                      # light | dark
@@ -338,18 +333,9 @@ notifications:
       color: "#5865F2"
       webhook: https://notifiarr.com/api/v1/notification/passthrough/<API_KEY>
       channel_id: 1234567890
-  health_checkarr:
-    email:
-      from: chub@example.com            # sender (single address)
-      to: you@example.com               # recipients (comma-separated for multiple)
-      smtp_server: smtp.example.com
-      smtp_port: 587
-      use_tls: true
-      username: chub
-      password: <smtp_password>
 ```
 
-Three services are supported through the UI: **Discord** (channel webhook), **Notifiarr** (Passthrough integration), and **Email** (SMTP). The `main` entry is special — it's the catch-all error channel (see [the `main` row](#what-gets-sent) below).
+Two services are supported through the UI: **Discord** (channel webhook) and **Notifiarr** (Passthrough integration). The `main` entry is special — it's the catch-all error channel (see [the `main` row](#what-gets-sent) below).
 
 ### What gets sent
 
