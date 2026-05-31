@@ -116,7 +116,7 @@ Manage your Radarr, Sonarr, Lidarr, and Plex connections. Per-instance controls:
 
 ### `/settings/notifications`
 
-Discord, Notifiarr, and Email configuration per module, plus an optional `main` entry that catches `ERROR`-level log lines from any module. A template preview shows what your Discord/Email will actually look like before you save. See [Configuration → notifications](Configuration#-notifications) for per-service setup steps and the table of what each module sends.
+Discord and Notifiarr configuration per module, plus an optional `main` entry that catches `ERROR`-level log lines from any module. A template preview shows what your notification will actually look like before you save. See [Configuration → notifications](Configuration#-notifications) for per-service setup steps and the table of what each module sends.
 
 ### `/settings/jobs`
 

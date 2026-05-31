@@ -415,27 +415,6 @@ After saving, click **Test**. Expect a "Test Notification" embed in the target D
 - `200` but no Discord message → channel ID is wrong, or the Notifiarr bot can't post in that channel.
 - Check CHUB's logs for `[Notification] ❌ Notifiarr failed (...)`.
 
-### Setting up Email (SMTP)
-
-CHUB sends HTML emails through any SMTP server (Gmail, Fastmail, your own MTA, etc.). Each module's `format_for_email` formatter produces a styled HTML body.
-
-**Filling out the form** (Settings → Notifications → Add → Email)
-
-- **SMTP Server** — your provider's SMTP host, e.g. `smtp.gmail.com`, `smtp.fastmail.com`.
-- **Port** — typically `587` (STARTTLS) or `465` (implicit TLS).
-- **Use TLS** — check the box. CHUB uses `mailtos://` (TLS) when checked, `mailto://` (cleartext) when not. Most providers require it.
-- **Username** / **Password** — SMTP credentials. For Gmail and many others, you must generate an **App Password** rather than using your account password — normal passwords are rejected by the SMTP server.
-- **From** — the single sender address. May include a display name, e.g. `CHUB <chub@example.com>`.
-- **Recipients** — one or more recipient addresses, comma-separated. Example: `me@example.com, alerts@example.com`.
-
-**Test it**
-
-After saving, click **Test**. A plain-text test message should arrive within a few seconds (production sends use the HTML formatter; the test just verifies SMTP connectivity). If nothing arrives:
-
-- Check spam — first-time mail from a new sender is often filtered.
-- Auth errors usually mean an App Password is required (Gmail, iCloud, Yahoo).
-- Check CHUB's logs for `[Notification] ❌ <module> Email failed via Apprise: (...)`.
-
 ---
 
 ## 🎨 `user_interface`
