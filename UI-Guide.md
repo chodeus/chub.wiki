@@ -74,16 +74,17 @@ Below the summary cards, three collapsible tables list **unmatched movies, serie
 
 ### `/poster/unmatched` — Needs Review & manual matching
 
-Three tabs over the match state of every item:
+Four tabs over the match state of every item:
 
 - **Unmatched** — nothing was linked. Each row can be **Ignored** (parked, see below).
 - **Needs Review** — a poster matched but with a genuine identity conflict (two posters that disagree on title or on a real ID). Posters that merely differ in id-*presence* for the same title no longer land here — the bottom-wins source priority just picks one silently. Each row offers:
   - **Choose a poster** — opens a picker of candidate posters (with their style/drive label). Selecting one applies it **immediately**: it's copied to the destination *and* pushed to Plex right then (no waiting for the next run), and the row is **locked** so a future scheduled run can't overwrite your pick.
   - **Approve** — accept the current match as-is and lock it.
   - **Ignore** — park it (below).
+- **Locked** — items you manually applied or approved, where the `user_confirmed` lock is holding the matcher off. Each row has an **Unlock** button that clears the lock and re-opens the item for review, so the next scheduled run is free to recompute it (or you can re-pick). Use this when you change your mind about a manual choice.
 - **Ignored** — items you've dismissed. They're hidden from Unmatched/Needs Review and **stay ignored across re-scans and ARR re-syncs** (it's a deliberate decision, not a transient state). Each row has a **Restore** button (undo) that un-ignores it so it flows back into matching on the next run.
 
-> A manual pick or approval sets a **lock** (`user_confirmed`) that the matcher respects — it won't recompute or revert your choice on subsequent runs. The lock clears if you apply a different poster or ignore the item. Note that "needs review" and "ignored" only affect this review queue; if a poster genuinely matches, it's still applied either way.
+> A manual pick or approval sets a **lock** (`user_confirmed`) that the matcher respects — it won't recompute or revert your choice on subsequent runs. The lock clears if you apply a different poster, ignore the item, or hit **Unlock** in the Locked tab. Note that "needs review" and "ignored" only affect this review queue; if a poster genuinely matches, it's still applied either way.
 
 ## Settings
 
