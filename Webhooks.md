@@ -12,7 +12,7 @@ POST http://<chub-host>:8000/api/webhooks/poster/add
 
 That's the whole UI surface. CHUB's **Settings → Webhooks** page renders this URL with your current origin, plus a one-click copy button.
 
-**What happens on a call:** the payload is validated, deduplicated against a persistent 600-second rolling cache (keyed on media identity — survives restarts), and a poster-processing job is enqueued scoped to the single item in the payload. The job runs the same pipeline a scheduled `poster_renamerr` would: rename → border replacer (if enabled) → Plex upload.
+**What happens on a call:** the payload is validated, deduplicated against a persistent 600-second rolling cache (keyed on media identity — survives restarts), and a poster-processing job is enqueued scoped to the single item in the payload. The job runs the same pipeline a scheduled `poster_renamerr` would: rename → border replacer (if enabled) → apply, where "apply" follows the module's `apply_method` — upload straight to Plex (`plex`) or write into `destination_dir` for Kometa (`kometa`).
 
 **Sonarr `Download` / `EpisodeFileImported` are season-aware:** when the payload includes `episodes[*].seasonNumber`, CHUB narrows the rename pass to `(show row + matching season row)` instead of re-walking every season's assets. One imported episode → one season's posters re-checked.
 

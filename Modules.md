@@ -44,8 +44,9 @@ See [Kometa Integration](Kometa-Integration) for the end-to-end setup.
 poster_renamerr:
   dry_run: false
   log_level: info
-  action_type: copy                     # copy | move | hardlink
-  asset_folders: true                   # expect Kometa-style per-item folders
+  apply_method: kometa                  # kometa (write to destination_dir) | plex (upload to Plex)
+  action_type: copy                     # copy | move | hardlink (kometa path)
+  asset_folders: true                   # expect Kometa-style per-item folders (kometa path)
   sync_posters: false
   print_only_renames: false
   run_border_replacerr: false           # chain border_replacerr after rename
@@ -62,8 +63,10 @@ poster_renamerr:
     - sonarr_main
     - plex_main:
         library_names: ["Movies", "TV Shows"]
-        add_posters: true               # push straight to Plex via API
+        add_posters: true               # plex apply_method only: upload to this instance
 ```
+
+**Apply method (`plex` or `kometa`).** `poster_renamerr` does **one or the other, not both**. With **`kometa`** (the default) it renames/copies each matched poster into `destination_dir` using Kometa's naming for Kometa to apply — `action_type`, `asset_folders`, and `destination_dir` govern this path, and nothing is uploaded to Plex. With **`plex`** it uploads the poster straight to Plex via the API for the instances whose per-instance `add_posters: true` is set, and nothing is written to `destination_dir`. _Upgrading:_ the default is `kometa`, so if you previously relied on `add_posters` to push to Plex, set `apply_method: plex`.
 
 **Source priority (when listing multiple `source_dirs`).** Directories are processed top → bottom and **later entries overwrite earlier ones** for the same item. The **bottom of the list wins** — put your highest-priority source last. So if you want a Google Drive sync to override a local/manual folder, list the local folder first and the Drive folder below it. (The drag-to-reorder list in the UI uses the same convention: bottom takes precedence.)
 
@@ -108,7 +111,7 @@ poster_renamerr:
 
 | `apply_method` | logo | background | squareart |
 | --- | --- | --- | --- |
-| **`direct`** — upload straight to Plex via the API | ✅ | ✅ | ✅ |
+| **`plex`** — upload straight to Plex via the API (legacy value `direct` is still accepted and treated as `plex`) | ✅ | ✅ | ✅ |
 | **`kometa`** — rename/copy into `destination_dir` for Kometa to apply | ✅ `logo.ext` | ✅ `background.ext` | ❌ Kometa asset dirs don't read square art |
 
 **Banner is not supported at all** — Plex has no banner-upload API and Kometa doesn't read banners from asset directories, so it isn't an option. Unsupported combinations (square art on the `kometa` path) are skipped with a warning. The default `asset_types` is therefore `["logo", "background"]` — the two that work on both methods. Add `squareart` explicitly if you upload directly.
@@ -128,23 +131,24 @@ asset_renamerr:
   dry_run: false
   log_level: info
   sources: [local, tmdb]                # ordered; first hit wins
-  asset_types: [logo, background]       # + squareart (direct only); banner unsupported
-  apply_method: kometa                  # kometa | direct
+  asset_types: [logo, background]       # + squareart (plex only); banner unsupported
+  apply_method: kometa                  # kometa | plex (legacy "direct" = plex)
   action_type: copy                     # copy | move | hardlink | symlink (kometa path)
   asset_folders: false                  # match your Kometa asset_folders setting
   destination_dir: /posters             # kometa path: where renamed art lands
   source_dirs:
     - /kometa                           # local source (same convention as posters)
   sync_assets: false                    # run sync_gdrive first (standalone only)
-  tmdb_language: en                     # preferred language for TMDB image picks
+  tmdb_language: [en]                   # preferred languages, priority order (a bare "en" is accepted)
   instances:
     - radarr_main
     - sonarr_main
     - plex_main:
         library_names: ["Movies", "TV Shows"]
+        add_posters: true               # plex apply_method only: upload to this instance
 ```
 
-**Gotcha:** for the `direct` path, each Plex instance under `instances` is searched and the art is uploaded to **every** library the item lives in (e.g. a 1080p and a 4K library both get it). For the `kometa` path, `asset_folders` must match your Kometa config (`<Title (Year)>/logo.png` vs `<Title (Year)>_logo.png`).
+**Gotcha:** for the `plex` path (formerly `direct`), art is uploaded only to Plex instances with `add_posters: true`, and within those to **every** library the item lives in (e.g. a 1080p and a 4K library both get it). For the `kometa` path, `asset_folders` must match your Kometa config (`<Title (Year)>/logo.png` vs `<Title (Year)>_logo.png`).
 
 ---
 

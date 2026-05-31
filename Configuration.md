@@ -126,6 +126,7 @@ user_interface:
 
 poster_renamerr:
   dry_run: false
+  apply_method: kometa             # kometa (write to destination_dir) | plex (upload to Plex)
   action_type: hardlink
   asset_folders: true
   source_dirs: [/kometa]
@@ -135,7 +136,7 @@ poster_renamerr:
     - sonarr_main
     - plex_main:
         library_names: ["Movies", "TV Shows"]
-        add_posters: true
+        add_posters: true          # only used when apply_method: plex
 
 border_replacerr:
   dry_run: false

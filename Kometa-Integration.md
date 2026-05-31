@@ -18,8 +18,8 @@ This page covers the one-time setup so the two tools see the same world.
 ```
 
 - Kometa writes original posters to its `asset_directory`.
-- CHUB's `poster_renamerr` reads from that directory, matches each poster against your ARR / Plex libraries, renames the files, and copies/moves/hardlinks them into your `destination_dir`.
-- Plex picks the renamed posters up (optionally pushed directly via the Plex API when you enable `add_posters`).
+- CHUB's `poster_renamerr` (on its **`kometa`** apply method) reads from that directory, matches each poster against your ARR / Plex libraries, renames the files, and copies/moves/hardlinks them into your `destination_dir`.
+- Kometa/Plex then pick the renamed posters up. (Alternatively, set `apply_method: plex` to skip `destination_dir` entirely and upload posters straight to Plex via the API — the two methods are mutually exclusive; see below.)
 
 ---
 
@@ -68,6 +68,7 @@ In CHUB's `config.yml` (or **Settings → Modules → poster_renamerr**):
 
 ```yaml
 poster_renamerr:
+  apply_method: kometa             # this page's flow; use "plex" to upload instead
   source_dirs: [/kometa]           # matches the mount above
   destination_dir: /posters        # where renamed copies land
   action_type: hardlink            # copy | move | hardlink
@@ -77,7 +78,7 @@ poster_renamerr:
     - sonarr_main
     - plex_main:
         library_names: ["Movies", "TV Shows"]
-        add_posters: true          # push straight into Plex via the API
+        add_posters: true          # only used on apply_method: plex
 ```
 
 Key points:
@@ -85,7 +86,8 @@ Key points:
 - **`source_dirs` = the in-container path** of your Kometa asset volume.
 - **`asset_folders: true`** must match your Kometa setting.
 - **`action_type: hardlink`** is the cheapest — no extra disk use, both trees point at the same inode. Source and destination must be on the same filesystem.
-- **`add_posters: true`** on Plex instances pushes the renamed poster directly via the Plex API after CHUB copies it into `destination_dir`. Without it, Plex only picks up posters if it's scanning the folder.
+- **`apply_method`** chooses the destination, and it's **either/or**: **`kometa`** (shown here) writes renamed files into `destination_dir` for Kometa/Plex to pick up and uploads nothing; **`plex`** uploads straight to Plex via the API and writes nothing to `destination_dir`.
+- **`add_posters: true`** on a Plex instance only matters on the **`plex`** apply method — it opts that instance in to direct uploads. On the `kometa` path it's ignored (Kometa/Plex pick the files up from `destination_dir`).
 - **Source priority:** when you list more than one entry under `source_dirs`, the **bottom of the list wins**. Later entries overwrite earlier ones for the same item. If you point CHUB at both `/kometa` and a Google Drive sync folder and want the Drive posters to take precedence, list `/kometa` first and the Drive folder below it.
 
 ---
@@ -99,7 +101,7 @@ Key points:
 | **`asset_folders: true`** | `<Title (Year)>/logo.ext` | `<Title (Year)>/background.ext` | `<Title (Year)>/Season##_logo.ext` |
 | **Flat** | `<Title (Year)>_logo.ext` | `<Title (Year)>_background.ext` | `<Title (Year)>_Season##_logo.ext` |
 
-Keep `asset_renamerr.asset_folders` aligned with your Kometa `asset_folders` setting, exactly as for posters. **Square art is not read from Kometa asset directories** — use the `direct` apply method (uploads to Plex via the API) for square art. See the [asset_renamerr module page](Modules#-asset_renamerr) for the source/apply matrix.
+Keep `asset_renamerr.asset_folders` aligned with your Kometa `asset_folders` setting, exactly as for posters. **Square art is not read from Kometa asset directories** — use the `plex` apply method (uploads to Plex via the API) for square art. See the [asset_renamerr module page](Modules#-asset_renamerr) for the source/apply matrix.
 
 Your source art still uses the poster filename convention plus a type tag — `Title (Year) {tmdb-123} - Logo.png`, `… - Background.png` — so a single Google Drive set can carry posters and logos side by side.
 
