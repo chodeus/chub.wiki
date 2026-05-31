@@ -1,10 +1,11 @@
 # Modules
 
-CHUB ships thirteen modules. Each one is a scheduled chore you can also run on demand. Every module has its own section in `config.yml` and its own page under **Settings → Modules** in the UI.
+CHUB ships fourteen modules. Each one is a scheduled chore you can also run on demand. Every module has its own section in `config.yml` and its own page under **Settings → Modules** in the UI.
 
 Jump to a module:
 
 - 🖼️ [poster_renamerr](#-poster_renamerr) — rename posters to match your library
+- 🪧 [asset_renamerr](#-asset_renamerr) — apply clear logos, square art, and backgrounds
 - 🎨 [border_replacerr](#-border_replacerr) — apply brand or holiday borders
 - 🧹 [poster_cleanarr](#-poster_cleanarr) — sweep Plex Metadata bloat and orphan asset files
 - 🏷️ [labelarr](#-labelarr) — mirror ARR tags into Plex labels
@@ -48,9 +49,11 @@ poster_renamerr:
   sync_posters: false
   print_only_renames: false
   run_border_replacerr: false           # chain border_replacerr after rename
+  run_asset_renamerr: false             # chain asset_renamerr (logos/art) after rename
   clean_orphan_assets: false            # chain orphan-asset cleanup after rename
   orphan_assets_mode: report            # report | move | remove (when chained)
   report_unmatched_assets: false        # chain unmatched_assets report
+  upload_delay_ms: 0                    # optional pause (ms) after each Plex upload
   source_dirs:
     - /kometa
   destination_dir: /posters
@@ -83,6 +86,65 @@ poster_renamerr:
 **Where folder naming _does_ matter:** the **destination**. When a poster is applied, `poster_renamerr` writes it into a folder named after the media's *arr folder (and `Season01.jpg` for seasons) so Kometa/Plex pick it up next to the media. Consistent library naming keeps that tidy — but it happens *after* the match, not as part of it.
 
 > **TL;DR** — Poster matching reads your *arr's API, not your disk. Name your library however TRaSH recommends; to improve matching, focus on the poster set's filenames (and id tags), not your media folders.
+
+---
+
+## 🪧 `asset_renamerr`
+
+**What it does.** Applies the *non-poster* artwork types — **clear logo**, **square art**, and **background/fanart** — to your matched media. It reuses `poster_renamerr`'s matching engine (same ARR/Plex identity matching, same bottom-wins source priority) but for these extra image types instead of posters.
+
+**Cancellable:** yes.
+
+### Where the images come from (`sources`, in priority order)
+
+`sources` is an **ordered list** — the first source that has an image for a given item wins:
+
+- **`local`** — files scanned from `source_dirs`, named like the poster convention plus a type tag: `Title (Year) {tmdb-123} - Logo.png`, `… - Background.png`, `… - SquareArt.png`. These come from your Google Drive / Kometa asset sets.
+- **`tmdb`** — fetched live from TMDB for the item's `tmdb_id` (requires a TMDB API key under **Settings → TMDB**). TMDB supplies **logo** and **background** only — there is no square art on TMDB.
+
+`["local", "tmdb"]` (the default) prefers your curated g-drive art and falls back to TMDB. Flip the order to prefer TMDB.
+
+### How it applies them (`apply_method`)
+
+| `apply_method` | logo | background | squareart |
+| --- | --- | --- | --- |
+| **`direct`** — upload straight to Plex via the API | ✅ | ✅ | ✅ |
+| **`kometa`** — rename/copy into `destination_dir` for Kometa to apply | ✅ `logo.ext` | ✅ `background.ext` | ❌ Kometa asset dirs don't read square art |
+
+**Banner is not supported at all** — Plex has no banner-upload API and Kometa doesn't read banners from asset directories, so it isn't an option. Unsupported combinations (square art on the `kometa` path) are skipped with a warning. The default `asset_types` is therefore `["logo", "background"]` — the two that work on both methods. Add `squareart` explicitly if you upload directly.
+
+On the `kometa` path, season art uses Kometa's `Season##_logo.ext` / `Season##_background.ext` naming, matching [Kometa PR #2681](https://github.com/Kometa-Team/Kometa/pull/2681).
+
+### Running it: standalone or chained
+
+The cheap way to run it is **chained from `poster_renamerr`**: set `poster_renamerr.run_asset_renamerr: true` and the asset pass runs at the end of every poster run, **reusing that run's Google Drive sync, source-dir scan, and Plex/media snapshot** — nothing is fetched twice. Asset files (`- Logo`, `- Background`, …) are only scanned into the cache when this is enabled, so users who don't use the feature carry zero overhead.
+
+It also runs **standalone** (own schedule / **Run now**), doing its own optional `sync_assets` + scan.
+
+**Idempotent:** an asset that was already applied and hasn't changed (local file mtime unchanged, or same TMDB URL) is skipped — a scheduled run won't re-push everything to Plex or re-hit TMDB each time.
+
+```yaml
+asset_renamerr:
+  dry_run: false
+  log_level: info
+  sources: [local, tmdb]                # ordered; first hit wins
+  asset_types: [logo, background]       # + squareart (direct only); banner unsupported
+  apply_method: kometa                  # kometa | direct
+  action_type: copy                     # copy | move | hardlink | symlink (kometa path)
+  asset_folders: false                  # match your Kometa asset_folders setting
+  destination_dir: /posters             # kometa path: where renamed art lands
+  source_dirs:
+    - /kometa                           # local source (same convention as posters)
+  sync_assets: false                    # run sync_gdrive first (standalone only)
+  tmdb_language: en                     # preferred language for TMDB image picks
+  instances:
+    - radarr_main
+    - sonarr_main
+    - plex_main:
+        library_names: ["Movies", "TV Shows"]
+```
+
+**Gotcha:** for the `direct` path, each Plex instance under `instances` is searched and the art is uploaded to **every** library the item lives in (e.g. a 1080p and a 4K library both get it). For the `kometa` path, `asset_folders` must match your Kometa config (`<Title (Year)>/logo.png` vs `<Title (Year)>_logo.png`).
 
 ---
 

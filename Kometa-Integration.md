@@ -90,6 +90,21 @@ Key points:
 
 ---
 
+## 🪧 Logos & backgrounds via the asset directory
+
+[`asset_renamerr`](Modules#-asset_renamerr) extends the same flow to non-poster art. On its **`kometa` apply method** it writes Kometa-named files into `destination_dir` for Kometa to pick up — Kometa reads **`logo`** and **`background`** from asset directories ([PR #2681](https://github.com/Kometa-Team/Kometa/pull/2681)):
+
+| Layout | Logo | Background | Season logo |
+| --- | --- | --- | --- |
+| **`asset_folders: true`** | `<Title (Year)>/logo.ext` | `<Title (Year)>/background.ext` | `<Title (Year)>/Season##_logo.ext` |
+| **Flat** | `<Title (Year)>_logo.ext` | `<Title (Year)>_background.ext` | `<Title (Year)>_Season##_logo.ext` |
+
+Keep `asset_renamerr.asset_folders` aligned with your Kometa `asset_folders` setting, exactly as for posters. **Square art is not read from Kometa asset directories** — use the `direct` apply method (uploads to Plex via the API) for square art. See the [asset_renamerr module page](Modules#-asset_renamerr) for the source/apply matrix.
+
+Your source art still uses the poster filename convention plus a type tag — `Title (Year) {tmdb-123} - Logo.png`, `… - Background.png` — so a single Google Drive set can carry posters and logos side by side.
+
+---
+
 ## 🧹 Cleaning up old Kometa overlays safely
 
 Kometa rewrites poster files every time it runs an overlay pass, leaving the previous generation behind in Plex's `Uploads/posters` folder. Over months this is gigabytes of dead files. [`poster_cleanarr`](Modules#-poster_cleanarr) is the tool for sweeping them — but if you *also* upload your own custom posters directly through Plex, the default cleaner will treat any of your customs that have rolled out of Plex's currently-referenced set as bloat and delete them too.

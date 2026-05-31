@@ -16,6 +16,8 @@ That's the whole UI surface. CHUB's **Settings → Webhooks** page renders this 
 
 **Sonarr `Download` / `EpisodeFileImported` are season-aware:** when the payload includes `episodes[*].seasonNumber`, CHUB narrows the rename pass to `(show row + matching season row)` instead of re-walking every season's assets. One imported episode → one season's posters re-checked.
 
+**Waiting for Plex to scan:** a webhook usually fires before Plex has indexed the new file, so CHUB first waits for the item to appear (`webhook_max_retries` × `webhook_retry_delay`, default ~5.5 min total). For a Sonarr season import this wait is **season-aware** — CHUB waits until that *specific* season folder is scanned (the show itself is usually already in Plex), so the season poster has somewhere to land. If the budget runs out, the poster is left for the next scheduled `poster_renamerr` run.
+
 ## Accepted event types
 
 Only events that correspond to a new on-disk file are processed. Anything else gets a `200` ack and is dropped.

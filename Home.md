@@ -35,11 +35,11 @@ Scripting against CHUB or extending it? See the **[Developer Guide](Developer-Gu
 
 ## What CHUB does for you
 
-**Keeps posters tidy.** Renames them to match your ARR/Plex naming, batch-optimizes file size, re-applies brand or holiday borders, pulls new ones from Google Drive, and cleans up orphans.
+**Keeps posters tidy.** Renames them to match your ARR/Plex naming, batch-optimizes file size, re-applies brand or holiday borders, pulls new ones from Google Drive, and cleans up orphans. Beyond posters, it can also apply **clear logos, square art, and backgrounds** — from your Google Drive sets or straight from TMDB.
 
 **Keeps media tidy.** Finds duplicates with fuzzy title matching, flags low-rated or incomplete items, lets you edit metadata inline with a full audit trail, and batch-imports into Radarr or Sonarr.
 
-**Runs chores on a schedule.** Thirteen built-in modules (upgrade searches, rename sweeps, health checks, hardlink audits, Google Drive sync, Plex maintenance, etc.) run on cron or interval — or on demand from the dashboard.
+**Runs chores on a schedule.** Fourteen built-in modules (upgrade searches, rename sweeps, health checks, hardlink audits, Google Drive sync, Plex maintenance, etc.) run on cron or interval — or on demand from the dashboard.
 
 **Reacts to your ARR stack.** Webhooks from Sonarr/Radarr/Tautulli trigger poster rename and cleanup jobs the moment a new item lands, so you don't wait for the next scheduled run.
 

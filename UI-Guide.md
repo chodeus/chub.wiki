@@ -72,6 +72,19 @@ Total count, storage used, orphan count, duplicate count, and how many posters a
 
 Below the summary cards, three collapsible tables list **unmatched movies, series, and collections** — items the cache says have no poster linked yet, filtered through `unmatched_assets`'s status and content gates (see [Modules → unmatched_assets](Modules#-unmatched_assets) for the exact rules). Each row in the movie and series tables has a **Request** column with a copy-to-clipboard button; clicking it puts a Discord-ready block on the clipboard with the title, year, and TMDb (or TVDb fallback) link, ready to paste into a poster-request channel. Series rows also include `Missing main poster` / `Missing seasons: …` lines when applicable. A **Run Unmatched Assets** button at the top triggers a fresh `unmatched_assets` pass without leaving the page.
 
+### `/poster/unmatched` — Needs Review & manual matching
+
+Three tabs over the match state of every item:
+
+- **Unmatched** — nothing was linked. Each row can be **Ignored** (parked, see below).
+- **Needs Review** — a poster matched but with a genuine identity conflict (two posters that disagree on title or on a real ID). Posters that merely differ in id-*presence* for the same title no longer land here — the bottom-wins source priority just picks one silently. Each row offers:
+  - **Choose a poster** — opens a picker of candidate posters (with their style/drive label). Selecting one applies it **immediately**: it's copied to the destination *and* pushed to Plex right then (no waiting for the next run), and the row is **locked** so a future scheduled run can't overwrite your pick.
+  - **Approve** — accept the current match as-is and lock it.
+  - **Ignore** — park it (below).
+- **Ignored** — items you've dismissed. They're hidden from Unmatched/Needs Review and **stay ignored across re-scans and ARR re-syncs** (it's a deliberate decision, not a transient state). Each row has a **Restore** button (undo) that un-ignores it so it flows back into matching on the next run.
+
+> A manual pick or approval sets a **lock** (`user_confirmed`) that the matcher respects — it won't recompute or revert your choice on subsequent runs. The lock clears if you apply a different poster or ignore the item. Note that "needs review" and "ignored" only affect this review queue; if a poster genuinely matches, it's still applied either way.
+
 ## Settings
 
 The Settings section of the sidebar has seven pages.
@@ -87,7 +100,7 @@ Two cards on one page:
 
 ### `/settings/modules`
 
-One page per module, with a sidebar nav. Each page is generated from the module's config schema, so every field is validated and documented. Per-module pages include:
+One page per module (including **Asset Renamerr** for clear logos / square art / backgrounds), with a sidebar nav. Each page is generated from the module's config schema, so every field is validated and documented. Per-module pages include:
 
 - A **Run now** button to queue a manual job
 - A **Test** button for modules that talk to external services (Plex / ARR / GDrive)
