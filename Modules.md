@@ -5,7 +5,7 @@ CHUB ships fourteen modules. Each one is a scheduled chore you can also run on d
 Jump to a module:
 
 - 🖼️ [poster_renamerr](#-poster_renamerr) — rename posters to match your library
-- 🪧 [asset_renamerr](#-asset_renamerr) — apply clear logos, square art, and backgrounds
+- 🪧 [asset_renamerr](#-asset_renamerr) — apply logos, square art, and backgrounds
 - 🎨 [border_replacerr](#-border_replacerr) — apply brand or holiday borders
 - 🧹 [poster_cleanarr](#-poster_cleanarr) — sweep Plex Metadata bloat and orphan asset files
 - 🏷️ [labelarr](#-labelarr) — mirror ARR tags into Plex labels
@@ -94,7 +94,7 @@ poster_renamerr:
 
 ## 🪧 `asset_renamerr`
 
-**What it does.** Applies the *non-poster* artwork types — **clear logo**, **square art**, and **background/fanart** — to your matched media. It reuses `poster_renamerr`'s matching engine (same ARR/Plex identity matching, same bottom-wins source priority) but for these extra image types instead of posters.
+**What it does.** Applies the *non-poster* artwork types — **logo**, **square art**, and **background/fanart** — to your matched media. It reuses `poster_renamerr`'s matching engine (same ARR/Plex identity matching, same bottom-wins source priority) but for these extra image types instead of posters.
 
 **Cancellable:** yes.
 
@@ -103,7 +103,7 @@ poster_renamerr:
 `sources` is an **ordered list** — the first source that has an image for a given item wins:
 
 - **`local`** — files scanned from `source_dirs`, named like the poster convention plus a type tag: `Title (Year) {tmdb-123} - Logo.png`, `… - Background.png`, `… - SquareArt.png`. These come from your Google Drive / Kometa asset sets.
-- **`fanart`** — fetched live from [fanart.tv](https://fanart.tv) (movies by `tmdb_id`, TV by `tvdb_id`). fanart.tv is the curated, community-ranked source for clear logos and backgrounds, so CHUB picks the **most-liked** image in your preferred language (logos prefer your language then textless; backgrounds prefer textless; ties broken by likes). For TV, season backgrounds are matched to the season. fanart.tv supplies **logo** and **background** only — there is no square art, so square art always comes from `local`.
+- **`fanart`** — fetched live from [fanart.tv](https://fanart.tv) (movies by `tmdb_id`, TV by `tvdb_id`). fanart.tv is the curated, community-ranked source for logos and backgrounds, so CHUB picks the **most-liked** image in your preferred language (logos prefer your language then textless; backgrounds prefer textless; ties broken by likes). For TV, season backgrounds are matched to the season. fanart.tv supplies **logo** and **background** only — there is no square art, so square art always comes from `local`.
 
   Requires your **personal fanart.tv API key** under **Settings → fanart.tv** — a personal key authenticates on its own, so it's all CHUB needs (no project key to obtain or share). It's free at [fanart.tv/get-an-api-key](https://fanart.tv/get-an-api-key/) and cuts the delay for newly-added artwork from 7 days to 2 (immediate for VIP). Without a personal key the `fanart` source is skipped and CHUB falls back to `local`.
 
@@ -335,7 +335,7 @@ border_replacerr:
 
 **What it does.** Two independent cleanup operations in one module:
 
-1. **Bloat-image cleanup** — sweeps Plex's `Metadata/` folder for poster variants Plex no longer references (left behind after item renames, deletes, or manual poster swaps). Tracks five Plex upload columns including the "new experience" `user_clear_logo_url` and `user_square_art_url` so custom-uploaded clear logos and square art aren't wrongly flagged. Driven by the top-level `mode` field.
+1. **Bloat-image cleanup** — sweeps Plex's `Metadata/` folder for poster variants Plex no longer references (left behind after item renames, deletes, or manual poster swaps). Tracks five Plex upload columns including the "new experience" `user_clear_logo_url` and `user_square_art_url` so custom-uploaded logos and square art aren't wrongly flagged. Driven by the top-level `mode` field.
 
 2. **Orphan-asset cleanup** — walks `asset_dirs` and acts on poster files whose title doesn't match any media in the configured instances (the asset has no parent media). Comparison set is read from CHUB's `media_cache` + `collections_cache`, populated by `poster_renamerr`'s last sync — no live API calls. Catches assets placed by other tools or stranded when CHUB never tracked the source media. Driven by `orphan_assets_enabled` + `orphan_assets_mode`.
 

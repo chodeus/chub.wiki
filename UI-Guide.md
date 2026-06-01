@@ -101,7 +101,7 @@ Two cards on one page:
 
 ### `/settings/modules`
 
-One page per module (including **Asset Renamerr** for clear logos / square art / backgrounds), with a sidebar nav. Each page is generated from the module's config schema, so every field is validated and documented. Per-module pages include:
+One page per module (including **Asset Renamerr** for logos / square art / backgrounds), with a sidebar nav. Each page is generated from the module's config schema, so every field is validated and documented. Per-module pages include:
 
 - A **Run now** button to queue a manual job
 - A **Test** button for modules that talk to external services (Plex / ARR / GDrive)

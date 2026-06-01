@@ -31,7 +31,7 @@ None of this replaces what DAPS is — it's a fork with a different direction, n
 
 ## Artwork sources
 
-- **[fanart.tv](https://fanart.tv)** — clear logos and backgrounds applied by `asset_renamerr` are sourced from fanart.tv. The images and their metadata are provided by fanart.tv and its community of contributors. Using the `fanart` source requires your own free [personal API key](https://fanart.tv/get-an-api-key/).
+- **[fanart.tv](https://fanart.tv)** — logos and backgrounds applied by `asset_renamerr` are sourced from fanart.tv. The images and their metadata are provided by fanart.tv and its community of contributors. Using the `fanart` source requires your own free [personal API key](https://fanart.tv/get-an-api-key/).
 
 ## Third-party Python libraries
 
