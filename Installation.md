@@ -35,10 +35,6 @@ services:
       PUID: "1000"            # Unraid: 99
       PGID: "1000"            # Unraid: 100
       TZ: "America/Los_Angeles"
-      # Optional: fanart.tv project API key for the asset_renamerr "fanart"
-      # source. The official image ships with one; only set this if you build
-      # CHUB yourself. (Users add their personal key in Settings → fanart.tv.)
-      # FANART_PROJECT_API_KEY: "your_project_key"
     volumes:
       - /srv/apps/chub/config:/config
       - /srv/apps/chub/posters:/posters
