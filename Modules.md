@@ -103,9 +103,11 @@ poster_renamerr:
 `sources` is an **ordered list** — the first source that has an image for a given item wins:
 
 - **`local`** — files scanned from `source_dirs`, named like the poster convention plus a type tag: `Title (Year) {tmdb-123} - Logo.png`, `… - Background.png`, `… - SquareArt.png`. These come from your Google Drive / Kometa asset sets.
-- **`tmdb`** — fetched live from TMDB for the item's `tmdb_id` (requires a TMDB API key under **Settings → TMDB**). TMDB supplies **logo** and **background** only — there is no square art on TMDB.
+- **`fanart`** — fetched live from [fanart.tv](https://fanart.tv) (movies by `tmdb_id`, TV by `tvdb_id`). fanart.tv is the curated, community-ranked source for clear logos and backgrounds, so CHUB picks the **most-liked** image in your preferred language (logos prefer your language then textless; backgrounds prefer textless; ties broken by likes). For TV, season backgrounds are matched to the season. fanart.tv supplies **logo** and **background** only — there is no square art, so square art always comes from `local`.
 
-`["local", "tmdb"]` (the default) prefers your curated g-drive art and falls back to TMDB. Flip the order to prefer TMDB.
+  Requires your **personal fanart.tv API key** under **Settings → fanart.tv** (the project key ships with CHUB). A personal key is free at [fanart.tv/get-an-api-key](https://fanart.tv/get-an-api-key/) and cuts the delay for newly-added artwork from 7 days to 2 (immediate for VIP). Without a personal key the `fanart` source is skipped and CHUB falls back to `local`.
+
+`["local", "fanart"]` (the default) prefers your curated g-drive art and falls back to fanart.tv. Flip the order to prefer fanart.tv. *(Existing configs that listed `tmdb` are migrated to `fanart` automatically.)*
 
 ### How it applies them (`apply_method`)
 
@@ -124,13 +126,13 @@ The cheap way to run it is **chained from `poster_renamerr`**: set `poster_renam
 
 It also runs **standalone** (own schedule / **Run now**), doing its own optional `sync_assets` + scan.
 
-**Idempotent:** an asset that was already applied and hasn't changed (local file mtime unchanged, or same TMDB URL) is skipped — a scheduled run won't re-push everything to Plex or re-hit TMDB each time.
+**Idempotent:** an asset that was already applied and hasn't changed (local file mtime unchanged, or same fanart.tv URL) is skipped — a scheduled run won't re-push everything to Plex or re-hit fanart.tv each time.
 
 ```yaml
 asset_renamerr:
   dry_run: false
   log_level: info
-  sources: [local, tmdb]                # ordered; first hit wins
+  sources: [local, fanart]              # ordered; first hit wins (local | fanart)
   asset_types: [logo, background]       # + squareart (plex only); banner unsupported
   apply_method: kometa                  # kometa | plex (legacy "direct" = plex)
   action_type: copy                     # copy | move | hardlink | symlink (kometa path)
@@ -139,7 +141,7 @@ asset_renamerr:
   source_dirs:
     - /kometa                           # local source (same convention as posters)
   sync_assets: false                    # run sync_gdrive first (standalone only)
-  tmdb_language: [en]                   # preferred languages, priority order (a bare "en" is accepted)
+  tmdb_language: [en]                   # preferred image languages (used for fanart.tv selection)
   instances:
     - radarr_main
     - sonarr_main

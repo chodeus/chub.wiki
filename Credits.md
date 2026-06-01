@@ -29,6 +29,10 @@ None of this replaces what DAPS is — it's a fork with a different direction, n
 - **Kometa / PMM** — the asset folder conventions `poster_renamerr` targets.
 - **The Servarr family** (Radarr / Sonarr / Lidarr) — the API surface CHUB integrates against.
 
+## Artwork sources
+
+- **[fanart.tv](https://fanart.tv)** — clear logos and backgrounds applied by `asset_renamerr` are sourced from fanart.tv. The images and their metadata are provided by fanart.tv and its community of contributors. CHUB ships with a project API key; using the `fanart` source also requires your own free [personal API key](https://fanart.tv/get-an-api-key/).
+
 ## Third-party Python libraries
 
 From `requirements.txt`:
