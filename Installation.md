@@ -52,7 +52,7 @@ services:
       - /tmp
 ```
 
-Replace the four host paths, set `PUID` / `PGID` to the user that owns them, adjust `TZ` to your [timezone](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones).
+Replace the four host paths, set `PUID` / `PGID` to the user that owns them, adjust `TZ` to your [timezone](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones). If you omit `PUID`/`PGID` entirely, the image defaults to `100:99`.
 
 Start:
 

@@ -37,7 +37,9 @@ user_interface:    {}   # theme
 
 # one section per module — see the Modules page for fields
 poster_renamerr:   {}
+asset_renamerr:    {}
 border_replacerr:  {}
+cl2k_maker:        {}
 poster_cleanarr:   {}
 labelarr:          {}
 jduparr:           {}
@@ -143,7 +145,6 @@ border_replacerr:
   source_dirs: [/posters]
   destination_dir: /posters
   border_width: 26                  # color-mode only; ignored when a holiday's borders are set
-  skip: false                       # holiday-only mode: when true, only runs on active-holiday days
   border_colors: ["#ff7300"]
   holidays:
     - name: 🎃 Halloween
@@ -153,6 +154,10 @@ border_replacerr:
       schedule: "range(12/01-12/26)"
       colors: ["#C8102E", "#00843D"] # fallback if a border PNG is missing
       borders: [v1, v2, v3, v4, v5] # cycles per poster; resolution checks /config/borders/christmas/ first
+
+cl2k_maker:
+  enabled: false
+  output_dir: /posters/cl2k            # add this to poster_renamerr.source_dirs so the posters get matched
 
 poster_cleanarr:
   mode: report                         # bloat-image mode
@@ -179,8 +184,8 @@ jduparr:
 nohl:
   searches: 10
   source_dirs:
-    - { path: /media/movies, mode: movie }
-    - { path: /media/tv,     mode: series }
+    - { path: /media/movies, mode: resolve }   # scan | resolve
+    - { path: /media/tv,     mode: resolve }
   instances: [radarr_main, sonarr_main]
 
 unmatched_assets:
@@ -207,8 +212,8 @@ renameinatorr:
   instances: [radarr_main, sonarr_main]
 
 health_checkarr:
-  report_only: false
-  instances: [radarr_main, sonarr_main, lidarr_main]
+  dry_run: true                        # start in dry run — this module deletes ARR items
+  instances: [radarr_main, sonarr_main]  # Radarr/Sonarr only; Lidarr not supported
 
 nestarr:
   library_mappings:
@@ -353,7 +358,7 @@ Every module that has a notification entry sends **one notification per run**, p
 | `upgradinatorr`    | Cutoff-unmet items searched, and what was grabbed. |
 | `renameinatorr`    | Files renamed by Sonarr/Radarr's rename pass, batched per instance. |
 | `nohl`             | Non-hardlinked files found (and searched/deleted, depending on config). |
-| `health_checkarr`  | Rollup from each *arr: failed downloads, queue stalls, missing items, system warnings. `report_only: true` makes this pure notification, no remediation. |
+| `health_checkarr`  | Items flagged by Radarr/Sonarr as removed from TMDB/TVDB and deleted (or listed, with `dry_run: true`). |
 | `jduparr`          | Hardlinks relinked after a move/rename broke them — counts per Plex library. |
 | `nestarr`          | Issues found by the nested-collection consistency check. |
 | `plex_maintenance` | Trash emptied / bundles cleaned / database optimized — whichever ops ran. |

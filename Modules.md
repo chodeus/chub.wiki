@@ -1,12 +1,13 @@
 # Modules
 
-CHUB ships fourteen modules. Each one is a scheduled chore you can also run on demand. Every module has its own section in `config.yml` and its own page under **Settings → Modules** in the UI.
+CHUB ships fifteen modules. Each one is a scheduled chore you can also run on demand. Every module has its own section in `config.yml` and its own page under **Settings → Modules** in the UI.
 
 Jump to a module:
 
 - 🖼️ [poster_renamerr](#-poster_renamerr) — rename posters to match your library
 - 🪧 [asset_renamerr](#-asset_renamerr) — apply logos, square art, and backgrounds
 - 🎨 [border_replacerr](#-border_replacerr) — apply brand or holiday borders
+- 🎬 [cl2k_maker](#-cl2k_maker) — generate CL2K-style posters from TMDB/fanart art
 - 🧹 [poster_cleanarr](#-poster_cleanarr) — sweep Plex Metadata bloat and orphan asset files
 - 🏷️ [labelarr](#-labelarr) — mirror ARR tags into Plex labels
 - 🔍 [jduparr](#-jduparr) — find duplicate media files
@@ -23,7 +24,7 @@ Jump to a module:
 
 ## What every module supports
 
-- **Dry run** — when `dry_run: true`, the module logs what it *would* do without making changes. Turn this on the first time you try a module.
+- **Dry run** — when `dry_run: true`, the module logs what it *would* do without making changes. Turn this on the first time you try a module. (The two report-only modules, `unmatched_assets` and `nestarr`, never change anything, so they have no `dry_run` flag.)
 - **Log level** — `debug` / `info` / `warning` / `error`, per module. Default is `info`. Flip to `debug` while you're diagnosing a problem, then back.
 - **Cancel from the UI** — Settings → Jobs → click the running job → **Cancel**. Most modules stop cleanly on the next iteration. `border_replacerr` is the lone full exception — it runs to completion. `plex_maintenance` is partial: its PhotoTranscoder cleanup loop checks the cancel flag, but the three Plex-API tasks (`empty_trash`, `clean_bundles`, `optimize_db`) run to completion because Plex's own API has no interrupt. Restart the container if you truly need to kill one of those mid-run.
 - **Run history** — visible in **Settings → Jobs** with full log output.
@@ -52,7 +53,7 @@ poster_renamerr:
   run_border_replacerr: false           # chain border_replacerr after rename
   run_asset_renamerr: false             # chain asset_renamerr (logos/art) after rename
   clean_orphan_assets: false            # chain orphan-asset cleanup after rename
-  orphan_assets_mode: report            # report | move | remove (when chained)
+                                        # (mode comes from poster_cleanarr's orphan_assets_mode)
   report_unmatched_assets: false        # chain unmatched_assets report
   upload_delay_ms: 0                    # optional pause (ms) after each Plex upload
   source_dirs:
@@ -132,6 +133,7 @@ It also runs **standalone** (own schedule / **Run now**), doing its own optional
 asset_renamerr:
   dry_run: false
   log_level: info
+  print_only_renames: false             # true = only list applied assets in the output log
   sources: [local, fanart]              # ordered; first hit wins (local | fanart)
   asset_types: [logo, background]       # + squareart (plex only); banner unsupported
   apply_method: kometa                  # kometa | plex (legacy "direct" = plex)
@@ -169,7 +171,7 @@ The Border Replacerr settings are split across two pages so the simple "just str
 
 | Page | Settings |
 |---|---|
-| **Module Settings → Border Replacerr** (form) | `border_width`, `skip` (holiday-only mode), `exclusion_list`, `ignore_folders`, `log_level`, `dry_run`, and the **list of holidays** with their `name` + `schedule` |
+| **Module Settings → Border Replacerr** (form) | `border_width`, `exclusion_list`, `ignore_folders`, `log_level`, `dry_run`, and the **list of holidays** with their `name` + `schedule` |
 | **Border Replacerr page** (`/poster/border-replacerr`) | `border_colors` (default), per-holiday `colors`, per-holiday `borders` (bundled + custom thumbnail picker), and the live preview gallery |
 
 In other words: Module Settings is the "structural" form — what holidays exist, when they're active, and the strip-only mechanics. The Border Replacerr page is the "visual" editor — colors and themed border art, with a sample-poster preview underneath. The config schema is unchanged; the YAML below is still the source of truth.
@@ -179,8 +181,6 @@ Add a holiday in Module Settings, then pop over to the Border Replacerr page to 
 **Cancellable:** not yet. If you start a big run and need to stop it, you'll need to restart the container.
 
 **Gotcha (color mode):** `border_width` must match the actual border on your source posters. The default `26` is correct for any poster sourced from MediUX/TPDB or generated from the standard PSD template; non-standard art will lose 26 px of real content on every edge.
-
-**Holiday-only mode:** flip `skip: true` to gate the whole module to holiday days — outside any active holiday window, `border_replacerr` will skip the run entirely. Useful if you only want themed borders during Halloween / Christmas / etc. and prefer to leave the default white border untouched the rest of the year. (The setting is labeled **Holiday-only mode** in the UI.)
 
 If two holidays overlap, whichever is listed first wins.
 
@@ -296,7 +296,7 @@ border_replacerr:
     - /posters
   destination_dir: /posters
   border_width: 26                      # matches the TPDB white-border standard (color mode only)
-  skip: false                           # holiday-only mode: when true, only runs on active-holiday days
+  border_workers: null                  # advanced: thread pool size for the re-encode pass; null = min(8, CPU cores)
   border_colors:                        # color mode fallback when no holiday active
     - "#ff7300"
   ignore_folders: []                    # source folder names to skip
@@ -331,6 +331,43 @@ border_replacerr:
 
 ---
 
+## 🎬 `cl2k_maker`
+
+**What it does.** Generates CL2K-style posters (contain-fit backdrop, black-fill bottom, template gradient, logo or typeset wordmark) from TMDB/fanart.tv art, saves them into `output_dir`, and records them in the poster cache so `poster_renamerr` can match and apply them. Has an interactive editor page (**Posters → CL2K Maker**) for search, art picking, framing, preview, season batches, PSD export, and an optional AI pass that erases baked-in text from backdrops.
+
+**Batch runs cover movies and shows only.** Collections and seasons are fully supported, but only on demand from the CL2K Maker page or API — they don't participate in scheduled batch generation.
+
+**Cancellable:** yes (batch runs).
+
+```yaml
+cl2k_maker:
+  log_level: info
+  enabled: false
+  output_dir: /posters/cl2k             # generated posters land here — add it to poster_renamerr.source_dirs
+  language: en                          # preferred logo/backdrop language
+  logo_max_width: 600                   # px; CL2K guide standard 600, max 800
+  whiten_logo: true                     # recolor dark logos to white
+  text_logo_fallback: true              # synth a typeset wordmark when no real logo exists
+  skip_existing: true                   # batch runs skip items that already have a CL2K poster
+  style: CL2K                           # poster_cache style tag
+  priority: 0
+  # Optional Google Drive upload of finished posters (rclone copy).
+  # Uses the sync_gdrive OAuth token — service accounts can't own files
+  # in a personal Drive, so there is no per-module SA option.
+  upload_to_gdrive: false
+  gdrive_folder_id: ""
+  # Optional AI text removal for backdrops with baked-in titles.
+  ai_provider: none                     # none | lama_sidecar | openai | huggingface
+  ai_endpoint: ""                       # lama sidecar URL, or HF inference URL
+  ai_api_key: ""                        # openai / huggingface token
+  ai_model: ""                          # openai model id (default gpt-image-1) / HF model id
+  ai_timeout: 120
+```
+
+The API lives under `/api/cl2k-maker/*` — `search`, `resolve`, `images`, `season-images`, `fanart-images`, `external-ids`, `preview`, `generate`, `generate-seasons`, `generated`, `upload-generate` (manual-cleanup handoff), `upload-poster`, `retext`, `psd-export`, and `upload-status`.
+
+---
+
 ## 🧹 `poster_cleanarr`
 
 **What it does.** Two independent cleanup operations in one module:
@@ -362,13 +399,14 @@ poster_cleanarr:
   use_existing_db: false                # reuse the last cloned DB instead of re-cloning
   ignore_running: false                 # skip when Plex is active
   overlays_only: false                  # only sweep Kometa-tagged overlays; preserve custom uploads
-  sleep: 60                             # seconds between Plex API calls
   timeout: 600                          # seconds to wait for Plex tasks
   instances:
     - plex_main                         # Plex needed for bloat; add Radarr/Sonarr for orphan comparison
   # Orphan-asset cleanup (default off — opt in explicitly)
   orphan_assets_enabled: false
   orphan_assets_mode: report            # report | move | remove
+  orphan_instances: []                  # instances for the orphan comparison set; empty = use `instances`
+  orphan_ignore_titles: []              # media titles to exclude from orphan matching
   asset_dirs: []                        # walked recursively; .chub_orphan_restore subdir is skipped
   include_collections: true             # treat Plex collection titles as part of the comparison set
 ```
@@ -436,9 +474,9 @@ nohl:
   print_files: false                    # log the full list of non-hardlinked files
   source_dirs:
     - path: /media/movies
-      mode: movie                       # movie | series
+      mode: resolve                     # scan | resolve (default: resolve)
     - path: /media/tv
-      mode: series
+      mode: resolve
   exclude_profiles: []                  # ARR quality-profile names to skip
   exclude_movies: []                    # movie titles to skip
   exclude_series: []                    # series titles to skip
@@ -446,6 +484,8 @@ nohl:
     - radarr_main
     - sonarr_main
 ```
+
+**Source-dir modes (`mode`):** `resolve` (the default) matches each non-hardlinked file back to its ARR instance and queues the re-searches; `scan` only reports the non-hardlinked files for that path in the run output, without ARR processing. Use `scan` for directories you want visibility on but don't want CHUB touching.
 
 ---
 
@@ -481,7 +521,6 @@ For series the block also includes `Missing main poster` and/or `Missing seasons
 
 ```yaml
 unmatched_assets:
-  dry_run: false
   log_level: info
   ignore_folders: []                    # folders to skip while scanning posters
   ignore_profiles: []                   # ARR quality profiles to ignore
@@ -492,8 +531,11 @@ unmatched_assets:
   instances:
     - radarr_main
     - sonarr_main
-    - plex_main
+    - plex_main:                        # dict form narrows a Plex instance to specific libraries
+        library_names: ["Movies", "TV Shows"]
 ```
+
+String-form instances are always fully included; the dict form (same pattern as `poster_renamerr`) limits which libraries of a Plex instance count toward the report.
 
 ---
 
@@ -555,7 +597,7 @@ renameinatorr:
   radarr_count: 0                       # override per type
   sonarr_count: 0
   tag_name: chub-renameinatorr
-  ignore_tags: ""                       # comma-separated list of tags to skip
+  ignore_tags: ""                       # comma-separated ARR tag names; items carrying any are skipped
   enable_batching: false                # batch API calls for speed
   instances:
     - radarr_main
@@ -566,7 +608,7 @@ renameinatorr:
 
 ## 🩺 `health_checkarr`
 
-**What it does.** Polls each ARR's built-in health / queue / missing lists and surfaces problems via notification. `report_only: true` turns it into a pure notifier (no remediation).
+**What it does.** Checks each ARR's health feed for items flagged as removed from TMDB/TVDB (Radarr's `RemovedMovieCheck`, Sonarr's `RemovedSeriesCheck`) and deletes those items from the ARR. Use `dry_run: true` to see what would be deleted without remediating. Radarr and Sonarr only — Lidarr is not supported.
 
 **Cancellable:** yes.
 
@@ -574,11 +616,9 @@ renameinatorr:
 health_checkarr:
   dry_run: false
   log_level: info
-  report_only: false
   instances:
     - radarr_main
     - sonarr_main
-    - lidarr_main
 ```
 
 ---
@@ -622,6 +662,7 @@ For setup — Google service account creation, rclone OAuth flow, headless token
 sync_gdrive:
   dry_run: false
   log_level: info
+  verbose: false                        # log individual file actions (Copied/Deleted/Updated/Renamed)
   gdrive_sa_location: /config/gdrive-sa.json   # preferred — service account JSON
   # OR the OAuth client triple (alternative to gdrive_sa_location):
   # client_id: "<oauth-client-id>"
@@ -651,11 +692,14 @@ sync_gdrive:
 ```yaml
 plex_maintenance:
   log_level: info
+  dry_run: false                # log what each task would do without changing anything
   empty_trash: true
   clean_bundles: true
   optimize_db: false            # heavier — run on a slower cron
   photo_transcoder: true
   plex_path: /plex              # Plex application-support dir (for photo cache cleanup)
+  sleep: 60                     # seconds to pause between the Plex-API tasks
+  timeout: 600                  # seconds to wait for the Plex connection
   instances:
     - plex_main
 ```

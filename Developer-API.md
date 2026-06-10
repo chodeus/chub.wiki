@@ -129,6 +129,16 @@ Powers the [`/poster/border-replacerr`](UI-Guide#-posterborder-replacerr--border
 - `GET /api/system/digest?days=7` — aggregated activity payload.
 - `GET /api/system/cleanup-candidates` — errored jobs and unmatched media/collections counts.
 
+## Cache — `/api/cache`
+
+Raw access to CHUB's internal cache tables. `limit` (1–500) and `offset` are optional — omit both for the full table (fine for scripts, but the response can be very large on big libraries; the `total` field tells you what you're paging through).
+
+- `GET /api/cache/media?limit=500&offset=0` — `media_cache` rows (ARR-sourced items).
+- `GET /api/cache/collection?limit=500&offset=0` — `collections_cache` rows.
+- `GET /api/cache/plex?limit=500&offset=0` — `plex_media_cache` rows.
+- `POST /api/cache/refresh` — queue a background cache refresh; body: `{ "arr_instances": [...], "plex_instances": [...], "libraries": [...], "update_mappings": false }`.
+- `DELETE /api/cache/media/{id}` / `DELETE /api/cache/collection/{id}` — remove a single cache row.
+
 ## Labelarr — `/api/labelarr`
 
 - `POST /api/labelarr/sync` — sync labels for a single media item or a specific mapping. Body describes what to sync.

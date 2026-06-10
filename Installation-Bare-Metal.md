@@ -6,8 +6,8 @@ Pick this only if you need to modify CHUB's code or Docker isn't available on yo
 
 ## Prerequisites
 
-- Python 3.8 or newer
-- Node.js 20 or newer
+- Python 3.9 or newer
+- Node.js 24.16 or newer (the frontend build enforces this via `package.json` `engines`)
 - Git
 - A writable directory for config, database, and logs
 
