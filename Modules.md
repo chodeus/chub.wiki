@@ -110,7 +110,27 @@ poster_renamerr:
 
 `["local", "fanart"]` (the default) prefers your curated g-drive art and falls back to fanart.tv. Flip the order to prefer fanart.tv. *(Existing configs that listed `tmdb` are migrated to `fanart` automatically.)*
 
+### Naming convention for `local` files (what the matcher expects)
+
+`local` files use the **same convention as posters** — `Title (Year) {tmdb-123}` (the year and `{tmdb-…}`/`{tvdb-…}`/`{imdb-…}` id tags are matched exactly as for posters) — **plus a type tag** that tells CHUB which artwork slot the file fills:
+
+| File ends with… | Detected as | Applied? |
+| --- | --- | --- |
+| `… - Logo.png` | logo | ✅ |
+| `… - Background.png` | background | ✅ |
+| `… - SquareArt.png` | square art | ✅ Plex only |
+| `… - Banner.png` | banner | ❌ recognised but never applied (see below) |
+| *(no tag)* — `Title (Year).png` | **poster** | handled by `poster_renamerr`, not here |
+
+Matching rules CHUB enforces on the tag:
+
+- **The delimiter is mandatory.** The tag must be separated from the title by either **` - `** (a hyphen, optionally padded with spaces) or an **underscore `_`**. `Movie (1999) - SquareArt.png` and `Movie (1999)_SquareArt.png` both work; `Movie (1999) SquareArt.png` (no delimiter) does **not** — it's treated as a poster. This requirement is what keeps a film literally named *"Logo"* or *"Open Background"* from being mistaken for an asset tag.
+- **Case doesn't matter.** `SquareArt`, `squareart`, and `SQUAREART` are all equivalent (likewise `Logo`/`logo`, `Background`/`background`).
+- The tag is **stripped before the title is matched**, so an asset file matches the same media item as that item's poster.
+
 ### How it applies them (`apply_method`)
+
+**Plex-vs-Kometa capability matrix** — which asset types can actually be applied on each path:
 
 | `apply_method` | logo | background | squareart |
 | --- | --- | --- | --- |
