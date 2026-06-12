@@ -141,6 +141,17 @@ Matching rules CHUB enforces on the tag:
 
 On the `kometa` path, season art uses Kometa's `Season##_logo.ext` / `Season##_background.ext` naming, matching [Kometa PR #2681](https://github.com/Kometa-Team/Kometa/pull/2681).
 
+**Media-level support matrix** — which asset types apply at which level (and why seasons never expect a logo):
+
+| Level | logo | background | squareart |
+| --- | --- | --- | --- |
+| **Movie** | ✅ plex / ✅ kometa | ✅ plex / ✅ kometa | ✅ plex only |
+| **Show** | ✅ plex / ✅ kometa | ✅ plex / ✅ kometa | ✅ plex only |
+| **Season** | ❌ not expected | ✅ plex / ✅ kometa (`Season##_background`) | ✅ plex only |
+| **Collection** | ✅ plex / ✅ kometa | ✅ plex / ✅ kometa | ✅ plex only |
+
+**Why seasons have no logo:** clear logos are show-level artwork. No provider publishes per-season logos (fanart.tv and TMDB are both show-level only) and Plex clients don't render a per-season logo anywhere, so a season+logo expectation could never be satisfied automatically — CHUB neither attempts it nor counts it as "missing" in the Unmatched artwork view (older databases self-heal on the next run). Season **backgrounds** are fully supported on both paths: Plex seasons take background art directly, and Kometa reads the `Season##_background` stem. Season **square art** uploads via the Plex path only, like all square art.
+
 ### Running it: standalone or chained
 
 The cheap way to run it is **chained from `poster_renamerr`**: set `poster_renamerr.run_asset_renamerr: true` and the asset pass runs at the end of every poster run, **reusing that run's Google Drive sync, source-dir scan, and Plex/media snapshot** — nothing is fetched twice. Asset files (`- Logo`, `- Background`, …) are only scanned into the cache when this is enabled, so users who don't use the feature carry zero overhead.
