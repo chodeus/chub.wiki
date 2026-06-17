@@ -14,7 +14,7 @@ Same module set, different direction. CHUB is a fork of [DAPS](https://github.co
 
 ### Can I migrate my DAPS install to CHUB?
 
-No — it's a clean break with no data migration. Pull `ghcr.io/chodeus/chub:latest` into a fresh config directory and reconfigure. Your DAPS install keeps running on its own image if you want both side-by-side during cut-over.
+Your **`config.yml` carries over** — CHUB auto-migrates a DAPS config to its own schema on first load (it backs up the original as `config.yml.legacy-<timestamp>.yml`; see [Configuration → auto-migration](Configuration#appendix-full-example--legacy-migration)). There's **no data/database migration**, though — match state, applied-poster history, and hashes start fresh. So point CHUB at your DAPS `config.yml` (verify the paths still resolve inside the new container), but expect modules to rebuild their state on first run. Your DAPS install keeps running on its own image if you want both side-by-side during cut-over.
 
 ### Is CHUB safe to expose on the public internet?
 

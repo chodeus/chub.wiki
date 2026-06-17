@@ -349,9 +349,9 @@ sync_gdrive:
 </details>
 
 <details>
-<summary>Auto-migration from older config formats</summary>
+<summary>Auto-migration from DAPS / older config formats</summary>
 
-If you drop in a `config.yml` from an older format of this tool, CHUB detects the legacy shape on load and migrates it in place. On startup, if legacy signals are present:
+If you drop in a `config.yml` from **DAPS** (or an older CHUB layout), CHUB detects the legacy shape on load and migrates it in place. This is config-shape migration only — there's no database or match-state migration (CHUB is still a clean install; see [FAQ](FAQ)). On startup, if legacy signals are present:
 
 1. The original is copied to `config.yml.legacy-<timestamp>.yml` (kept untouched).
 2. Migration rules run against the parsed YAML in memory.
