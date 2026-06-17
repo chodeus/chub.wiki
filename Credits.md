@@ -1,6 +1,8 @@
+[🏠 Home](Home) › Credits
+
 # Credits
 
-CHUB stands on the shoulders of a lot of prior work. This page collects every acknowledgement that belongs in the project.
+Acknowledgements for the prior work CHUB builds on.
 
 ## DAPS — the direct lineage
 
@@ -80,3 +82,6 @@ CHUB is MIT-licensed. See [LICENSE](https://github.com/chodeus/chub/blob/main/LI
 DAPS is also MIT-licensed. CHUB's license text acknowledges the original copyright holder alongside chodeus.
 
 Thanks to everyone whose work made CHUB possible.
+
+---
+**Related:** [Home](Home), [Developer Guide](Developer-Guide)

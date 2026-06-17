@@ -1,190 +1,220 @@
+[🏠 Home](Home) › Troubleshooting
+
 # Troubleshooting
 
-Common problems and how to diagnose them. For anything not covered here, open the module's log from **Logs** in the UI, or open an issue at [chodeus/chub/issues](https://github.com/chodeus/chub/issues) with the relevant excerpt.
+Find your symptom in the table, jump to the fix. For anything not covered, open the module's log from **Logs** in the UI or [open an issue](#still-stuck).
 
-## Container / startup
+## On this page
+
+- [Symptom finder](#symptom-finder)
+- [Startup & container](#startup--container)
+- [Login & auth](#login--auth)
+- [Instances & connections](#instances--connections)
+- [Modules](#modules)
+- [Webhooks](#webhooks)
+- [Database](#database)
+- [Still stuck?](#still-stuck)
+
+## Symptom finder
+
+| Symptom | Likely cause | Jump to |
+| --- | --- | --- |
+| Container won't start | Bad config, port clash, or permissions | [Container won't start](#container-wont-start) |
+| Docker healthcheck keeps failing | Slow first-launch DB init or networking | [Health check keeps failing](#health-check-keeps-failing) |
+| First-run setup page never appears | Already configured | [First-run page doesn't appear](#first-run-page-doesnt-appear) |
+| Forgot the admin password | — | [Reset the admin password](#reset-the-admin-password) |
+| Login returns `429` | Rate limiter fired | [Login returns 429](#login-returns-429) |
+| Logged out mid-session | JWT expired | [JWT expired mid-session](#jwt-expired-mid-session) |
+| Instance test fails | URL, key, or network | [Instance test fails](#instance-test-fails) |
+| Plex returns `401` | Wrong token | [Plex returns 401](#plex-returns-401) |
+| Healthy probe but module run fails | Probe is connectivity-only | [Healthy probe, module fails](#healthy-probe-but-a-module-run-fails) |
+| Dashboard doesn't update live | Reverse-proxy buffering breaks SSE | [Dashboard doesn't update live](#dashboard-doesnt-update-live) |
+| Cancel button doesn't stop a module | Cooperative cancellation | [Cancel doesn't stop a module](#cancel-doesnt-stop-a-module) |
+| `poster_renamerr` moves nothing | Dry-run, paths, or no matches | [poster_renamerr moves nothing](#poster_renamerr-runs-but-nothing-moves) |
+| `poster_cleanarr` does nothing | Wrong mode knob | [poster_cleanarr does nothing](#poster_cleanarr-does-nothing) |
+| `jduparr` runs forever | First-run full hash | [jduparr runs forever](#jduparr-runs-forever) |
+| `sync_gdrive` "invalid path" | Path-safety guard | [sync_gdrive invalid path](#sync_gdrive-fails-with-invalid-path) |
+| Thumbnails slow / low-res filter empty | Dimensions not backfilled | [Posters slow or filter empty](#posters-slow-or-low-res-filter-empty) |
+| Webhooks return `401` | Missing secret header | [Webhooks return 401](#webhooks-return-401) |
+| Sonarr "Test connection failed" | Sonarr can't reach CHUB | [Sonarr test fails](#sonarr-says-test-connection-failed) |
+| `chub.db is locked` | Concurrent writer | [chub.db is locked](#chubdb-is-locked) |
+| Database is huge | Old jobs not purged | [Database is huge](#database-is-huge) |
+
+## Startup & container
 
 ### Container won't start
+
+Read the logs first:
 
 ```bash
 docker compose logs chub
 ```
 
-Look for one of these:
+Match the error:
 
-**`Configuration file not found: /config/config.yml`** — first-run case. Delete the container, make sure the `/config` bind-mount exists and is writable, start again. CHUB will create a default config.
-
-**`Configuration validation failed`** — CHUB prints which field failed. Fix `config.yml` or remove the bad section and restart — missing sections fall back to defaults.
-
-**`Address already in use`** — another process is holding port 8000. Either stop it or change the `ports:` line in your compose file.
-
-**Permission denied on `/config`** — `PUID`/`PGID` don't match the owner of the bind-mount directory. Run `chown -R <puid>:<pgid> /srv/apps/chub/config` on the host.
+| Log line | Fix |
+| --- | --- |
+| `Configuration file not found: /config/config.yml` | Make sure the `/config` bind-mount exists and is writable, then restart — CHUB writes a default config. |
+| `Configuration validation failed` | CHUB names the bad field. Fix it in `config.yml` or delete the section (missing sections fall back to defaults) and restart. |
+| `Address already in use` | Port `8000` is taken. Stop the other process or change the `ports:` line in your compose file. |
+| `Permission denied` on `/config` | `PUID`/`PGID` don't match the bind-mount owner. Run `chown -R <puid>:<pgid> <config-dir>` on the host. See [Installation → permissions](Installation). |
 
 ### Health check keeps failing
 
-From inside the host:
+Test the endpoint from the host:
 
 ```bash
 curl http://localhost:8000/api/health
 ```
 
-If that works but Docker's healthcheck fails, it's networking on the container — check `docker inspect chub` and confirm the port binding. A healthcheck timeout can also happen on slow first-launch DB init; raise `start_period` in your compose file to 90s.
+- **Works, but Docker still reports unhealthy** — it's container networking. Check `docker inspect chub` and confirm the port binding.
+- **Times out on first launch** — DB init is slow. Raise `start_period` to `90s` in your compose healthcheck.
 
-### First-run auth page doesn't appear
+### First-run page doesn't appear
 
-Hit `GET /api/auth/status`. If it returns `{ "configured": true }` but you don't know the credentials, see [Resetting the admin password](#forgot-admin-password) below.
+Check whether CHUB already has an admin:
 
-## Auth
+```bash
+curl http://localhost:8000/api/auth/status
+```
 
-### Login returns `429`
+If it returns `{ "configured": true }` and you don't have the credentials, [reset the admin password](#reset-the-admin-password).
 
-The login rate limiter fired. Wait 5–10 seconds and retry. If you're hitting it during normal use, you're probably calling `POST /api/auth/login` in a script on every request — re-use one token (the default expiry is 24 hours; bump `auth.token_expiry_hours` for automation).
+## Login & auth
 
-### JWT expired mid-session
+### Reset the admin password
 
-The frontend auto-redirects to the login page on `401`. For scripting, just call `POST /api/auth/login` again to get a fresh token.
+This is the canonical password / login recovery procedure. Pick either method, then reload the web UI — the first-run setup form reappears so you can create a fresh admin account.
 
-### Forgot admin password
-
-Two fixes:
-
-**From the command line (Docker Compose):**
+**Option A — reset command (recommended):**
 
 ```bash
 docker compose run --rm chub python3 main.py --reset-auth
 ```
 
-Then restart CHUB — the first-run form will reappear.
+This clears the username, password, and JWT secret. Restart the container afterward.
 
-**By editing config:** stop CHUB, open `config/config.yml`, delete the entire `auth:` block, start CHUB again.
+**Option B — edit config:** stop CHUB, open `config/config.yml`, delete the entire `auth:` block, then start CHUB again.
 
-## Instances (Radarr / Sonarr / Lidarr / Plex)
+> **Gotcha:** Both methods log out every active session (the JWT secret rotates). Anyone using a saved token must log in again.
+
+### Login returns `429`
+
+The login rate limiter fired. Wait 5–10 seconds and retry. If it happens during normal use, you're likely calling `POST /api/auth/login` per request in a script — reuse one token instead (default expiry 24 h; raise `auth.token_expiry_hours` for automation).
+
+### JWT expired mid-session
+
+The frontend auto-redirects to login on a `401`. For scripts, call `POST /api/auth/login` again to get a fresh token.
+
+## Instances & connections
+
+> First time connecting Radarr / Sonarr / Lidarr / Plex? See [First-Run](First-Run) for the full walkthrough. This section is for when a connection that worked stops working.
 
 ### Instance test fails
 
-From **Settings → Instances**, click **Test** on the failing instance. Common causes:
+From **Settings → Instances**, click **Test** on the failing instance:
 
-- **Connection refused** — URL or port wrong. `http://radarr:7878` only works if both containers are on the same Docker network.
-- **Timeout** — the ARR isn't running or there's a firewall between them. Confirm from inside the CHUB container: `docker compose exec chub curl -sS <url>/api/v3/system/status -H 'X-Api-Key: <key>'`.
-- **403 / 401** — wrong API key. Copy it fresh from the ARR's **Settings → General → Security**.
-- **"URL blocked by network safety check"** — your URL resolves to a cloud-metadata or reserved internal range (a safety check, not a bug). Use a normal routable IP or hostname.
+| Result | Cause & fix |
+| --- | --- |
+| Connection refused | Wrong URL/port. `http://radarr:7878` only resolves if both containers share a Docker network. |
+| Timeout | ARR is down or a firewall is between them. Confirm from inside CHUB: `docker compose exec chub curl -sS <url>/api/v3/system/status -H 'X-Api-Key: <key>'`. |
+| `401` / `403` | Wrong API key. Copy it fresh from the ARR's **Settings → General → Security**. |
+| "URL blocked by network safety check" | Your URL resolves to a reserved/metadata range (SSRF guard, not a bug). Use a normal routable IP or hostname. |
 
 ### Plex returns 401
 
-The `api` field for a Plex instance is the `X-Plex-Token`, not a Plex login. See [Finding a Plex token](https://support.plex.tv/articles/204059436-finding-an-authentication-token-x-plex-token/).
+The `api` field for a Plex instance is the `X-Plex-Token`, not your Plex login. See [Finding a Plex token](https://support.plex.tv/articles/204059436-finding-an-authentication-token-x-plex-token/).
 
-### Instance probe shows "healthy" but a module run fails
+### Healthy probe but a module run fails
 
-The 6-hour health probe only confirms basic connectivity, not the specific endpoints a module uses. Check the module's run log — it'll show the exact endpoint and status code that failed.
+The 6-hour health probe checks basic connectivity only, not the specific endpoints a module uses. Open the module's run log — it shows the exact endpoint and status code that failed.
 
-## Live updates / cancellation
+### Dashboard doesn't update live
 
-### Dashboard doesn't update in real time
+The browser receives server-sent events from `/api/modules/events`; if that breaks it silently falls back to polling. Common causes behind a reverse proxy:
 
-The browser should be receiving server-sent events from `/api/modules/events`. If it's not, it silently falls back to polling. Common causes:
-
-- **Reverse proxy buffering** — Nginx buffers responses by default; that breaks SSE. Add `proxy_buffering off;` for the `/api/modules/events` location.
-- **Auth expired mid-stream** — `EventSource` can't refresh tokens, so an expired JWT disconnects the stream. Refresh the page.
-- **Gzip on SSE** — some proxies compress event streams, which breaks framing. Disable compression for that endpoint.
-
-### Cancel button doesn't always stop `border_replacerr` or `plex_maintenance`
-
-Cancellation is cooperative: a module has to check a cancel flag in its loop. Most modules (`poster_renamerr`, `poster_cleanarr`, `labelarr`, `jduparr`, `nohl`, `unmatched_assets`, `upgradinatorr`, `renameinatorr`, `health_checkarr`, `nestarr`, `sync_gdrive`) stop on the next iteration.
-
-`border_replacerr` does not check the flag yet — it runs to completion. Cancellation for it is on the roadmap.
-
-`plex_maintenance` is partial: the PhotoTranscoder cleanup loop checks the flag and stops cleanly, but the three Plex-API tasks (`empty_trash`, `clean_bundles`, `optimize_db`) run to completion because Plex's API has no interrupt. Restart the container if you need to kill one of those mid-run.
+- **Buffering** — Nginx buffers responses by default and breaks SSE. Add `proxy_buffering off;` for the `/api/modules/events` location.
+- **Gzip on the stream** — compression breaks event framing. Disable it for that endpoint.
+- **Expired auth** — `EventSource` can't refresh tokens, so an expired JWT drops the stream. Reload the page.
 
 ## Modules
 
+### Cancel doesn't stop a module
+
+Cancellation is cooperative — a module stops when it next checks the cancel flag.
+
+- **Most modules** stop on the next iteration (`poster_renamerr`, `poster_cleanarr`, `labelarr`, `jduparr`, `nohl`, `unmatched_assets`, `upgradinatorr`, `renameinatorr`, `health_checkarr`, `nestarr`, `sync_gdrive`).
+- **`border_replacerr`** runs to completion — it doesn't check the flag yet.
+- **`plex_maintenance`** is partial: PhotoTranscoder cleanup stops cleanly, but `empty_trash`, `clean_bundles`, and `optimize_db` run to completion (Plex's API has no interrupt). Restart the container to kill one mid-run.
+
 ### `poster_renamerr` runs but nothing moves
 
-Likely causes:
+Check, in order:
 
-- `dry_run: true` in the module config.
-- `source_dirs` empty or wrong.
-- `destination_dir` isn't writable by `PUID`/`PGID`.
-- No matching ARR items — enable `debug` log level and re-run; the log shows per-item match attempts.
-- `action_type: hardlink` and source/destination are on different filesystems (hardlinks can't cross volumes). Switch to `copy` or move both paths to the same volume.
-
-### `jduparr` runs forever
-
-It's hashing your whole library. The first run on a large tree takes hours; every run after that is fast because CHUB remembers what it hashed last time. To stop mid-run, go to **Settings → Jobs → Cancel** — it'll stop at the next file boundary.
-
-### `sync_gdrive` fails with "invalid path"
-
-The path-safety guard rejects `hash_database`, `sync_location`, `gdrive_sa_location`, and folder IDs that contain null bytes or start with `-`. Rewrite the value so it doesn't.
+1. `dry_run: true` is set.
+2. `source_dirs` is empty or wrong.
+3. `destination_dir` isn't writable by `PUID`/`PGID`.
+4. No matching ARR items — set `log_level: debug` and re-run to see per-item match attempts.
+5. `action_type: hardlink` with source and destination on different filesystems (hardlinks can't cross volumes). Use `copy`/`move`/`symlink`, or move both paths to one volume.
 
 ### `poster_cleanarr` does nothing
 
-There are two operations in this module; check the right knob.
+Two independent operations live in this module — check the right knob. See [Modules → poster_cleanarr](Modules) for the full reference.
 
-**For the Plex Metadata bloat sweep** — the top-level `mode` value drives it:
+- **Plex metadata bloat sweep** — driven by top-level `mode`: `report` (dry-run), `move`, `remove`, `restore`, `clear`, `nothing`.
+- **Orphan-asset sweep** — set `orphan_assets_enabled: true` **and** populate `asset_dirs`; `orphan_assets_mode` takes `report` / `move` / `remove`.
 
-- `report` — dry-run; lists bloat images without touching anything.
-- `move` — relocates bloat to a `Poster Cleanarr Restore` folder.
-- `remove` — deletes bloat outright.
-- `restore` — moves anything in the restore folder back where it came from.
-- `clear` — deletes the restore folder.
-- `nothing` — skips image work entirely.
+> **Gotcha:** `report` lists candidates but changes nothing — that's expected. If the log says "Library title set is empty…", run `poster_renamerr` once first to populate `media_cache`. Also confirm `plex_path` is the filesystem path to Plex's `Metadata/` directory as seen inside the CHUB container, not a URL.
 
-**For the orphan-asset sweep** — set `orphan_assets_enabled: true` AND populate `asset_dirs`. `orphan_assets_mode` then takes `report` / `move` / `remove`. If your log says "Library title set is empty…", run `poster_renamerr` at least once first so the `media_cache` is populated.
+### `jduparr` runs forever
 
-If you're in `report` for either pass you'll see a list but no file changes — that's by design. Switch to `move` first (easy to undo) then `remove` once you trust it.
+It's hashing the whole library. The first run on a large tree takes hours; later runs are fast because CHUB remembers what it hashed. To stop, use **Settings → Jobs → Cancel** — it stops at the next file boundary.
 
-Also check that `plex_path` is a filesystem path to the Plex `Metadata/` directory as visible from inside the CHUB container — not a URL.
+### `sync_gdrive` fails with "invalid path"
 
-## Posters
+The path-safety guard rejects `hash_database`, `sync_location`, `gdrive_sa_location`, and folder IDs that contain null bytes or start with `-`. Rewrite the value so it does neither.
 
-### Thumbnails are slow on first view
+### Posters slow or low-res filter empty
 
-CHUB generates thumbnails on demand and caches them — the first view of a poster is slow, every view after that is instant. To pre-warm a whole library, click **Backfill dimensions** on the poster stats page and then browse the posters section.
-
-### Low-resolution filter returns nothing
-
-CHUB needs to know each poster's size before the filter can match. Click **Backfill dimensions** on the poster stats page — it fills in the missing dimensions and the filter starts working.
-
-## Database
-
-### `chub.db is locked`
-
-SQLite allows exactly one writer. You'll see this briefly during concurrent cancel / queue operations; CHUB retries automatically. If it persists, something else is holding a handle — typically a backup script or another container mounting the DB file.
-
-### Database is huge
-
-From **Settings → Jobs**, use the bulk action to purge completed jobs older than 30 days. Health snapshots older than 30 days are pruned automatically on the next 6-hour tick.
+CHUB generates and caches thumbnails on demand, and needs each poster's dimensions before the low-resolution filter works. First view of a poster is slow; every view after is instant. Click **Backfill dimensions** on the poster stats page to pre-warm thumbnails and fill in missing sizes.
 
 ## Webhooks
 
-### Webhooks return `401`
+> Inbound webhook setup, `webhook_secret`, and retry tuning are documented on the [Webhooks](Webhooks) page.
 
-`general.webhook_secret` is set but the caller isn't sending `X-Webhook-Secret` or `?secret=`. Copy the generated URL from **Settings → Webhooks** — it applies the secret for you.
+### Webhooks return 401
+
+`general.webhook_secret` is set but the caller isn't sending it. Copy the generated URL from **Settings → Webhooks** — it embeds the secret (`?secret=`) for you, or send it as the `X-Webhook-Secret` header.
 
 ### Sonarr says "Test connection failed"
 
-Almost always a network issue: Sonarr can't reach CHUB. Verify from inside Sonarr's container:
+Almost always Sonarr can't reach CHUB. Verify from inside Sonarr's container:
 
 ```bash
 docker compose exec sonarr curl -I http://chub:8000/api/health
 ```
 
-## Logs
+## Database
 
-### Log files fill the disk
+### `chub.db is locked`
 
-Lower `general.max_logs` (default 9 rotated files per module). Old rotations are deleted automatically on the next write.
+SQLite allows one writer at a time. You may see this briefly during concurrent cancel/queue operations; CHUB retries automatically. If it persists, something else holds a handle — usually a backup script or another container mounting the DB file.
 
-### Log redaction ate a value I actually needed
+### Database is huge
 
-CHUB automatically redacts things that look like secrets (tokens, API keys, webhook URLs). False positives should be rare — if it scrubbed something that wasn't a secret, open an issue with the pattern it caught.
+From **Settings → Jobs**, use the bulk action to purge completed jobs older than 30 days. Health snapshots older than 30 days prune automatically on the next 6-hour tick. To shrink the file on disk after a large purge, run a DB vacuum from **Settings → System**.
+
+> **Gotcha:** Log files can also fill disk. Lower `general.max_logs` (default 9 rotated files per module); old rotations are deleted on the next write.
 
 ## Still stuck?
 
-1. Switch the misbehaving module to `log_level: debug` and reproduce.
+1. Set the misbehaving module to `log_level: debug` and reproduce.
 2. Grab the log excerpt (redacted is fine — CHUB scrubs secrets before writing).
-3. Open an issue at [chodeus/chub/issues](https://github.com/chodeus/chub/issues) with:
-   - What you expected to happen
-   - What happened instead
-   - CHUB version (`GET /api/version` or the footer of the Settings page)
+3. [Open an issue](https://github.com/chodeus/chub/issues) with:
+   - What you expected vs. what happened
+   - CHUB version (`GET /api/version`, or the Settings page footer)
    - Container or bare-metal install
    - The log excerpt
+
+---
+**Next:** [FAQ](FAQ) · **Related:** [Configuration](Configuration), [Modules](Modules)

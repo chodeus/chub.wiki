@@ -10,44 +10,35 @@
 
 # CHUB — Chodeus' Media Script Hub
 
-CHUB is a self-hosted web app that keeps a Plex library tidy. Point it at your Radarr, Sonarr, Lidarr, and Plex, and it takes care of the boring chores: renaming posters, finding duplicates, re-applying borders, searching for quality upgrades, cleaning up orphaned files, and more.
+CHUB is a self-hosted web app that keeps a Plex library tidy. Point it at your Radarr, Sonarr, Lidarr, and Plex; it renames posters, finds duplicates, re-applies borders, searches for upgrades, cleans up orphaned files, and more — on a schedule or on demand.
 
-You run it in Docker, open it in a browser, configure it once, and then let it work on a schedule.
+Run it in Docker, open it in a browser, configure it once, then let it work.
 
-> **ℹ️ Note on this documentation:** I draft the CHUB wiki pages with the help of an AI coding assistant (Anthropic's Claude) against the actual source. I review changes before they land, but if a page disagrees with what the app does, trust the code and please [open an issue](https://github.com/chodeus/chub/issues).
+> **ℹ️ Note on this documentation:** These wiki pages are AI-drafted (with Anthropic's Claude) against the actual source and human-reviewed before they land. If a page disagrees with the app, trust the code and please [open an issue](https://github.com/chodeus/chub/issues).
 
 ## 🚀 Where to start
 
-If you're installing for the first time, follow these in order:
+New install? Follow these in order:
 
-1. **[Installation](Installation)** — get CHUB running in Docker (10 minutes). Unraid and bare-metal alternatives: [Unraid](Installation-Unraid) · [Bare metal](Installation-Bare-Metal).
-2. **[First Run](First-Run)** — admin user, instance connections, module enablement, schedule.
-3. **[Modules](Modules)** — pick which chores you want, with a YAML snippet for each.
+1. **[Installation](Installation)** — get CHUB running in Docker (~10 min). Platform guides: [Unraid](Installation-Unraid) · [Bare metal](Installation-Bare-Metal).
+2. **[First Run](First-Run)** — create the admin user, connect your instances, enable modules.
+3. **[Modules](Modules)** — pick the chores you want, with a YAML snippet for each.
+4. **[Configuration](Configuration)** — the `config.yml` reference for fine-tuning.
 
-Once CHUB is running:
+Already running? See the [UI Guide](UI-Guide), [Kometa Integration](Kometa-Integration), and [Webhooks](Webhooks). Extending CHUB? See the [Developer Guide](Developer-Guide).
 
-- **[UI Guide](UI-Guide)** — what every page in the app does.
-- **[Kometa integration](Kometa-Integration)** — align Kometa + `poster_renamerr` so posters flow end-to-end.
-- **[Webhooks](Webhooks)** — trigger CHUB from Sonarr / Radarr / Tautulli.
-- **[Troubleshooting](Troubleshooting)** · **[FAQ](FAQ)** · **[Credits](Credits)**.
+## What CHUB does
 
-Scripting against CHUB or extending it? See the **[Developer Guide](Developer-Guide)**.
-
-## What CHUB does for you
-
-**Keeps posters tidy.** Renames them to match your ARR/Plex naming, batch-optimizes file size, re-applies brand or holiday borders, pulls new ones from Google Drive, and cleans up orphans. Beyond posters, it can also apply **logos, square art, and backgrounds** — from your Google Drive sets or straight from fanart.tv.
-
-**Keeps media tidy.** Finds duplicates with fuzzy title matching, flags low-rated or incomplete items, lets you edit metadata inline with a full audit trail, and batch-imports into Radarr or Sonarr.
-
-**Runs chores on a schedule.** Fourteen built-in modules (upgrade searches, rename sweeps, health checks, hardlink audits, Google Drive sync, Plex maintenance, etc.) run on cron or interval — or on demand from the dashboard.
-
-**Reacts to your ARR stack.** Webhooks from Sonarr/Radarr/Tautulli trigger poster rename and cleanup jobs the moment a new item lands, so you don't wait for the next scheduled run.
+- **Posters** — renames to match ARR/Plex naming, optimizes file size, re-applies brand/holiday borders, pulls sets from Google Drive, cleans up orphans. Also applies logos, square art, and backgrounds from Google Drive or fanart.tv.
+- **Media** — finds duplicates via fuzzy title matching, flags low-rated or incomplete items, inline metadata editing with an audit trail, batch import into Radarr/Sonarr.
+- **Chores** — 14 built-in modules (upgrade searches, rename sweeps, health checks, hardlink audits, Google Drive sync, Plex maintenance, etc.) run on cron/interval or on demand.
+- **Webhooks** — Sonarr/Radarr/Tautulli events trigger poster and cleanup jobs the moment a new item lands.
 
 ## What CHUB is not
 
-- **Not a replacement for Kometa.** Kometa manages Plex metadata and collections; CHUB manages poster files and media chores. They complement each other.
-- **Not for public internet exposure.** CHUB has built-in login and rate limiting, but no WAF or DDoS protection. Keep it on a LAN or behind a VPN / reverse proxy.
-- **Not a DAPS upgrade.** CHUB is a fork of [DAPS](https://github.com/Drazzilb08/daps) with a refreshed UI and extra audit work. There's no data migration — it's a clean install. See [Credits](Credits).
+- **Not a Kometa replacement** — Kometa manages Plex metadata and collections; CHUB manages poster files and media chores. They complement each other.
+- **Not for public internet** — has login and rate limiting, but no WAF/DDoS protection. Keep it on a LAN or behind a VPN / reverse proxy.
+- **Not a DAPS upgrade** — CHUB is a fork of [DAPS](https://github.com/Drazzilb08/daps) with a new UI; there's no data migration, it's a clean install. See [Credits](Credits).
 
 ## Screenshots
 
@@ -58,3 +49,7 @@ Scripting against CHUB or extending it? See the **[Developer Guide](Developer-Gu
 ## Need help?
 
 Open an issue at [chodeus/chub/issues](https://github.com/chodeus/chub/issues). Include the CHUB version (`GET /api/version`), your install method, and the relevant log excerpt.
+
+---
+
+**Next:** [Installation](Installation)

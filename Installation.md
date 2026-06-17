@@ -1,27 +1,20 @@
+[🏠 Home](Home) › Installation
+
 # Installation
 
-CHUB runs as a Docker container. The image is published at **`ghcr.io/chodeus/chub:latest`**.
+How to run CHUB in Docker, plus the PUID/PGID and permissions reference for every install method.
 
-- 🐳 [Docker Compose](#-docker-compose-recommended) — the recommended path (below)
-- 🏃 [Docker single-run](#-docker-single-run) (below)
-- 🟦 [Unraid](Installation-Unraid)
-- 🧪 [Bare metal](Installation-Bare-Metal) — for development or Docker-free hosts
+CHUB runs as a Docker container from **`ghcr.io/chodeus/chub:latest`**. Other paths: [Unraid](Installation-Unraid) · [Bare metal](Installation-Bare-Metal).
 
-After CHUB is running, finish the setup with [First Run](First-Run).
+## Prerequisites
 
----
+- Linux host with Docker 24+ (or Docker Desktop on macOS/Windows).
+- A host folder for config, database, and logs (grows to 50–200 MB).
+- Optionally, the folders that hold your posters, media, and Kometa assets.
 
-## ✅ What you need
+## Docker Compose (recommended)
 
-- A Linux host with Docker 24 or newer (or Docker Desktop on macOS/Windows).
-- A folder on the host for CHUB's config, database, and logs (50–200 MB over time).
-- Optional: the folders that already hold your posters, media, and Kometa assets.
-
----
-
-## 🐳 Docker Compose (recommended)
-
-Create a folder for the stack (e.g. `/opt/stacks/chub/`) and save this as `compose.yaml`:
+Create a folder (e.g. `/opt/stacks/chub/`) and save this as `compose.yaml`:
 
 ```yaml
 services:
@@ -52,15 +45,16 @@ services:
       - /tmp
 ```
 
-Replace the four host paths, set `PUID` / `PGID` to the user that owns them, adjust `TZ` to your [timezone](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones). If you omit `PUID`/`PGID` entirely, the image defaults to `100:99`.
+1. Replace the four host paths with yours.
+2. Set `PUID`/`PGID` to the user that owns those paths (see below).
+3. Set `TZ` to your [timezone](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones).
+4. Start it:
 
-Start:
+   ```bash
+   docker compose up -d
+   ```
 
-```bash
-docker compose up -d
-```
-
-Then open **http://localhost:8000** and follow [First Run](First-Run).
+5. Open **http://localhost:8000** and follow [First Run](First-Run).
 
 ### Updating
 
@@ -69,13 +63,9 @@ docker compose pull
 docker compose up -d
 ```
 
-No manual migrations — CHUB updates its database schema automatically on startup.
+CHUB migrates its database schema automatically on startup — no manual steps.
 
----
-
-## 🏃 Docker single-run
-
-If you don't use Compose:
+## Docker single-run
 
 ```bash
 docker run -d \
@@ -90,7 +80,31 @@ docker run -d \
   ghcr.io/chodeus/chub:latest
 ```
 
----
+## Volumes & ports
+
+| Container path | What goes here |
+| --- | --- |
+| `/config` | Config, database, logs. **Required.** |
+| `/posters` | Poster sources/output (poster modules). |
+| `/media` | Your media library (nohl, jduparr). |
+| `/kometa` | Kometa asset folder (poster_renamerr, asset_renamerr). |
+
+CHUB listens on **8000** inside the container. Map it to any host port: `-p 8080:8000`.
+
+## PUID / PGID & permissions
+
+CHUB's entrypoint briefly runs as root to apply `PUID`/`PGID`, then drops to that unprivileged user for the app. Set them to the user/group that **owns your mounted host folders** so CHUB can read and write them.
+
+| Host | PUID | PGID |
+| --- | --- | --- |
+| Unraid | `99` | `100` |
+| Typical Linux | `1000` | `1000` |
+
+Find yours with `id <user>` on the host. If you omit both, the image defaults to `100:99`.
+
+> **Gotcha:** "Permission denied" on startup almost always means `PUID`/`PGID` don't match the owner of `/config`. Run `chown -R <puid>:<pgid> /srv/apps/chub` on the host, or correct the env vars.
+
+**Rootless option:** instead of `PUID`/`PGID`, set `user: "99:100"` (the uid:gid that owns your config dir, pre-`chown`'d). The container then never runs as root.
 
 ## If it won't start
 
@@ -98,4 +112,7 @@ docker run -d \
 docker compose logs chub
 ```
 
-Common causes in [Troubleshooting → Container won't start](Troubleshooting#container-wont-start).
+Common causes: [Troubleshooting → Container won't start](Troubleshooting#container-wont-start).
+
+---
+**Next:** [First Run](First-Run) · **Related:** [Unraid](Installation-Unraid), [Bare metal](Installation-Bare-Metal)

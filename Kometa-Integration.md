@@ -1,50 +1,42 @@
+[🏠 Home](Home) › Kometa Integration
+
 # Kometa Integration
 
-CHUB and [Kometa](https://kometa.wiki/) are designed to work together: Kometa manages Plex metadata and collections, CHUB manages the poster files and media chores that feed them. `poster_renamerr` specifically reads Kometa's asset output so your renamed posters land in the right places.
+Kometa manages Plex metadata and collections; CHUB renames the poster files that feed it. This page covers the one-time setup so both tools see the same folders.
 
-This page covers the one-time setup so the two tools see the same world.
-
----
-
-## 📐 The setup in one picture
+## The dataflow
 
 ```
-  ┌─────────────────────┐       ┌─────────────────────┐       ┌─────────────────────┐
-  │      Kometa         │       │       CHUB          │       │       Plex          │
-  │                     │       │                     │       │                     │
-  │  writes posters to  │─────▶ │  poster_renamerr    │─────▶ │  applies posters to │
-  │  its asset folder   │       │  renames + copies   │       │  library items      │
-  └─────────────────────┘       └─────────────────────┘       └─────────────────────┘
+  ┌─────────────────────┐      ┌─────────────────────┐      ┌─────────────────────┐
+  │      Kometa         │      │       CHUB          │      │       Plex          │
+  │  writes posters to  │ ───▶ │  poster_renamerr    │ ───▶ │  applies posters to │
+  │  its asset folder   │      │  renames + copies   │      │  library items      │
+  └─────────────────────┘      └─────────────────────┘      └─────────────────────┘
 ```
 
-- Kometa writes original posters to its `asset_directory`.
-- CHUB's `poster_renamerr` (on its **`kometa`** apply method) reads from that directory, matches each poster against your ARR / Plex libraries, renames the files, and copies/moves/hardlinks them into your `destination_dir`.
-- Kometa/Plex then pick the renamed posters up. (Alternatively, set `apply_method: plex` to skip `destination_dir` entirely and upload posters straight to Plex via the API — the two methods are mutually exclusive; see below.)
+1. Kometa writes original posters to its `asset_directory`.
+2. CHUB's `poster_renamerr` (on `apply_method: kometa`) reads that directory, matches each poster against your ARR/Plex libraries, renames the files, and copies/moves/hardlinks them into `destination_dir`.
+3. Kometa/Plex pick up the renamed posters.
 
----
+Alternatively, set `apply_method: plex` to skip `destination_dir` and upload posters straight to Plex via the API. The two methods are mutually exclusive.
 
-## 🔧 Kometa side
+## Kometa side
 
-In your Kometa `config.yml`, make sure **asset folders** are enabled:
+Enable asset folders in your Kometa `config.yml`:
 
 ```yaml
 settings:
   asset_directory:
-    - /config/assets            # where Kometa drops posters
+    - /config/assets            # where Kometa drops posters (can be a list)
   asset_folders: true           # one folder per item: Movie (2020)/poster.jpg
   asset_depth: 0
 ```
 
-Key points:
+`asset_folders: true` is required — CHUB matches on `title`, `year`, and IDs pulled from both the folder and the filename.
 
-- **`asset_folders: true` is required.** CHUB's `poster_renamerr` extracts `title`, `year`, and `tmdb_id`/`tvdb_id`/`imdb_id` from the folder *and* the filename, so a per-item folder improves matching accuracy a lot.
-- **`asset_directory`** can be a list. CHUB can read from multiple.
+## Docker mount alignment
 
----
-
-## 🐳 Docker mount alignment
-
-CHUB's container needs to read the same folder Kometa writes to. In your CHUB `compose.yaml`:
+CHUB must read the same folder Kometa writes to. In CHUB's `compose.yaml`:
 
 ```yaml
 services:
@@ -54,25 +46,21 @@ services:
       - /srv/apps/chub/posters:/posters   # CHUB's destination_dir
 ```
 
-If Kometa writes to `/srv/kometa/assets` on the host, CHUB sees it at `/kometa` inside its container.
+CHUB's `PUID`/`PGID` must be able to read the Kometa folder — align UIDs or run both containers as the same user. See [Installation](Installation) for PUID/PGID details.
 
-**Permissions:** CHUB's `PUID`/`PGID` must be able to read the Kometa folder. If Kometa writes as `1000:1000` and CHUB runs as `99:100` (Unraid defaults), CHUB won't be able to open the files. Either align the UIDs or run both containers with the same `PUID`/`PGID`.
+> **Gotcha:** With `action_type: move`, CHUB *removes* files from the Kometa folder after renaming, so it needs write access. `copy` and `hardlink` only need read access.
 
-**Read/write:** if you set `poster_renamerr.action_type` to `move`, CHUB *removes* the file from the Kometa folder after renaming. For `copy` or `hardlink`, read access is enough.
-
----
-
-## ⚙️ CHUB side
+## CHUB side
 
 In CHUB's `config.yml` (or **Settings → Modules → poster_renamerr**):
 
 ```yaml
 poster_renamerr:
   apply_method: kometa             # this page's flow; use "plex" to upload instead
-  source_dirs: [/kometa]           # matches the mount above
+  source_dirs: [/kometa]           # in-container path of the Kometa volume
   destination_dir: /posters        # where renamed copies land
   action_type: hardlink            # copy | move | hardlink
-  asset_folders: true              # expects per-item folders, matches Kometa
+  asset_folders: true              # must match your Kometa setting
   instances:
     - radarr_main
     - sonarr_main
@@ -81,56 +69,39 @@ poster_renamerr:
         add_posters: true          # only used on apply_method: plex
 ```
 
-Key points:
+| Field | Note |
+| --- | --- |
+| `source_dirs` | In-container path of the Kometa asset volume. Multiple entries: **bottom of the list wins** for the same item. |
+| `asset_folders` | Must match your Kometa `asset_folders` setting. |
+| `action_type` | `hardlink` is cheapest (shared inode, no extra disk); source and destination must share a filesystem. |
+| `apply_method` | `kometa` writes into `destination_dir`; `plex` uploads via the API. Either/or. |
+| `add_posters` | Only matters on `apply_method: plex`; ignored on the `kometa` path. |
 
-- **`source_dirs` = the in-container path** of your Kometa asset volume.
-- **`asset_folders: true`** must match your Kometa setting.
-- **`action_type: hardlink`** is the cheapest — no extra disk use, both trees point at the same inode. Source and destination must be on the same filesystem.
-- **`apply_method`** chooses the destination, and it's **either/or**: **`kometa`** (shown here) writes renamed files into `destination_dir` for Kometa/Plex to pick up and uploads nothing; **`plex`** uploads straight to Plex via the API and writes nothing to `destination_dir`.
-- **`add_posters: true`** on a Plex instance only matters on the **`plex`** apply method — it opts that instance in to direct uploads. On the `kometa` path it's ignored (Kometa/Plex pick the files up from `destination_dir`).
-- **Source priority:** when you list more than one entry under `source_dirs`, the **bottom of the list wins**. Later entries overwrite earlier ones for the same item. If you point CHUB at both `/kometa` and a Google Drive sync folder and want the Drive posters to take precedence, list `/kometa` first and the Drive folder below it.
+## Logos & backgrounds via asset_renamerr
 
----
-
-## 🪧 Logos & backgrounds via the asset directory
-
-[`asset_renamerr`](Modules#-asset_renamerr) extends the same flow to non-poster art. On its **`kometa` apply method** it writes Kometa-named files into `destination_dir` for Kometa to pick up — Kometa reads **`logo`** and **`background`** from asset directories ([PR #2681](https://github.com/Kometa-Team/Kometa/pull/2681)):
+[`asset_renamerr`](Modules#-asset_renamerr) extends the same flow to non-poster art. On `apply_method: kometa` it writes Kometa-named `logo` and `background` files into `destination_dir` ([Kometa PR #2681](https://github.com/Kometa-Team/Kometa/pull/2681)):
 
 | Layout | Logo | Background | Season logo |
 | --- | --- | --- | --- |
 | **`asset_folders: true`** | `<Title (Year)>/logo.ext` | `<Title (Year)>/background.ext` | `<Title (Year)>/Season##_logo.ext` |
 | **Flat** | `<Title (Year)>_logo.ext` | `<Title (Year)>_background.ext` | `<Title (Year)>_Season##_logo.ext` |
 
-Keep `asset_renamerr.asset_folders` aligned with your Kometa `asset_folders` setting, exactly as for posters. **Square art is not read from Kometa asset directories** — use the `plex` apply method (uploads to Plex via the API) for square art. See the [asset_renamerr module page](Modules#-asset_renamerr) for the source/apply matrix.
+Square art is **not** read from Kometa asset directories — use `apply_method: plex` for it. See [Modules → asset_renamerr](Modules#-asset_renamerr) for the full source/apply matrix.
 
-Your source art still uses the poster filename convention plus a type tag — `Title (Year) {tmdb-123} - Logo.png`, `… - Background.png` — so a single Google Drive set can carry posters and logos side by side.
+## Cleaning up old Kometa overlays
 
----
+Kometa leaves the previous poster generation behind in Plex's `Uploads/posters` folder on every overlay pass. [`poster_cleanarr`](Modules#-poster_cleanarr) sweeps them.
 
-## 🧹 Cleaning up old Kometa overlays safely
+If you also upload custom posters directly through Plex, set `overlays_only: true` on `poster_cleanarr` so deletions are gated on Kometa's EXIF overlay marker (`0x04bc == "overlay"`) — only Kometa-written files get swept. Kometa-only setups can leave the default `overlays_only: false`.
 
-Kometa rewrites poster files every time it runs an overlay pass, leaving the previous generation behind in Plex's `Uploads/posters` folder. Over months this is gigabytes of dead files. [`poster_cleanarr`](Modules#-poster_cleanarr) is the tool for sweeping them — but if you *also* upload your own custom posters directly through Plex, the default cleaner will treat any of your customs that have rolled out of Plex's currently-referenced set as bloat and delete them too.
-
-Set `overlays_only: true` on `poster_cleanarr` to gate every deletion on Kometa's EXIF marker (`0x04bc == "overlay"`). Only files actually written by Kometa get swept; your custom uploads, screenshots, and anything else lacking the marker are left untouched. The run summary surfaces a "Skipped (non-overlay)" row so you can see how many of your customs were spared.
-
-If you only use Kometa (no hand uploads), the default `overlays_only: false` is fine and slightly faster.
-
----
-
-## ✅ Verifying it works
+## Verifying it works
 
 1. Run Kometa once so it writes a few items to `asset_directory`.
-2. In CHUB, go to **Dashboard → New run → poster_renamerr** with `dry_run: true` and click **Run**.
-3. Open the run log — you should see per-item match attempts and proposed rename paths. No files are touched in dry-run mode.
-4. Turn `dry_run` off and run again. Files show up in `destination_dir` with ARR/Plex-friendly names.
+2. In CHUB, go to **Dashboard → New run → poster_renamerr**, set `dry_run: true`, and click **Run**.
+3. Open the run log — you should see per-item match attempts and proposed rename paths. No files are touched.
+4. Turn `dry_run` off and run again. Files appear in `destination_dir` with ARR/Plex-friendly names.
 
-If `poster_renamerr` reports "No matching ARR items", enable `debug` log level and look at the match attempts — usually it means an ID is missing from the filename *and* the folder, or the Kometa folder doesn't follow the `Movie (2020)` / `Series (2020)` naming convention.
+> **Gotcha:** "No matching ARR items" usually means an ID is missing from both the filename *and* the folder, or the folder doesn't follow `Movie (2020)` / `Series (2020)` naming. Enable `debug` log level to see the match attempts.
 
 ---
-
-## Related
-
-- [Modules → poster_renamerr](Modules#-poster_renamerr)
-- [Modules → poster_cleanarr](Modules#-poster_cleanarr)
-- [Configuration](Configuration)
-- [Troubleshooting → poster_renamerr runs but nothing moves](Troubleshooting#poster_renamerr-runs-but-nothing-moves)
+**Next:** [UI Guide](UI-Guide) · **Related:** [Modules](Modules), [Configuration](Configuration)

@@ -1,17 +1,15 @@
+[🏠 Home](Home) › [Installation](Installation) › Bare metal
+
 # Installation — Bare metal
 
-Pick this only if you need to modify CHUB's code or Docker isn't available on your host. Most users should stick with Docker.
-
----
+Run CHUB directly from source. Pick this only to modify CHUB's code or when Docker isn't available — most users should use [Docker](Installation).
 
 ## Prerequisites
 
-- Python 3.9 or newer
-- Node.js 24.16 or newer (the frontend build enforces this via `package.json` `engines`)
+- Python 3.9+
+- Node.js 24.16+ (enforced by `frontend/package.json` `engines`)
 - Git
 - A writable directory for config, database, and logs
-
----
 
 ## Install
 
@@ -23,7 +21,7 @@ cd chub
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
-# Frontend (compiled into static files served by the backend)
+# Frontend (compiled into static files the backend serves)
 cd frontend
 npm install
 npm run build
@@ -36,24 +34,20 @@ python3 main.py
 
 Open **http://localhost:8000** and follow [First Run](First-Run).
 
----
-
 ## Hot-reload development
 
-Run the frontend's Vite dev server in a second terminal:
+Run the Vite dev server in a second terminal:
 
 ```bash
 cd frontend && npm run dev
-# now open http://localhost:5174 — /api calls proxy to :8000
+# open http://localhost:5174 — /api calls proxy to :8000
 ```
 
-The backend still serves at `:8000`; Vite proxies all `/api/*` traffic to it so the two run side by side.
+The backend serves at `:8000`; Vite proxies `/api/*` to it, so both run side by side.
 
----
+## Run as a systemd service
 
-## Running as a systemd service
-
-A simple unit file keeps CHUB up on reboot. Create `/etc/systemd/system/chub.service`:
+Create `/etc/systemd/system/chub.service`:
 
 ```ini
 [Unit]
@@ -81,4 +75,5 @@ sudo systemctl enable --now chub
 sudo systemctl status chub
 ```
 
-See [Installation](Installation) for the (recommended) Docker paths.
+---
+**Next:** [First Run](First-Run) · **Related:** [Installation](Installation)

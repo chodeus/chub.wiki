@@ -1,96 +1,83 @@
+[🏠 Home](Home) › First Run
+
 # First Run
 
-Once CHUB is up, this is the path from empty config to a working install.
+The path from an empty config to a working install. CHUB walks you through this in a first-run wizard; the steps below match it.
 
----
+## On this page
+- [Create your admin user](#1-create-your-admin-user)
+- [Connect your instances](#2-connect-your-instances)
+- [Global settings](#3-global-settings)
+- [Enable modules](#4-enable-modules)
+- [Schedule](#5-schedule)
+- [Notifications](#6-optional-notifications)
+- [Webhooks](#7-optional-webhooks)
+- [Smoke test](#8-smoke-test)
 
-## 1️⃣ Create your admin user
+## 1. Create your admin user
 
-Open **http://localhost:8000** (or `http://<your-host>:8000` from another machine). CHUB's first-run page asks for a username and password (minimum 8 characters).
+Open **http://localhost:8000** (or `http://<your-host>:8000`). The first-run page asks for a username and password (minimum 8 characters).
 
-Pick a real password — lose it and you'll need to reset CHUB's auth (see below). There's no "forgot password" email flow.
+Pick a strong password — there's no email-based reset. If you lose it, see [Troubleshooting → Reset the admin password](Troubleshooting#reset-the-admin-password).
 
----
+## 2. Connect your instances
 
-## 2️⃣ Connect your instances
+Go to **Settings → Instances** and add each service CHUB should talk to. This is the foundation — later steps assume your instances work.
 
-Go to **Settings → Instances** and add each service you want CHUB to talk to.
+For each **Radarr / Sonarr / Lidarr**:
 
-For each Radarr / Sonarr / Lidarr:
+| Field | Value |
+| --- | --- |
+| **URL** | An address CHUB can reach *from inside its container* — e.g. `http://radarr:7878` if both share a Docker network, otherwise a host/LAN IP like `http://192.168.1.10:7878`. |
+| **API key** | The ARR's **Settings → General → Security → API Key**. |
 
-- **URL** — something CHUB can reach from *inside its container*. `http://radarr:7878` if both containers share a Docker network; otherwise an IP on the host/LAN.
-- **API key** — from the ARR's **Settings → General → Security**.
+For **Plex**:
 
-For Plex:
+| Field | Value |
+| --- | --- |
+| **URL** | `http://plex:32400` (or wherever Plex runs). |
+| **API key** | Your `X-Plex-Token`. [How to find it](https://support.plex.tv/articles/204059436-finding-an-authentication-token-x-plex-token/). |
 
-- **URL** — `http://plex:32400` (or wherever your Plex lives).
-- **API key** — this is your `X-Plex-Token`. [How to find it](https://support.plex.tv/articles/204059436-finding-an-authentication-token-x-plex-token/).
+Click **Test** on every row and fix anything that fails before continuing.
 
-Click **Test** on every row. Fix anything that doesn't pass before moving on — later steps assume the instances work.
+> **Gotcha:** `localhost` inside the container is the container itself, not your host. Use a service name (shared Docker network) or a LAN IP for instance URLs.
 
----
+## 3. Global settings
 
-## 3️⃣ Global settings
+**Settings → General** — set the theme, log level (`info` is fine), and — if webhooks will leave your LAN — a `webhook_secret`. Full reference: [Configuration](Configuration).
 
-**Settings → General** — set the theme (light/dark — toggleable per-device later), the log level (`info` is fine), and — if you plan to expose webhook URLs beyond your LAN — set a `webhook_secret`.
+## 4. Enable modules
 
----
+**Settings → Modules** has one page per module. Enable the ones you want and fill in their config. See [Modules](Modules) for what each does and its full schema. Common starting points:
 
-## 4️⃣ Enable modules
+- **poster_renamerr** if you use Kometa — see [Kometa Integration](Kometa-Integration).
+- **upgradinatorr** to trigger quality-upgrade searches on a schedule.
+- **labelarr** to mirror ARR tags into Plex labels.
 
-**Settings → Modules** — one page per module. Pick the ones you want and fill in their config. See [Modules](Modules) for what each one does and its full config schema. A few common starting points:
+Unused modules just sit in the sidebar and do nothing.
 
-- **poster_renamerr** if you use Kometa — follow [Kometa Integration](Kometa-Integration).
-- **upgradinatorr** to trigger quality upgrade searches on a schedule.
-- **labelarr** to mirror ARR tags into Plex.
+## 5. Schedule
 
-Leave unused modules alone — they just sit in the sidebar and do nothing.
+**Settings → Schedule** — attach a cron or interval to each module you want to run automatically. Modules with no schedule are **manual-only** (run from the dashboard or via webhook).
 
----
-
-## 5️⃣ Schedule
-
-**Settings → Schedule** — attach a cron or interval to each module you want to run automatically. Modules without a schedule are **manual-only** (you trigger them from the dashboard or via webhook).
-
-Good starting schedules:
-
-| Module | Schedule |
+| Module | Starting schedule |
 |---|---|
 | `poster_renamerr` | Every 4h |
 | `jduparr` | Every 12h |
 | `upgradinatorr` | Daily |
 | `health_checkarr` | Every 6h |
 
----
+## 6. (Optional) Notifications
 
-## 6️⃣ (Optional) Notifications
+**Settings → Notifications** — wire Discord or Notifiarr per module. Add a `main` entry to also catch unhandled errors. Per-service setup: [Configuration → notifications](Configuration#notifications).
 
-**Settings → Notifications** — wire Discord or Notifiarr per module. Configure them only for modules whose output you actually want delivered. Set up a `main` entry to also catch unhandled errors. See [Configuration → notifications](Configuration#-notifications) for per-service setup.
+## 7. (Optional) Webhooks
 
----
+**Settings → Webhooks** — generates ready-to-paste URLs for Sonarr / Radarr / Tautulli that include your webhook secret. Wiring details: [Webhooks](Webhooks).
 
-## 7️⃣ (Optional) Webhooks
+## 8. Smoke test
 
-**Settings → Webhooks** — generates ready-to-paste URLs for Sonarr / Radarr / Tautulli that include your webhook secret. See [Webhooks](Webhooks) for wiring details.
-
----
-
-## 8️⃣ Smoke test
-
-Go to the dashboard, click **New run**, pick a module with a safe `dry_run: true` config, and click **Run**. Open the log — a clean run with no errors means you're ready to turn `dry_run` off and let the scheduler take over.
+From the dashboard, click **New run**, pick a module with `dry_run: true`, and **Run**. Open the log — a clean run means you're ready to turn `dry_run` off and let the scheduler take over.
 
 ---
-
-## 🔑 Resetting the admin password
-
-There's no self-service password reset. Two options:
-
-**From the command line (Docker):**
-
-```bash
-docker compose run --rm chub python3 main.py --reset-auth
-```
-
-Restart CHUB. You'll get the first-run form again.
-
-**By editing config:** stop CHUB, open `config/config.yml`, delete the entire `auth:` block, and start CHUB again.
+**Next:** [Modules](Modules) · **Related:** [Configuration](Configuration), [Kometa Integration](Kometa-Integration)

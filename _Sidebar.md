@@ -1,21 +1,26 @@
-### User Guide
+### Getting Started
 
 - [Home](Home)
-- **Install**
-  - [Installation](Installation)
+- [Installation](Installation)
   - [Unraid](Installation-Unraid)
   - [Bare metal](Installation-Bare-Metal)
-  - [First run](First-Run)
-- [Configuration](Configuration)
+- [First Run](First-Run)
+
+### Guides
+
 - [Modules](Modules)
-- [Kometa integration](Kometa-Integration)
-- [UI guide](UI-Guide)
+- [Configuration](Configuration)
+- [Kometa Integration](Kometa-Integration)
+- [UI Guide](UI-Guide)
 - [Webhooks](Webhooks)
+
+### Help
+
 - [Troubleshooting](Troubleshooting)
 - [FAQ](FAQ)
 - [Credits](Credits)
 
-### Developer Guide
+### Developer
 
-- [Overview](Developer-Guide)
-- [REST API reference](Developer-API)
+- [Developer Guide](Developer-Guide)
+- [REST API](Developer-API)
