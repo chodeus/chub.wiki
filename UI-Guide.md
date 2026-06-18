@@ -70,6 +70,23 @@ The landing page at `/dashboard` — answers "is anything running, what ran rece
 - Modes: **Report** (scan only), **Move** (to a restore folder), **Remove** (delete).
 - Filter by title, type (movies/shows/collections), or search. Click a title to open its variant grid (active / bloat / Plex-referenced color-coded). Run with **Run scan**.
 
+**Pills and legend.** Each media card can carry two numbered pills:
+
+- **Red ● N bloat** — N unused Plex poster variants for that item. Hidden when N = 0.
+- **Amber ⧉ N stale** — N Kometa asset folders whose id matches the item but whose folder name is outdated (stale duplicate). Hidden when N = 0.
+
+A legend below the header explains both symbols. Orphaned asset count (assets with no matching media at all) is shown as a plain text note in the header when non-zero.
+
+**Orphaned assets section.** When orphaned Kometa assets are detected, a separate collapsible section below the media grid lists each orphaned path, its parsed title, and its size. Orphans are detected via the same `GET /api/posters/plex-metadata/kometa-assets-scan` read-only scan that populates the stale pills.
+
+**Clean-mode checkboxes.** Three checkboxes at the top of the run panel let you choose which cleaners fire when you click **Run**:
+
+- **Bloat** (default checked) — Plex metadata bloat pass. When unchecked, bloat mode is sent as `nothing` so the job can still run stale/orphan without touching Plex metadata.
+- **Stale** — stale-duplicate asset folder pass. Uses `stale_duplicates_mode` from saved config (or the per-run mode selector).
+- **Orphan** — orphan-asset pass. Uses `orphan_assets_mode` from saved config (or the per-run mode selector).
+
+All three cleaners (in any active combination) run at the chosen report/move/remove mode on every scheduled Poster Cleanarr job as well, controlled by the saved config toggles (`stale_duplicates_enabled`, `orphan_assets_enabled`).
+
 > `/poster/manage` is an old bookmark path that redirects here.
 
 ### `/poster/border-replacerr` — Border Replacerr preview

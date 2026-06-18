@@ -12,7 +12,7 @@ Jump to a module:
 - 🪧 [asset_renamerr](#-asset_renamerr) — apply logos, square art, and backgrounds
 - 🎨 [border_replacerr](#-border_replacerr) — apply brand or holiday borders
 - 🎬 [cl2k_maker](#-cl2k_maker) — generate CL2K-style posters from TMDB/fanart art
-- 🧹 [poster_cleanarr](#-poster_cleanarr) — sweep Plex Metadata bloat and orphan asset files
+- 🧹 [poster_cleanarr](#-poster_cleanarr) — sweep Plex Metadata bloat, orphan asset files, and stale-duplicate asset folders
 - 🏷️ [labelarr](#-labelarr) — mirror ARR tags into Plex labels
 - 🔍 [jduparr](#-jduparr) — find duplicate media files
 - 🔗 [nohl](#-nohl) — find non-hardlinked media
@@ -45,7 +45,7 @@ Jump to a module:
 | `asset_renamerr` | Apply logos, backgrounds, and square art | Yes | No |
 | `border_replacerr` | Apply brand or holiday borders | No | No |
 | `cl2k_maker` | Generate CL2K-style posters (develop-only) | Yes | No |
-| `poster_cleanarr` | Sweep Plex Metadata bloat and orphan asset files | Yes | No (has `report` mode) |
+| `poster_cleanarr` | Sweep Plex Metadata bloat, orphan asset files, and stale-duplicate asset folders | Yes | No (has `report` mode) |
 | `sync_gdrive` | Pull poster assets from Google Drive | Yes | No |
 | `unmatched_assets` | Report media missing a poster | Yes | Yes |
 
@@ -362,20 +362,23 @@ The API lives under `/api/cl2k-maker/*` (`search`, `resolve`, `images`, `season-
 
 ## 🧹 `poster_cleanarr`
 
-Two independent cleanup operations in one module.
+Three independent cleanup operations in one module. All three run on every scheduled (or manual) Poster Cleanarr job.
 
-**Run modes:** Cancellable: yes. Both passes default to `report`.
+**Run modes:** Cancellable: yes. All passes default to `report`.
 
 1. **Bloat-image cleanup** — sweeps Plex's `Metadata/` folder for poster variants Plex no longer references. Driven by `mode`.
 2. **Orphan-asset cleanup** — walks `asset_dirs` and acts on poster files whose title matches no media in the configured instances. Comparison set comes from CHUB's cached `media_cache`/`collections_cache` (no live API calls). Driven by `orphan_assets_enabled` + `orphan_assets_mode`.
+3. **Stale-duplicate cleanup** — detects Kometa asset folders whose `{tmdb-N}`/`{tvdb-N}` id matches a live library item but whose folder name no longer matches the item's canonical folder (e.g. after a Sonarr/Radarr folder rename). The canonical folder is always kept; only the misnamed duplicate is reported/moved/removed. A folder with no matching live id is left to the orphan pass. Move/remove are skipped when the canonical destination is not yet present on disk (never deletes the only copy). Driven by `stale_duplicates_enabled` + `stale_duplicates_mode`. Uses the same instance comparison set as orphan cleanup (`orphan_instances`, falling back to `instances`).
 
 > **Not the same as [`unmatched_assets`](#-unmatched_assets).** Unmatched Assets reports **media missing a poster** (media → asset). Orphan cleanup acts on **posters missing a media** (asset → media). Opposite directions.
 
 > **Gotcha:** `plex_path` must be a filesystem path (e.g. `…/Plex Media Server/Metadata`), not a URL.
 
-**Bloat-image modes (`mode`):** `report` (lists), `move` (to a `Poster Cleanarr Restore` folder), `remove` (deletes), `restore` (moves restore items back), `clear` (deletes the restore folder), `nothing` (no-op). Promote `report` → `move` → `remove`.
+**Bloat-image modes (`mode`):** `report` (lists), `move` (to a `Poster Cleanarr Restore` folder), `remove` (deletes), `restore` (moves restore items back), `clear` (deletes the restore folder), `nothing` (skips bloat so orphan/stale can still run). Promote `report` → `move` → `remove`.
 
 **Orphan-asset modes (`orphan_assets_mode`):** `report` (log only), `move` (to a hidden `.chub_orphan_restore` subdir — recoverable), `remove` (permanent). Leave on `report` for one run before promoting.
+
+**Stale-duplicate modes (`stale_duplicates_mode`):** `report` (log only), `move` (to `.chub_orphan_restore` inside the asset dir — recoverable, same restore dir as orphan), `remove` (permanent). Leave on `report` for one run before promoting.
 
 **Overlays-only mode:** with `overlays_only: true`, each bloat candidate is checked for Kometa's EXIF marker; files without it (your own uploads) are skipped. Small CPU cost; bloat pass only.
 
@@ -400,6 +403,9 @@ poster_cleanarr:
   orphan_ignore_titles: []              # media titles to exclude from orphan matching
   asset_dirs: []                        # walked recursively; .chub_orphan_restore is skipped
   include_collections: true             # treat Plex collection titles as part of the comparison set
+  # Stale-duplicate cleanup (default off)
+  stale_duplicates_enabled: false
+  stale_duplicates_mode: report         # report | move | remove
 ```
 
 ---

@@ -84,6 +84,22 @@ First-run wizard.
 - **Collections:** `GET|POST /api/posters/collections`, plus `/{collection_id}/add` and `/remove/{poster_id}`.
 - `GET /api/posters/sources/gdrive/search` / `sources/assets/search` — source-specific search.
 - `GET|DELETE /api/posters/{poster_id}` — single poster, with `/thumbnail`, `/download`, `/sync-metadata`.
+- **Plex metadata / Kometa asset cleanup:**
+  - `GET /api/posters/plex-metadata/by-media` — per-bundle bloat scan (powers the master-detail grid).
+  - `GET /api/posters/plex-metadata/bloat` — flat paginated list of bloat variants, largest first.
+  - `GET /api/posters/plex-metadata/kometa-assets-scan` — **read-only** walk of the configured `asset_dirs`; returns `{ stale: [{rating_key, name, canonical, canonical_present, size, folder}], orphans: [{path, parsed, size}], stats: {stale_count, orphan_count} }`. Detection uses the same logic as the cleanup job so results match exactly.
+  - `POST /api/posters/plex-metadata/cleanup` — enqueue a Poster Cleanarr job. Body fields (all optional):
+    ```json
+    {
+      "mode": "report|move|remove|nothing",
+      "target_paths": ["…"],
+      "orphan_assets_enabled": true,
+      "orphan_assets_mode": "report|move|remove",
+      "stale_duplicates_enabled": true,
+      "stale_duplicates_mode": "report|move|remove"
+    }
+    ```
+    Use `"mode": "nothing"` to run stale/orphan passes without touching Plex metadata bloat. Each cleaner runs independently at its own mode.
 
 ## Border Replacerr
 

@@ -298,9 +298,14 @@ border_replacerr:
       colors: ["#FF6600", "#000000"]
 
 poster_cleanarr:
-  mode: report                     # report | move | remove | restore | clear | nothing
+  mode: report                     # bloat: report | move | remove | restore | clear | nothing
   plex_path: "/plex-config/Library/Application Support/Plex Media Server/Metadata"
   instances: [plex_main, radarr_main, sonarr_main]
+  orphan_assets_enabled: false
+  orphan_assets_mode: report       # report | move | remove
+  asset_dirs: []
+  stale_duplicates_enabled: false
+  stale_duplicates_mode: report    # report | move | remove
 
 jduparr:
   hash_database: /config/jduparr.db

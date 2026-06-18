@@ -159,12 +159,13 @@ Check, in order:
 
 ### `poster_cleanarr` does nothing
 
-Two independent operations live in this module — check the right knob. See [Modules → poster_cleanarr](Modules) for the full reference.
+Three independent operations live in this module — check the right knob. See [Modules → poster_cleanarr](Modules) for the full reference.
 
 - **Plex metadata bloat sweep** — driven by top-level `mode`: `report` (dry-run), `move`, `remove`, `restore`, `clear`, `nothing`.
 - **Orphan-asset sweep** — set `orphan_assets_enabled: true` **and** populate `asset_dirs`; `orphan_assets_mode` takes `report` / `move` / `remove`.
+- **Stale-duplicate sweep** — set `stale_duplicates_enabled: true` **and** populate `asset_dirs` (shared with orphan); `stale_duplicates_mode` takes `report` / `move` / `remove`. Also requires `media_cache` to be populated (run `poster_renamerr` first).
 
-> **Gotcha:** `report` lists candidates but changes nothing — that's expected. If the log says "Library title set is empty…", run `poster_renamerr` once first to populate `media_cache`. Also confirm `plex_path` is the filesystem path to Plex's `Metadata/` directory as seen inside the CHUB container, not a URL.
+> **Gotcha:** `report` lists candidates but changes nothing — that's expected. If the log says "Library title set is empty…" or "No canonical folders found…", run `poster_renamerr` once first to populate `media_cache`. Also confirm `plex_path` is the filesystem path to Plex's `Metadata/` directory as seen inside the CHUB container, not a URL.
 
 ### `jduparr` runs forever
 
