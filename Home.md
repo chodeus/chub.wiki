@@ -38,7 +38,7 @@ Already running? See the [UI Guide](UI-Guide), [Kometa Integration](Kometa-Integ
 
 - **Not a Kometa replacement** — Kometa manages Plex metadata and collections; CHUB manages poster files and media chores. They complement each other.
 - **Not for public internet** — has login and rate limiting, but no WAF/DDoS protection. Keep it on a LAN or behind a VPN / reverse proxy.
-- **Not a DAPS upgrade** — CHUB is a fork of [DAPS](https://github.com/Drazzilb08/daps) with a new UI; there's no data migration, it's a clean install. See [Credits](Credits).
+- **Not a DAPS upgrade** — CHUB is a fork of [DAPS](https://github.com/Drazzilb08/daps) with a new UI. It auto-migrates a DAPS `config.yml` on load (config-shape only — no database or match-state carries over), so the app state starts fresh. See [Configuration](Configuration) and [Credits](Credits).
 
 ## Screenshots
 
