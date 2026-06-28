@@ -335,6 +335,10 @@ border_replacerr:
 
 Generates CL2K-style posters (contain-fit backdrop, black-fill bottom, template gradient, logo or typeset wordmark) from TMDB/fanart.tv art. A local save writes the poster to `output_dir` and records it in the poster cache so `poster_renamerr` applies it like any other asset; an optional Google Drive upload pushes a copy to your own Drive folder.
 
+<a href="https://streamable.com/u3jwq9" title="Watch the CL2K Maker walkthrough on Streamable"><img src="images/cl2k-maker-walkthrough.jpg" alt="CL2K Maker walkthrough — click to play" width="640" /></a>
+
+▶ **[Watch the CL2K Maker walkthrough](https://streamable.com/u3jwq9)** — search a title, pick art, frame the backdrop, preview, and save (hosted on Streamable; click the image to play).
+
 **Run model:** **Config-only** — there is no scheduled or batch run and no `enabled` flag (the **Run** button is hidden). You generate posters **on demand** from the **Posters → CL2K Maker** page (or its API): search a title, pick art, frame the backdrop, preview, and save. Movies, shows, collections, and seasons (batch) are all supported from the page.
 
 **Setup**
