@@ -2,7 +2,9 @@
 
 # Modules
 
-CHUB ships fifteen modules. Each is a scheduled chore you can also run on demand, with its own section in `config.yml` and its own page under **Settings → Modules**.
+CHUB ships fourteen modules on the public build. Each is a scheduled chore you can also run on demand, with its own section in `config.yml` and its own page under **Settings → Modules**.
+
+> **🧪 Develop-branch-only extensions.** Two more — [`cl2k_maker`](#-cl2k_maker) and [`poster_self_heal`](#-poster_self_heal) — ship **only in the `develop` build, not the public `main` release**. They self-register as extensions, so on `main` they don't exist (no config section, no Settings page). Everything below tagged **🧪 develop-only** applies to the `develop` image only.
 
 **On this page:** [What every module supports](#what-every-module-supports) · [Module summary](#module-summary) · then one section per module (see jump-list below).
 
@@ -11,7 +13,8 @@ Jump to a module:
 - 🖼️ [poster_renamerr](#-poster_renamerr) — rename posters to match your library
 - 🪧 [asset_renamerr](#-asset_renamerr) — apply logos, square art, and backgrounds
 - 🎨 [border_replacerr](#-border_replacerr) — apply brand or holiday borders
-- 🎬 [cl2k_maker](#-cl2k_maker) — generate CL2K-style posters from TMDB/fanart art
+- 🎬 [cl2k_maker](#-cl2k_maker) — generate CL2K-style posters from TMDB/fanart art · **🧪 develop-only**
+- 🩹 [poster_self_heal](#-poster_self_heal) — keep generated CL2K posters' ids/titles current · **🧪 develop-only**
 - 🧹 [poster_cleanarr](#-poster_cleanarr) — sweep Plex Metadata bloat, orphan asset files, and stale-duplicate asset folders
 - 🏷️ [labelarr](#-labelarr) — mirror ARR tags into Plex labels
 - 🔍 [jduparr](#-jduparr) — find duplicate media files
@@ -44,7 +47,6 @@ Jump to a module:
 | `poster_renamerr` | Match posters to your library and rename/apply them | Yes | No |
 | `asset_renamerr` | Apply logos, backgrounds, and square art | Yes | No |
 | `border_replacerr` | Apply brand or holiday borders | No | No |
-| `cl2k_maker` | Generate CL2K-style posters (develop-only) | Yes | No |
 | `poster_cleanarr` | Sweep Plex Metadata bloat, orphan asset files, and stale-duplicate asset folders | Yes | No (has `report` mode) |
 | `sync_gdrive` | Pull poster assets from Google Drive | Yes | No |
 | `unmatched_assets` | Report media missing a poster | Yes | Yes |
@@ -66,6 +68,15 @@ Jump to a module:
 | Module | What it does | Cancellable | Report-only |
 |---|---|---|---|
 | `plex_maintenance` | Plex housekeeping (trash, bundles, DB, photo cache) | Partial | No (has `dry_run`) |
+
+### 🧪 Develop-only extensions
+
+Present in the `develop` build only — they self-register and do **not** exist on the public `main` release.
+
+| Module | What it does | Run model | Report-only |
+|---|---|---|---|
+| `cl2k_maker` | Generate CL2K-style posters from TMDB/fanart art | Config-only — on demand from the **Posters → CL2K Maker** page (no scheduled batch run) | No |
+| `poster_self_heal` | Keep generated CL2K posters' embedded ids/titles/years canonical | Scheduled / on demand; detect-only by default | Yes (review queue; opt-in `auto_apply`) |
 
 ---
 
@@ -320,29 +331,31 @@ border_replacerr:
 
 ## 🎬 `cl2k_maker`
 
-Generates CL2K-style posters (contain-fit backdrop, black-fill bottom, template gradient, logo or typeset wordmark) from TMDB/fanart.tv art, saves them to `output_dir`, and records them in the poster cache for `poster_renamerr` to apply. Develop-only extension.
+> **🧪 Develop-only extension.** Ships in the `develop` build only — not on the public `main` release. On `main` there is no `cl2k_maker` config section and no CL2K Maker page.
 
-**Run modes:** Cancellable: yes (batch runs).
+Generates CL2K-style posters (contain-fit backdrop, black-fill bottom, template gradient, logo or typeset wordmark) from TMDB/fanart.tv art. A local save writes the poster to `output_dir` and records it in the poster cache so `poster_renamerr` applies it like any other asset; an optional Google Drive upload pushes a copy to your own Drive folder.
+
+**Run model:** **Config-only** — there is no scheduled or batch run and no `enabled` flag (the **Run** button is hidden). You generate posters **on demand** from the **Posters → CL2K Maker** page (or its API): search a title, pick art, frame the backdrop, preview, and save. Movies, shows, collections, and seasons (batch) are all supported from the page.
 
 **Setup**
-1. Set `enabled: true` and an `output_dir` — add that dir to `poster_renamerr.source_dirs`.
-2. Tune `logo_max_width` (CL2K standard 600, max 800), `whiten_logo`, and `text_logo_fallback`.
-3. Use the **Posters → CL2K Maker** page for search, art picking, framing, preview, season batches, and PSD export.
+1. Set an `output_dir` and add that same path to `poster_renamerr.source_dirs` (so generated posters get matched + applied).
+2. Tune `whiten_logo`, `text_logo_fallback`, and `text_logo_stroke` to taste.
+3. (Optional) Set `upload_to_gdrive: true` + `gdrive_folder_id` to also push each poster to your Drive — uploads use the **Sync GDrive** OAuth token (a service account can't own files in a personal Drive).
+4. Use the **Posters → CL2K Maker** page for search, art picking, framing, preview, season batches, and `.psd` export.
 
-> **Gotcha:** scheduled batch runs cover movies and shows only. Collections and seasons are supported but only on demand from the page/API.
+> **Drive-only saves are not cached.** A save with the local destination off uploads from a temp copy and is **not** recorded in the poster cache — so `poster_renamerr` won't apply it. [`poster_self_heal`](#-poster_self_heal) still covers it via its live-Drive source.
 
 ### Config
 
 ```yaml
 cl2k_maker:
   log_level: info
-  enabled: false
-  output_dir: /posters/cl2k             # add to poster_renamerr.source_dirs
+  output_dir: /posters/cl2k             # local save dir; add to poster_renamerr.source_dirs
   language: en                          # preferred logo/backdrop language
-  logo_max_width: 600                   # px; CL2K standard 600, max 800
   whiten_logo: true                     # recolor dark logos to white
-  text_logo_fallback: true              # synth a typeset wordmark when no logo exists
-  skip_existing: true                   # batch runs skip items that already have a CL2K poster
+  text_logo_fallback: true              # synth a typeset wordmark when no real logo exists
+  text_logo_stroke: 0                   # px outline on the typeset wordmark (0–20; 0 = none)
+  skip_existing: true                   # skip generating when a CL2K poster already exists
   style: CL2K                           # poster_cache style tag
   priority: 0
   # Optional Google Drive upload (rclone copy; uses the sync_gdrive OAuth token).
@@ -351,12 +364,46 @@ cl2k_maker:
   # Optional AI text removal for backdrops with baked-in titles.
   ai_provider: none                     # none | lama_sidecar | openai | huggingface
   ai_endpoint: ""                       # lama sidecar URL, or HF inference URL
-  ai_api_key: ""                        # openai / huggingface token
+  api_key: ""                           # openai / huggingface token (named api_key so it's redacted)
   ai_model: ""                          # openai model id (default gpt-image-1) / HF model id
   ai_timeout: 120
+  ai_prompt: "Remove all text, titles, credits, logos and watermarks…"   # text-removal instruction
 ```
 
-The API lives under `/api/cl2k-maker/*` (`search`, `resolve`, `images`, `season-images`, `fanart-images`, `external-ids`, `preview`, `generate`, `generate-seasons`, `generated`, `upload-generate`, `upload-poster`, `retext`, `psd-export`, `upload-status`).
+The API lives under `/api/cl2k-maker/*` (`search`, `resolve`, `images`, `details`, `preview`, `generate`, `square-generate`, `background-generate`, `logo-asset-generate`, `generated`, `psd-export`, …). There is no scheduled job — generation is request-driven from the page.
+
+---
+
+## 🩹 `poster_self_heal`
+
+> **🧪 Develop-only extension.** Ships in the `develop` build only — not on the public `main` release. Requires [`cl2k_maker`](#-cl2k_maker) (it heals *its* posters) and a TMDB key.
+
+Keeps the ids/title/year **embedded in your generated CL2K poster filenames** current. Over time a show gets a new TVDB id, a title is corrected, or a year changes; the poster filename then drifts from your library and stops matching. This module re-resolves each CL2K poster against your live library and proposes a corrected, canonical filename.
+
+**How it heals.** For each poster it matches the live `media_cache` row (id-first across tmdb/tvdb/imdb, then title + year), takes that row's full id set, asks TMDB for the canonical title/year, and rebuilds the canonical DAPS filename. If it differs, that's a proposal. Ids, title, and year heal together — a filename is canonical or it isn't.
+
+**Two sources (hybrid).** It heals the CL2K posters it can see from either or both:
+- **Local** — posters in the cache under `cl2k_maker.output_dir` (your own output, not other owners' synced-in `CL2K …` drives that share the style tag).
+- **Live Drive** — a live listing of `cl2k_maker.gdrive_folder_id`. This is the **source of truth for a Drive-only setup**, where posters were never written locally (so they're absent from the cache). Needs the **Sync GDrive** OAuth token.
+
+You need **at least one** of `output_dir` or `gdrive_folder_id` set on the CL2K Maker; with neither, there's nothing to heal.
+
+**Run model:** scheduled or on demand. **Detect-only by default** — proposals land in a review queue (**Posters → CL2K Maker → "N need review"**, page `/poster/heal-review`) where you apply or dismiss each. Turn on `auto_apply` to rename confident fixes immediately (on Drive **and** the local copy); **ambiguous** matches — where a title matches more than one library item — always wait for a manual pick. A run posts a Discord summary if notifications are configured.
+
+> **Cosmetic season formatting is not drift.** `Season 1` ≡ `Season 01`, `Specials` ≡ `Season 0`, and year-numbered seasons (e.g. `Season 2026`) all match identically, so the healer never proposes a rename whose *only* change is season-tag formatting. The valuable heals are id/title/year corrections.
+
+**Applying** renames the user's Drive copy first (`rclone moveto`), then the local copy if present (a Drive-only poster has no local copy, so only the Drive side is touched).
+
+### Config
+
+```yaml
+poster_self_heal:
+  log_level: info        # "debug" logs every poster's resolution; "info" is the cron-friendly level
+  backfill_ids: true     # also ADD ids to a poster that has none, not just correct existing ids
+  auto_apply: false      # rename confident fixes during the run instead of queuing them for review
+```
+
+The review API lives under `/api/poster-self-heal/*` (`reviews`, `count`, `reviews/{id}/apply`, `reviews/{id}/dismiss`).
 
 ---
 
