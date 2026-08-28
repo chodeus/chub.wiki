@@ -79,14 +79,22 @@ poster_renamerr:
 
 ## Logos & backgrounds via asset_renamerr
 
-[`asset_renamerr`](Modules#-asset_renamerr) extends the same flow to non-poster art. On `apply_method: kometa` it writes Kometa-named `logo` and `background` files into `destination_dir` ([Kometa PR #2681](https://github.com/Kometa-Team/Kometa/pull/2681)):
+[`asset_renamerr`](Modules#-asset_renamerr) extends the same flow to non-poster art. On `apply_method: kometa` it writes Kometa-named `logo`, `background` and `square` files into `destination_dir`:
 
-| Layout | Logo | Background | Season logo |
-| --- | --- | --- | --- |
-| **`asset_folders: true`** | `<Title (Year)>/logo.ext` | `<Title (Year)>/background.ext` | `<Title (Year)>/Season##_logo.ext` |
-| **Flat** | `<Title (Year)>_logo.ext` | `<Title (Year)>_background.ext` | `<Title (Year)>_Season##_logo.ext` |
+| Layout | Logo | Background | Square art | Season background |
+| --- | --- | --- | --- | --- |
+| **`asset_folders: true`** | `<Title (Year)>/logo.ext` | `<Title (Year)>/background.ext` | `<Title (Year)>/square.ext` | `<Title (Year)>/Season##_background.ext` |
+| **Flat** | `<Title (Year)>_logo.ext` | `<Title (Year)>_background.ext` | `<Title (Year)>_square.ext` | `<Title (Year)>_Season##_background.ext` |
 
-Square art is **not** read from Kometa asset directories — use `apply_method: plex` for it. See [Modules → asset_renamerr](Modules#-asset_renamerr) for the full source/apply matrix.
+**Square art requires Kometa 2.4.5 or newer.** Older versions ignore the file rather than erroring, so nothing breaks — the art simply isn't applied.
+
+**Seasons and episodes get backgrounds only.** Kometa's asset reader skips logo *and* square art for season and episode items, so `Season##_logo.ext` is never read — despite what older versions of this page said. Use `apply_method: plex` if you need season square art.
+
+> **Gotcha:** `asset_folders` must be the same in `poster_renamerr`, `asset_renamerr` and Kometa. Kometa has a single global toggle — *"you can't put some images in folders and some not"* — so a mismatch leaves half the tree unread, and it fails silently as "asset not found". CHUB warns when the two modules disagree.
+
+> **Gotcha:** keep `dimensional_asset_rename` **off** in your Kometa config. It classifies unrecognised asset-folder images by aspect ratio, so a wide `logo.png` becomes `background.png` and a square one becomes `poster.png` when the folder has no poster yet.
+
+See [Modules → asset_renamerr](Modules#-asset_renamerr) for the full source/apply matrix.
 
 ## Cleaning up old Kometa overlays
 

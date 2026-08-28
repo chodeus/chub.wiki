@@ -154,29 +154,30 @@ Applies the non-poster artwork types — **logo**, **square art**, and **backgro
 4. Set `apply_method` (`kometa` or `plex`) and `action_type`.
 5. Run it chained (set `poster_renamerr.run_asset_renamerr: true` — reuses that run's sync/scan/snapshot) or standalone (its own `sync_assets` + scan).
 
-> **Gotcha:** on the `plex` path, art uploads to every library the item lives in (e.g. both a 1080p and a 4K library). On the `kometa` path, `asset_folders` must match your Kometa config.
+> **Gotcha:** on the `plex` path, art uploads to every library the item lives in (e.g. both a 1080p and a 4K library). On the `kometa` path, `asset_folders` must match your Kometa config **and** `poster_renamerr`'s — Kometa has a single global toggle, so a mismatch silently leaves half the tree unread. CHUB warns when the two disagree.
 
-**`local` file naming:** same convention as posters — `Title (Year) {tmdb-123}` — **plus a type tag**: `- Logo.png`, `- Background.png`, `- SquareArt.png`. The tag must be separated by ` - ` or `_` (no delimiter = treated as a poster); case-insensitive. `Banner` is recognized but never applied.
+**`local` file naming:** same convention as posters — `Title (Year) {tmdb-123}` — **plus a type tag**: `- Logo.png`, `- Background.png`, `- SquareArt.png` (Kometa's own `_square` spelling is recognised too). The tag must be separated by ` - ` or `_` (no delimiter = treated as a poster); case-insensitive. `Banner` is recognized but never applied.
 
 **Apply capability (which types work on each path):**
 
 | `apply_method` | logo | background | squareart |
 |---|---|---|---|
 | `plex` (upload via API; legacy `direct` = `plex`) | ✅ | ✅ | ✅ |
-| `kometa` (rename into `destination_dir`) | ✅ `logo.ext` | ✅ `background.ext` | ❌ not read by Kometa |
+| `kometa` (rename into `destination_dir`) | ✅ `logo.ext` | ✅ `background.ext` | ✅ `square.ext` |
 
-Banner is unsupported on both paths. On the kometa path, season art uses Kometa's `Season##_logo.ext` / `Season##_background.ext` naming.
+Square art on the kometa path needs **Kometa 2.4.5 or newer** — older versions ignore the file rather than erroring. Banner is unsupported on both paths. On the kometa path, season art is `Season##_background.ext`; Kometa does not read season logos or season square art at all.
 
 **Media-level support:**
 
 | Level | logo | background | squareart |
 |---|---|---|---|
-| Movie | ✅ plex / ✅ kometa | ✅ plex / ✅ kometa | ✅ plex only |
-| Show | ✅ plex / ✅ kometa | ✅ plex / ✅ kometa | ✅ plex only |
+| Movie | ✅ plex / ✅ kometa | ✅ plex / ✅ kometa | ✅ plex / ✅ kometa |
+| Show | ✅ plex / ✅ kometa | ✅ plex / ✅ kometa | ✅ plex / ✅ kometa |
 | Season | ❌ not expected | ✅ plex / ✅ kometa (`Season##_background`) | ✅ plex only |
-| Collection | ✅ plex / ✅ kometa | ✅ plex / ✅ kometa | ✅ plex only |
+| Collection | ✅ plex / ✅ kometa | ✅ plex / ✅ kometa | ✅ plex / ✅ kometa |
+| Album | ❌ not expected | ✅ plex / ✅ kometa (`<Album>_background`) | ✅ plex / ✅ kometa |
 
-Seasons never expect a logo — no provider publishes per-season logos, so CHUB doesn't attempt or count them.
+Seasons never expect a logo — no provider publishes per-season logos, so CHUB doesn't attempt or count them. Season **square art** is Plex-only for a different reason: Kometa's asset reader skips logo and square art for seasons and episodes, so a `Season##_square` file would never be read. Album assets live in the artist's folder keyed by the album title.
 
 ### Config
 
@@ -186,7 +187,7 @@ asset_renamerr:
   log_level: info
   print_only_renames: false             # true = only list applied assets in the log
   sources: [local, fanart]              # ordered; first hit wins (local | fanart)
-  asset_types: [logo, background]       # + squareart (plex only); banner unsupported
+  asset_types: [logo, background, squareart]   # banner unsupported
   apply_method: kometa                  # kometa | plex (legacy "direct" = plex)
   action_type: copy                     # copy | move | hardlink | symlink (kometa path)
   asset_folders: false                  # match your Kometa asset_folders setting
@@ -207,7 +208,7 @@ asset_renamerr:
 | Field | Default | Purpose |
 |---|---|---|
 | `sources` | `[local, fanart]` | Ordered; first source with an image wins. |
-| `asset_types` | `[logo, background]` | Add `squareart` for the plex path only. |
+| `asset_types` | `[logo, background, squareart]` | All three work on both apply methods (square art needs Kometa 2.4.5+). |
 | `apply_method` | `kometa` | `kometa` or `plex`; legacy `direct` = `plex`. |
 | `music_source_dirs` | `[]` | Artist logo/background source dirs (Lidarr). |
 | `tmdb_language` | `[en]` | Preferred fanart.tv image languages; single string or list. |
