@@ -1,6 +1,9 @@
 <div align="center">
 
-<img src="images/banner.png" alt="CHUB — Chodeus' Media Script Hub" width="520" />
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/chub-header-dark.png" />
+  <img src="images/chub-header-light.png" alt="CHUB — Chodeus' Media Script Hub. Media management for Plex + ARR." width="720" />
+</picture>
 
 [![MIT License](https://img.shields.io/badge/license-MIT-463fbc?style=flat-square)](https://opensource.org/licenses/MIT)
 [![Python](https://img.shields.io/badge/python-3.8%2B-1992f3?style=flat-square)](https://www.python.org/)
