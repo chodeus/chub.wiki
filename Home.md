@@ -1,8 +1,8 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="images/chub-header-dark.png" />
-  <img src="images/chub-header-light.png" alt="CHUB — Chodeus' Media Script Hub. Media management for Plex + ARR." width="720" />
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/wiki/chodeus/chub/images/chub-header-dark.png" />
+  <img src="https://raw.githubusercontent.com/wiki/chodeus/chub/images/chub-header-light.png" alt="CHUB — Chodeus' Media Script Hub. Media management for Plex + ARR." width="720" />
 </picture>
 
 [![MIT License](https://img.shields.io/badge/license-MIT-463fbc?style=flat-square)](https://opensource.org/licenses/MIT)
