@@ -59,7 +59,7 @@ Only new items and files are processed; anything else gets a `200` and is droppe
 
 **Settings → Webhooks → Auto-setup** adds CHUB's webhook to each Radarr and Sonarr through their API.
 
-1. Check **CHUB base URL (as your *arrs reach it)**. It must be reachable *from the *arr containers* — behind a reverse proxy that's usually a LAN IP or Docker service name, not the public hostname. It's filled in from `general.public_url` if set, else from an existing CHUB webhook in your *arrs, else from your browser address.
+1. Check **CHUB base URL (as your *arrs reach it)**. It must be reachable *from the *arr containers* — behind a reverse proxy that's usually a LAN IP or Docker service name, not the public hostname. It's filled in from **CHUB base URL for *arr webhooks** on Settings → General (`general.public_url`) if set, else from an existing CHUB webhook in your *arrs, else from your browser address.
 2. Click **Set up webhooks**. Each *arr gets a webhook with `?instance=<name>` (and `?secret=` if you set one) in its URL. Only **On File Import** is turned on; tick **Also trigger on file upgrade** to add **On File Upgrade** (usually unnecessary).
 3. The card shows each instance's state. **Fix all** repairs any whose webhook has drifted from what CHUB would write. A webhook you made yourself under a different name is never touched.
 
@@ -131,7 +131,7 @@ Scheduled and manual runs still skip unchanged posters.
 
 - **`401 Unauthorized`** — `webhook_secret` is set but the caller isn't sending the header or `?secret=`. Copy a pre-applied URL/header from **Settings → Webhooks**, or re-run auto-setup after changing the secret.
 - **`404 Not Found`** — path typo. It's `/api/webhooks/poster/add`.
-- **`200` but nothing happens** — the event isn't on the allow-list (e.g. **On Grab**), the same item fired within the 600s dedup window (look for `Duplicate webhook debounced` at debug level), or the job ran but failed downstream (check **Settings → Jobs**).
+- **`200` but nothing happens** — the event isn't on the allow-list (e.g. **On Grab**), the same item fired within the 600s dedup window (look for `Duplicate webhook debounced` at debug level), `poster_renamerr` is switched off (the job says *Skipped — poster_renamerr is disabled*), or the job ran but failed downstream (check **Settings → Jobs**).
 - **Poster went to the wrong library / instance** — see [Which instance sent it](#which-instance-sent-it); add `?instance=<name>` to the URL.
 - **Sonarr "Test connection failed"** — network issue; Sonarr can't reach CHUB. Verify from inside its container: `curl -sS http://chub:8000/api/health`.
 - **Download didn't get its poster** — the Plex availability budget ran out before Plex finished scanning. Bump `webhook_max_retries` or wait for the next scheduled rename.

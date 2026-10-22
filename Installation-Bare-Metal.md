@@ -35,7 +35,7 @@ python3 main.py
 
 Open **http://localhost:8000** and follow [First Run](First-Run).
 
-> **Gotcha:** keep `CONFIG_DIR` at `<repo>/config` and leave `LOG_DIR` unset. Outside Docker (`DOCKER_ENV` unset), CHUB always opens the database in `<repo>/config` and the Logs page reads `<repo>/logs`, whatever those variables say.
+`CONFIG_DIR` (default `<repo>/config`) holds `config.yml`, `chub.db` and backups; logs go to `LOG_DIR` (default `<repo>/logs`).
 
 ## Hot-reload development
 

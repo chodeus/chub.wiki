@@ -50,17 +50,16 @@ Global toggles. Most are on **Settings → General**; the page column says where
 | `auto_backup` | `false` | System | Write a config + database backup once a day. |
 | `auto_backup_keep` | `12` | System | Automatic backups kept (1–100). |
 | `backup_dir` | `""` | System | Where backups go; empty = `${CONFIG_DIR}/backups` (the same volume as the data — prefer another). |
-| `disabled_modules` | `[]` | Modules | Modules switched off: skipped by the scheduler and blocked from manual runs. |
+| `disabled_modules` | `[]` | Modules | Modules switched off: skipped by the scheduler and blocked from manual and webhook runs. |
 | `update_notifications` | `false` | — | Deprecated; no longer wired at runtime. |
 | `webhook_initial_delay` | `30` | General | Seconds to wait after an inbound webhook before acting (0–3600). |
 | `webhook_retry_delay` | `30` | General | Seconds between Plex-availability retries (1–3600). |
 | `webhook_max_retries` | `10` | General | Max retries (0–100). |
 | `webhook_secret` | `""` | General | Shared secret for inbound webhooks — see [Webhooks](Webhooks). |
 | `trusted_proxies` | `["private"]` | General | Proxies whose `X-Forwarded-For` CHUB trusts when matching a webhook to its instance. IPs or CIDRs; `private` = any LAN / loopback / Docker address; empty = never. |
-| `public_url` | `""` | — | CHUB's address as the *arrs reach it, used by webhook auto-setup when the Webhooks page's base-URL box is left as filled in. Empty = a URL found in an existing CHUB webhook in your *arrs, else the browser address. Set it in `config.yml`. |
+| `public_url` | `""` | General | CHUB's address as the *arrs reach it, written into each *arr by webhook auto-setup. Empty = a URL found in an existing CHUB webhook in your *arrs, else the browser address. |
 | `plex_cache_ttl_seconds` | `300` | — | Reuse the Plex snapshot for this long across runs (0–86400; 0 = always refresh). |
 | `dashboard_modules` | `[]` | General | Which module rows show, in order; empty = all. |
-| `dashboard_sections` | `[]` | General | Section keys (`health`, `modules`, `scheduler`, `quick_start`). No effect on the current dashboard layout. |
 | `dashboard_refresh_seconds` | `30` | General | Dashboard poll/countdown interval when live updates aren't connected (0–3600; 0 = off). |
 | `dashboard_upcoming_limit` | `5` | General | Upcoming runs listed in the **Up next** panel (1–50). |
 | `duplicate_exclude_groups` | `[]` | General | **Quality Instance Groups**: lists of instances that hold the same media on purpose (for example `radarr` and `radarr4k`). Items shared within a group are not flagged as duplicates. |

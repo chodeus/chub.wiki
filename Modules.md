@@ -6,7 +6,7 @@ CHUB ships fourteen core modules. Each is a chore you can schedule or run on dem
 
 > **🧩 `full` image extensions.** [`cl2k_maker`](#-cl2k_maker) and [`poster_self_heal`](#-poster_self_heal) ship only in the `full` image (`ghcr.io/chodeus/chub:full`, or `vX.Y.Z-full`). On `latest` they are switched off: no config section, no settings page. See [Installation → Image tags](Installation#image-tags).
 
-**Settings → Modules** lists every module with an on/off switch (`general.disabled_modules`). A module that is off is skipped by the scheduler and can't be run by hand. Click a module for its settings page, with **Dry run**, **Run now** and **Save** in the header.
+**Settings → Modules** lists every module with an on/off switch (`general.disabled_modules`). A module that is off is skipped by the scheduler, can't be run by hand, and its webhook jobs are skipped. Click a module for its settings page, with **Dry run**, **Run now** and **Save** in the header.
 
 Each **Config** block below shows the default values unless a comment says otherwise; paths and instance names are examples.
 

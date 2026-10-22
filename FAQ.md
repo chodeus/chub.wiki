@@ -87,7 +87,7 @@ No. `poster_renamerr` matches against your *arr's metadata from its API, not you
 
 ### Can I disable modules I don't use?
 
-Yes — switch it off on **Settings → Modules**. It's then skipped by the scheduler and can't be run by hand. (A module with no schedule just doesn't run on its own.)
+Yes — switch it off on **Settings → Modules**. It's then skipped by the scheduler, can't be run by hand, and its webhook jobs are skipped. (A module with no schedule just doesn't run on its own.)
 
 ### What's the container user / permissions model?
 

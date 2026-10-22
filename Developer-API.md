@@ -148,7 +148,7 @@ Read-only preview for `/poster/border-replacerr` — composites are generated in
 ## System
 
 - `GET /api/version` / `GET /api/health` — version string / liveness (unauthenticated).
-- `GET /api/version/check` — whether a newer build is available.
+- `GET /api/version/check` — whether a newer build is available (needs a login).
 - `GET /api/system/disk` — disk usage.
 - `GET /api/system/db-stats` + `POST /api/system/db/vacuum` — DB size / compaction.
 - `POST /api/system/db/poster-cache/clear`, `/artwork-matches/clear`, `/poster-matches/reset`, `/artwork-matches/reset` — clear / reset cache tables.

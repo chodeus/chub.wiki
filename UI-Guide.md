@@ -120,7 +120,7 @@ On the `full` image, artwork rows also offer a CL2K build action.
 ### `/settings/general`
 
 - **Appearance** — theme (light, dark, or follow system) and accent color. Sets the server-wide default; each browser remembers its own choice.
-- **General** — log level, max log files, webhook delay/retries, webhook secret, trusted proxies, dashboard modules and refresh, the **Up next** count, and Quality Instance Groups. See [Configuration → general](Configuration#general).
+- **General** — log level, max log files, webhook delay/retries, webhook secret, trusted proxies, the webhook base URL, dashboard modules and refresh, the **Up next** count, and Quality Instance Groups. See [Configuration → general](Configuration#general).
 - **TMDB** and **fanart.tv** — API keys and cache lifetimes.
 - **Access** — turn the login on or off, with the current password. See [Configuration → auth](Configuration#auth).
 - **First-run setup** — run the setup wizard again.
@@ -129,7 +129,7 @@ On the `full` image, artwork rows also offer a CL2K build action.
 
 ### `/settings/modules`
 
-- Every module with an on/off switch and a short description. A module switched off is skipped by the scheduler and can't be run by hand.
+- Every module with an on/off switch and a short description. A module switched off is skipped by the scheduler, can't be run by hand, and its webhook jobs are skipped.
 - Click a module for its settings page (`/settings/modules/<module>`): **Dry run**, **Run now** and **Save** in the header, then the module's settings in cards. A warning appears when something the module needs is missing.
 
 ### `/settings/schedule`
