@@ -2,12 +2,12 @@
 
 # UI Guide
 
-A page-by-page tour of CHUB's web interface. Open `http://localhost:8000` and follow along.
+A page-by-page tour of CHUB's web interface, in sidebar order.
 
 ## On this page
 - [Dashboard](#dashboard)
-- [Media](#media)
-- [Posters](#posters)
+- [Library](#library)
+- [Assets](#assets)
 - [Settings](#settings)
 - [Logs](#logs)
 - [Conventions](#conventions)
@@ -16,163 +16,170 @@ A page-by-page tour of CHUB's web interface. Open `http://localhost:8000` and fo
 
 ![Dashboard](images/dashboard-light.png)
 
-The landing page at `/dashboard` — answers "is anything running, what ran recently, what's next?"
+The landing page: what's running, what ran, what's next.
 
-- **Header** — greeting, live status dot (green = live updates, amber = polling), and a **New run** button (module picker).
-- **Quick-start cards** — Run module, Browse media, Browse posters, Find duplicates, Inspect logs. Each deep-links to its page.
-- **Recent jobs** — the four most recent runs with pass/fail; click to open the full log.
-- **Scheduler callout** — which module fires next and when.
-- **Module status grid** — one tile per module (idle, running, queued, error).
+- **Header** — module and instance counts, and **live** (updates pushed over SSE) or **polling**. **Refresh** reloads everything; **New run** opens a module picker, then asks you to confirm the run.
+- **Status strip** — Scheduler, Running, Pending, Failed, Instances, and Last failure.
+- **Modules table** — one row per module with its Schedule, Last run, Next run, and an Action button: **Run now**, or **Running** while a run is in progress (click it to cancel). Rows with profiles or schedule blocks expand.
+- **Up next** — upcoming scheduled runs, with running modules at the top.
+- **Storage** — disk usage of the mounted folders.
 
-## Media
+Which modules show, the refresh rate, and the **Up next** count are set on **Settings → General**.
 
-### `/media/search` — Search & browse
+## Library
+
+Pages under `/media/…`.
+
+### `/media/search` — Search
 
 ![Media search](images/media-search.png)
 
 - One search box across every Radarr, Sonarr, and Lidarr instance.
-- Right-side filters: type (movie/series/album), sort, order — remembered per browser.
-- Recent-search dropdown pulls the last ten queries on this device.
-- Click a result to open its detail drawer.
+- Filter by type (movies / shows), sort, and order — remembered per browser.
+- **Recent searches** on this device.
+- Each result links out to IMDb, TMDB, TVDB or MusicBrainz, and can be deleted from its ARR.
 
-### `/media/manage` — Details and editing
+### `/media/manage` — Manage
 
-- Inline-edit title, year, status, rating, studio, language, edition, genre; every save logs to edit history.
-- **Delete** button → confirm dialog with optional "also delete files from disk".
-- Duplicate-group items show a side-by-side resolution panel: pick the copy to keep, optionally delete the others' files, optionally add an import-list exclusion.
-- **History** tab lists every edit.
+- **Refresh** re-syncs all media from your instances into CHUB's cache; **Export** downloads the library data as JSON.
+- **Duplicate Files** — the same title found in more than one place. **Resolve** keeps the copy you pick and removes the others, optionally deleting their files. Instances you list as a Quality Instance Group on **Settings → General** (for example `radarr` and `radarr4k`) aren't flagged. Bulk delete is available too.
+- **Folder collisions** — items with the same title but missing or unclear external IDs; review them before resolving.
+- **Unmatched & Nested Media** — the [`nestarr`](Modules#-nestarr) results, with a button to scan now.
+- **Collections** — rename or delete a collection (its media is not deleted).
+- **Library Maintenance** — orphaned cache rows (cache entries whose ARR item is gone, with a purge) and items with incomplete metadata.
 
-### `/media/statistics` — Library stats
+### `/media/statistics` — Library Statistics
 
-- Time-windowed counters: additions, edits, duplicates resolved, low-rating, incomplete-metadata.
-- Pick a period via the on-page selector or `?period=7d|30d|90d|all`.
+- Totals across Radarr, Sonarr, Lidarr and Plex: total media, in library, missing, monitored, upcoming. Sonarr is counted at the episode level, with series and seasons as context.
+- **By type** and **By instance** cards.
+- **Breakdowns** by genre, decade, rating, language, status, studio, runtime, root folder and tags, plus **Recently Added**.
 
-### `/media/labelarr` — Labelarr management
+### `/media/labelarr` — Label Sync
 
-- Shows ARR-tag ↔ Plex-label sync state for every mapping in `labelarr.mappings`.
-- **Sync now** queues a labelarr job immediately.
+- One card per [`labelarr`](Modules#-labelarr) mapping: ARR instance, labels, Plex targets, status and last sync.
+- Add, edit, enable or remove mappings inline.
+- **Sync now** starts a Labelarr run.
 
-## Posters
+## Assets
 
-### `/poster/search/gdrive` — GDrive search
+Pages under `/poster/…`.
 
-- Browse everything indexed from your `sync_gdrive` sources; filter by title, type, or path.
+### `/poster/search/gdrive` — GDrive Sources
 
-### `/poster/search/assets` — Local asset search
+- Every drive configured in [`sync_gdrive`](Modules#-sync_gdrive): folder, source, poster count, last sync, and status (Synced, Syncing, Stale over 7 days, Never synced).
+- Filter and sort the list, or sync one folder on its own.
 
-- Browse what's landed in `destination_dir`; filter by low-resolution, recently-added, or type.
+### `/poster/search/assets` — Assets Search
+
+- Browse every indexed poster and additional artwork image; filter by image type. Filters are remembered per browser.
+- Each matched poster shows which configured drive supplied it.
+- Toolbar: run Poster Renamerr, scan the poster folder for file count and size, optimize (resize oversized posters and compress), and upload a poster.
+- Per poster: download, delete, or add it to a collection.
 
 ### `/poster/cleanarr` — Poster Cleanarr
 
 ![Poster Cleanarr](images/poster-cleanarr.png)
 
-- Master-detail view over Plex's Metadata folder: find poster variants Plex no longer references ("bloat") and reclaim disk.
-- Modes: **Report** (scan only), **Move** (to a restore folder), **Remove** (delete).
-- Filter by title, type (movies/shows/collections), or search. Click a title to open its variant grid (active / bloat / Plex-referenced color-coded). Run with **Run scan**.
-
-**Pills and legend.** Each media card can carry two numbered pills:
-
-- **Red ● N bloat** — N unused Plex poster variants for that item. Hidden when N = 0.
-- **Amber ⧉ N stale** — N Kometa asset folders whose id matches the item but whose folder name is outdated (stale duplicate). Hidden when N = 0.
-
-A legend below the header explains both symbols. Orphaned asset count (assets with no matching media at all) is shown as a plain text note in the header when non-zero.
-
-**Orphaned assets section.** When orphaned Kometa assets are detected, a separate collapsible section below the media grid lists each orphaned path, its parsed title, and its size. Orphans are detected via the same `GET /api/posters/plex-metadata/kometa-assets-scan` read-only scan that populates the stale pills.
-
-**Clean-mode checkboxes.** Three checkboxes at the top of the run panel let you choose which cleaners fire when you click **Run**:
-
-- **Bloat** (default checked) — Plex metadata bloat pass. When unchecked, bloat mode is sent as `nothing` so the job can still run stale/orphan without touching Plex metadata.
-- **Stale** — stale-duplicate asset folder pass. Uses `stale_duplicates_mode` from saved config (or the per-run mode selector).
-- **Orphan** — orphan-asset pass. Uses `orphan_assets_mode` from saved config (or the per-run mode selector).
-
-All three cleaners (in any active combination) run at the chosen report/move/remove mode on every scheduled Poster Cleanarr job as well, controlled by the saved config toggles (`stale_duplicates_enabled`, `orphan_assets_enabled`).
+- Browse Plex's Metadata folder by title and find poster variants Plex no longer uses ("bloat"). Filter by title or type (movies/shows/collections); click a title for its variant grid (active / bloat / in use). Libraries in `excluded_libraries` are hidden.
+- Pills on each card: **red ● N bloat** (unused variants) and **amber ⧉ N stale** (outdated Kometa asset folders for that item).
+- **Orphaned assets** below the grid lists asset files with no media, with a delete button each.
+- **Run scan** runs the passes you tick — **Bloat**, **Stale**, **Orphan** — in the chosen mode: **Report**, **Move** (to `<plex_path>/Poster Cleanarr Restore/`), **Remove**, **Restore**, **Clear** (empty the restore folder) or **Nothing**. Remove and Clear can't be undone. **Overlays only** spares your own uploads. See [Modules → poster_cleanarr](Modules#-poster_cleanarr).
 
 > `/poster/manage` is an old bookmark path that redirects here.
 
-### `/poster/border-replacerr` — Border Replacerr preview
+### `/poster/border-replacerr` — Border Replacerr
 
-- Live preview of `border_replacerr` on a sample of real posters (2 movies + 2 series + 2 collections by default), original vs. result.
-- **Holiday dropdown:** **Default border colors** (just `border_colors`), **Current state** (mirrors a real run today), or any configured holiday by name. Selecting re-renders all six.
-- **Refresh** picks a fresh sample from the matched-media cache.
-- Surfaces the active holiday name and effective `border_width`. If the matched-media cache is empty (no `poster_renamerr` run yet), the page says so.
+- **Default border colors** — the colors used outside any holiday window.
+- **Holidays** — per-holiday colors and themed border art (**Bundled** or **Custom** thumbnails). Add holidays and their date windows in the module settings.
+- **Preview** — real posters before and after, with the default colors, today's state, or any holiday. Needs at least one `poster_renamerr` run.
 
-### `/poster/statistics`
+### `/poster/unmatched` — Unmatched Assets
 
-- Summary cards: total count, storage used, orphans, duplicates, posters below the resolution threshold.
-- **Backfill dimensions** populates width/height for older posters so the low-res filter works on them.
-- Three collapsible tables list **unmatched movies, series, and collections**, filtered through `unmatched_assets`'s gates (see [Modules → unmatched_assets](Modules#-unmatched_assets)). Movie/series rows have a **Request** copy-to-clipboard button (Discord-ready block with title, year, TMDb/TVDb link). **Run Unmatched Assets** triggers a fresh pass.
+Items missing a poster or other artwork. Switch between **Posters** and **Additional artwork**, and filter by movies, series, seasons or collections. Four tabs:
 
-### `/poster/unmatched` — Needs Review & manual matching
+- **Unmatched** — nothing linked. **Ignore** a row, or just one season of a series.
+- **Needs Review** — a match with a real identity conflict. **Choose a poster** (applies it at once, to the destination and Plex), **Approve** the current match, or **Ignore**.
+- **Locked** — items you chose or approved; later runs leave them alone. **Unlock** lets the next run match again.
+- **Ignored** — grouped by show, kept across re-scans. **Restore** un-ignores.
 
-Four tabs over each item's match state:
+On the `full` image, artwork rows also offer a CL2K build action.
 
-- **Unmatched** — nothing linked. Each row can be **Ignored**.
-- **Needs Review** — matched but with a genuine identity conflict. Per row: **Choose a poster** (picker; applies immediately — copies to destination *and* pushes to Plex, then locks the row), **Approve** (accept current match and lock), **Ignore**.
-- **Locked** — items you applied or approved; the `user_confirmed` lock holds the matcher off. **Unlock** clears it so the next run can recompute.
-- **Ignored** — dismissed items, hidden from the other tabs and persistent across re-scans/ARR re-syncs. **Restore** un-ignores.
+### `/poster/statistics` — Poster Statistics
 
-> A manual pick or approval sets a `user_confirmed` lock the matcher respects. It clears when you apply a different poster, ignore the item, or hit **Unlock**.
+- Summary cards: cached assets, matched, unmatched, and synced size, for the last 7, 30 or 90 days or all time.
+- **Low-resolution posters** below a width you choose (default 1000 px). **Backfill dimensions** fills in sizes for older posters, 200 per click.
+- **Unmatched movies, series, and collections** (same rules as [`unmatched_assets`](Modules#-unmatched_assets)), with a **Request** button that copies a Discord-ready request.
+
+### `full` image pages
+
+- **`/poster/cl2k-maker` — CL2K Poster Maker** — search a title, pick art, frame the backdrop, preview, and save. See [Modules → cl2k_maker](Modules#-cl2k_maker).
+- **`/poster/heal-review` — Poster Healer Review** — apply or dismiss [`poster_self_heal`](Modules#-poster_self_heal) proposals.
 
 ## Settings
 
 ### `/settings/general`
 
-Two cards on one page:
-- **Interface** — theme picker (auto/dark/light); sets the server-wide default, browser remembers its own choice.
-- **General** — the `general` config block: log level, max log files, webhook delay/retries, webhook secret, duplicate exclude groups. Saves immediately.
+- **Appearance** — theme (light, dark, or follow system) and accent color. Sets the server-wide default; each browser remembers its own choice.
+- **General** — log level, max log files, webhook delay/retries, webhook secret, trusted proxies, dashboard modules and refresh, the **Up next** count, and Quality Instance Groups. See [Configuration → general](Configuration#general).
+- **TMDB** and **fanart.tv** — API keys and cache lifetimes.
+- **Access** — turn the login on or off, with the current password. See [Configuration → auth](Configuration#auth).
+- **First-run setup** — run the setup wizard again.
 
-`/settings/interface` redirects here (the Interface page was merged in).
+`/settings/interface` redirects here.
 
 ### `/settings/modules`
 
-- One page per module (including **Asset Renamerr**), generated from each module's config schema (validated, documented).
-- Per page: **Run now**, a **Test** button for modules talking to external services (Plex/ARR/GDrive), and a live run-state indicator.
+- Every module with an on/off switch and a short description. A module switched off is skipped by the scheduler and can't be run by hand.
+- Click a module for its settings page (`/settings/modules/<module>`): **Dry run**, **Run now** and **Save** in the header, then the module's settings in cards. A warning appears when something the module needs is missing.
 
 ### `/settings/schedule`
 
-- Each scheduled module shows its cron/interval rule plus next-run time.
-- Saving writes `config.yml.schedule` and updates the live scheduler — no restart.
+- Each module's schedule and next run time. Edit it with the hourly / daily / weekly / monthly / cron picker.
+- **Schedule blocks** — extra schedules for one module, each with its own settings overrides. Upgradinatorr **profiles** with their own schedule are listed too.
+- Saving updates the live scheduler — no restart. A schedule that could never run is refused.
 
 ### `/settings/instances`
 
-- Manage Radarr, Sonarr, Lidarr, and Plex connections.
-- Per instance: **Test** connectivity, view status, enable/disable without deleting, latest health-probe result. Plex libraries are fetched live. See [First Run](First-Run) for connecting instances.
+- One card per Radarr, Sonarr, Lidarr, and Plex connection, with a health dot and ping: **Test**, **Sync**, **Edit** (including renaming the instance), **Delete**, and an enable switch.
+- Expand a card for the last test time and cache freshness. A Plex card also lists its libraries: tick the ones CHUB may use, or refresh the list.
+- **Force re-upload on webhook** — see [Webhooks → Force re-uploads per instance](Webhooks#force-re-uploads-per-instance).
+- The media-sync cadence (Off, Every 6 hours, Daily, Weekly) is set here too.
+
+See [First Run](First-Run) for connecting instances.
 
 ### `/settings/notifications`
 
-- Discord and Notifiarr config per module, plus an optional `main` entry catching `ERROR`-level lines from any module.
-- Template preview shows the notification before saving. See [Configuration → notifications](Configuration#notifications).
+- One row per destination (Discord or Notifiarr): name, target, the modules it covers, **On success** / **On failure** switches, and an enable switch.
+- **Test** sends a real notification to that destination. See [Configuration → notifications](Configuration#notifications).
 
 ### `/settings/jobs`
 
-- Queue view with filters for status, module, and type.
-- Per row: retry, view log tail, open full log. Bulk action purges completed jobs older than N days.
+- Queue view with filters for status, module, and type; the trigger column shows what started each job.
+- Expand a row for its details (phases, error). Finished jobs can be retried. **Clear** removes completed jobs older than 30 days.
 
 ### `/settings/webhooks`
 
-- Generated webhook URLs for Sonarr / Radarr / Tautulli, with the secret pre-applied if set.
-- **Recent origins** panel shows which hosts/endpoints fired webhooks in the last 7 days. See [Webhooks](Webhooks).
+- **Auto-setup** — CHUB adds its poster webhook to each Radarr/Sonarr for you, with instance routing and your secret built in. **Fix all** repairs connections that have drifted.
+- Ready-to-paste URLs for Sonarr / Radarr / Tautulli, with the secret applied if set.
+- **Recent callers** shows which hosts/endpoints fired webhooks in the last 7 days. See [Webhooks](Webhooks).
 
 ### `/settings/system`
 
-Database statistics and maintenance.
-- Four tiles: **Total Rows**, **Database File** size, **Reclaimable** bytes (freed by VACUUM), and applied **Schema Migrations** count.
-- **Database Statistics** table — row count per table (`media_cache`, `poster_cache`, `plex_media_cache`, `jobs`, …).
-- **Schema Migrations** table — every applied one-shot data migration, with timestamps.
-- **Maintenance Actions:**
-  - **Compact Database (VACUUM)** — reclaims space; safe any time, brief write lock.
-  - **Rebuild Poster Cache** — wipes `poster_cache`; the next `poster_renamerr` run rescans and repopulates. Use after a code change affecting poster parsing/matching. Confirm modal shows the row count.
+- **Version** — the running version and **Check for updates**.
+- **Logging** — log level and how long rotated logs are kept.
+- **Backups & database** — automatic daily backups and where they go, a manual backup download and restore, and the database: size, row count per table, applied schema migrations, and **Vacuum** to reclaim space.
+- **Danger zone** — **Clear poster cache** wipes `poster_cache`; the next `poster_renamerr` run rescans and repopulates it.
 
 ## Logs
 
 ### `/logs`
 
-Combined log viewer — left rail lists modules, right panel tails the selected module's latest file.
+Combined log viewer — pick a module (and one of its rotated files) and the page tails it. `/logs?module=<name>` opens a module directly.
 
 - **Level filter** (critical/error/warning/info/debug) — pills toggle independently.
-- **Hide heartbeat** — hides repetitive progress lines marked `[hb]` (on by default).
-- **Search within buffer** — case-insensitive substring, per-line, matches highlighted.
-- **Auto-scroll** toggle and **Download** full file.
+- **Hide heartbeat** — hides repetitive progress lines (scheduler ticks, rclone stats, merge progress); on by default.
+- **Search** — case-insensitive text filter.
+- **Download** or copy the file; jump to the top or bottom.
 
 Secrets (API keys, tokens, webhook URLs) are replaced with placeholders before anything is written to disk — log excerpts are safe to paste into issue reports.
 
@@ -181,7 +188,7 @@ Secrets (API keys, tokens, webhook URLs) are replaced with placeholders before a
 - **Deep links** — every page is URL-addressable; media/poster filters persist per browser.
 - **Theme** — toggle in the header; applies instantly, remembered per device.
 - **Responsive** — below 768px the sidebar collapses to a drawer; grids reduce to one or two columns.
-- **Shortcuts** — `/` → `/dashboard`, `/media` → `/media/search`, `/poster` → `/poster/search/gdrive`. Unknown URLs bounce to the dashboard.
+- **Shortcuts** — `/` → `/dashboard`, `/media` → `/media/search`, `/poster` → `/poster/search/gdrive`, `/settings` → `/settings/general`. Unknown URLs bounce to the dashboard.
 
 ---
 **Next:** [Webhooks](Webhooks) · **Related:** [Modules](Modules), [Troubleshooting](Troubleshooting)

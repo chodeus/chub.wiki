@@ -2,11 +2,11 @@
 
 # First Run
 
-The path from an empty config to a working install. A fresh CHUB install boots straight into a guided **setup wizard** — you can't reach the app until you finish it. The steps below follow that wizard, then cover what to do once it's done.
+From an empty config to a working install. A fresh install opens a **setup wizard** and keeps you there until the required steps are done. This page follows the wizard, then covers what comes after.
 
 ## On this page
 - [The setup wizard](#the-setup-wizard)
-- [1. Create your admin account](#1-create-your-admin-account)
+- [1. Create your admin account](#1-create-your-admin-account) (or choose no login)
 - [2. Connect Plex and your *arr instances](#2-connect-plex-and-your-arr-instances)
 - [3. Add your TMDB API key](#3-add-your-tmdb-api-key)
 - [4. Poster sync (optional)](#4-poster-sync-optional)
@@ -16,14 +16,12 @@ The path from an empty config to a working install. A fresh CHUB install boots s
 
 ## The setup wizard
 
-On first launch, open **http://localhost:8000** (or `http://<your-host>:8000`). CHUB sends a fresh install to the wizard at `/setup` and won't let you into the app until the required steps are done. Already-configured installs skip the wizard automatically.
-
-The wizard has eight steps:
+Open `http://<your-host>:8000`; a fresh install lands on `/setup`. Existing installs skip it.
 
 | # | Step | Required? |
 |---|---|---|
 | 1 | Welcome | — |
-| 2 | User account | **Required** |
+| 2 | User account | **Required** (a login, or "No login") |
 | 3 | Media Server (Plex) | At least one of Plex / *arr |
 | 4 | *arr Instances (Radarr/Sonarr/Lidarr) | At least one of Plex / *arr |
 | 5 | TMDB API key | **Required** |
@@ -31,21 +29,26 @@ The wizard has eight steps:
 | 7 | Notifications | Optional |
 | 8 | Review → Finish | — |
 
-**To finish you need:** an admin account, a valid TMDB key, and **at least one** Plex *or* *arr instance. Google Drive and Notifications can be skipped and added later under Settings.
+**To finish you need:** a login choice, a TMDB key, and at least one Plex *or* *arr instance. The optional steps can be done later in Settings. To run the wizard again, use **Settings → General → First-run setup**.
 
 ## 1. Create your admin account
 
-Enter a username and password (minimum 8 characters). Pick a strong password — there's no email-based reset. If you lose it, see [Troubleshooting → Reset the admin password](Troubleshooting#reset-the-admin-password).
+Choose **Require a login** (recommended) or **No login**.
+
+- **Require a login:** a username and password (8+ characters), stored locally and bcrypt-hashed. There's no email reset — if you lose it, see [Troubleshooting → Reset the admin password](Troubleshooting#reset-the-admin-password).
+- **No login:** anyone who can reach CHUB can change its settings, including your instance API keys. Only for a CHUB that isn't reachable from outside your network.
+
+Change this later in **Settings → General → Access**.
 
 ## 2. Connect Plex and your *arr instances
 
-Add each service CHUB should talk to. Each entry is tested before it's saved.
+Add each service CHUB should use. Each one is tested before it's saved.
 
 For each **Radarr / Sonarr / Lidarr**:
 
 | Field | Value |
 | --- | --- |
-| **URL** | An address CHUB can reach *from inside its container* — e.g. `http://radarr:7878` if both share a Docker network, otherwise a host/LAN IP like `http://192.168.1.10:7878`. |
+| **URL** | An address CHUB can reach *from inside its container*: `http://radarr:7878` on a shared Docker network, otherwise a LAN IP like `http://192.168.1.10:7878`. Not `localhost` — inside the container that's CHUB itself. |
 | **API key** | The ARR's **Settings → General → Security → API Key**. |
 
 For **Plex**:
@@ -55,33 +58,31 @@ For **Plex**:
 | **URL** | `http://plex:32400` (or wherever Plex runs). |
 | **API key** | Your `X-Plex-Token`. [How to find it](https://support.plex.tv/articles/204059436-finding-an-authentication-token-x-plex-token/). |
 
-> **Gotcha:** `localhost` inside the container is the container itself, not your host. Use a service name (shared Docker network) or a LAN IP for instance URLs.
+Manage them later on **Settings → Instances**.
 
-You can manage these later at **Settings → Instances**, where every row has a **Test** button.
+> **Plex libraries are opt-in.** The first sync enables every library the server has. A library added to Plex later stays hidden until you tick it on the Plex card in **Settings → Instances**.
 
 ## 3. Add your TMDB API key
 
-Paste a free [TMDB API key](https://www.themoviedb.org/settings/api). CHUB uses it to resolve missing TMDB ids — which improves poster matching, Plex cross-referencing, and the request links on the Unmatched/Statistics pages. This step is **required** to finish the wizard.
+Paste a free [TMDB v3 API key](https://www.themoviedb.org/settings/api) and save it. CHUB uses it to fill in missing TMDB ids, which improves poster matching and request links. Change it later under **Settings → General → TMDB**.
 
 ## 4. Poster sync (optional)
 
-Connect a Google Drive poster source if you pull artwork from a shared Drive. This configures the [`sync_gdrive`](Modules#-sync_gdrive) module. Skip it if you don't use Google Drive.
+Connect Google Drive poster sources ([`sync_gdrive`](Modules#-sync_gdrive)). Each drive is used for poster matching automatically.
 
 ## 5. Notifications (optional)
 
-Wire Discord or Notifiarr if you want run notifications. Per-service setup: [Configuration → notifications](Configuration#notifications). Skip and add later under **Settings → Notifications**.
+Add Discord or Notifiarr destinations. Each picks its modules and whether it sends run summaries, errors, or both — see [Configuration → notifications](Configuration#notifications).
 
 ## 6. Review & finish
 
-Review your choices and click **Finish**. CHUB marks setup complete (`general.setup_completed: true`) and drops you on the dashboard. The wizard won't show again.
+Click **Finish**. CHUB sets `general.setup_completed: true` and opens the dashboard.
 
 ## After the wizard
 
-The wizard gets you connected; these finish the job.
-
 ### Enable modules
 
-**Settings → Modules** has one page per module — enable the ones you want and fill in their config. See [Modules](Modules) for what each does. Common starting points:
+On **Settings → Modules**, switch on the modules you want and click each to set it up ([Modules](Modules) explains them). Good first picks:
 
 - **poster_renamerr** if you use Kometa — see [Kometa Integration](Kometa-Integration).
 - **upgradinatorr** to trigger quality-upgrade searches on a schedule.
@@ -89,22 +90,22 @@ The wizard gets you connected; these finish the job.
 
 ### Schedule
 
-**Settings → Schedule** — attach a cron or interval to each module. Modules with no schedule are **manual-only** (run from the dashboard or via webhook).
+On **Settings → Schedule**, give each module an hourly, daily, weekly, monthly or cron schedule ([formats](Configuration#schedule)). A module without one only runs by hand or by webhook.
 
 | Module | Starting schedule |
 |---|---|
-| `poster_renamerr` | Every 4h |
-| `jduparr` | Every 12h |
-| `upgradinatorr` | Daily |
-| `health_checkarr` | Every 6h |
+| `poster_renamerr` | Every 4h — `cron(0 */4 * * *)` |
+| `jduparr` | Twice a day — `daily(03:00\|15:00)` |
+| `upgradinatorr` | Daily — `daily(03:15)` |
+| `health_checkarr` | Every 6h — `cron(0 */6 * * *)` |
 
 ### Webhooks
 
-**Settings → Webhooks** generates ready-to-paste URLs for Sonarr / Radarr / Tautulli that include your webhook secret. Wiring details: [Webhooks](Webhooks).
+**Settings → Webhooks → Set up webhooks** adds CHUB's poster webhook to each Radarr/Sonarr for you. URLs for doing it by hand (and for Tautulli) are there too. See [Webhooks](Webhooks).
 
 ### Smoke test
 
-From the dashboard, click **New run**, pick a module with `dry_run: true`, and **Run**. Open the log — a clean run means you're ready to turn `dry_run` off and let the scheduler take over.
+On a module's settings page, turn on **Dry run** and click **Run now**. If the log looks right, turn dry run off and let the schedule take over.
 
 ---
 **Next:** [Modules](Modules) · **Related:** [Configuration](Configuration), [Kometa Integration](Kometa-Integration)

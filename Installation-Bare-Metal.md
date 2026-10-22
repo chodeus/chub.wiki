@@ -6,9 +6,10 @@ Run CHUB directly from source. Pick this only to modify CHUB's code or when Dock
 
 ## Prerequisites
 
-- Python 3.9+
-- Node.js 24.16+ (enforced by `frontend/package.json` `engines`)
+- Python 3.14 (the version CI and the Docker image use)
+- Node.js 24.22.0+ (enforced by `frontend/package.json` `engines`)
 - Git
+- `rclone` and `jdupes` on `PATH` if you use `sync_gdrive` or `jduparr` (the Docker image ships both)
 - A writable directory for config, database, and logs
 
 ## Install
@@ -21,11 +22,11 @@ cd chub
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
-# Frontend (compiled into static files the backend serves)
+# Frontend (build_frontend.sh builds it and copies it into templates/, which the backend serves)
 cd frontend
 npm install
-npm run build
 cd ..
+./build_frontend.sh
 
 # Point CHUB at a config directory and run it
 export CONFIG_DIR="$(pwd)/config"
@@ -33,6 +34,8 @@ python3 main.py
 ```
 
 Open **http://localhost:8000** and follow [First Run](First-Run).
+
+> **Gotcha:** keep `CONFIG_DIR` at `<repo>/config` and leave `LOG_DIR` unset. Outside Docker (`DOCKER_ENV` unset), CHUB always opens the database in `<repo>/config` and the Logs page reads `<repo>/logs`, whatever those variables say.
 
 ## Hot-reload development
 

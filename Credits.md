@@ -6,20 +6,19 @@ Acknowledgements for the prior work CHUB builds on.
 
 ## DAPS — the direct lineage
 
-CHUB is a fork of **[DAPS](https://github.com/Drazzilb08/daps)** by **[Drazzilb08](https://github.com/Drazzilb08)**. Twelve of the thirteen scheduled modules — `poster_renamerr`, `jduparr`, `nohl`, `upgradinatorr`, `labelarr`, `renameinatorr`, `health_checkarr`, `border_replacerr`, `nestarr`, `poster_cleanarr`, `unmatched_assets`, `sync_gdrive` — originated in DAPS. `plex_maintenance` was added in CHUB, split out of `poster_cleanarr` so Plex-side cleanup can run on its own schedule. The Plex/ARR integration patterns, the config layout, and the core idea of "one dashboard for every chore" are all DAPS inheritance.
+CHUB is a fork of **[DAPS](https://github.com/Drazzilb08/daps)** by **[Drazzilb08](https://github.com/Drazzilb08)**. Twelve of the fourteen core modules — `poster_renamerr`, `jduparr`, `nohl`, `upgradinatorr`, `labelarr`, `renameinatorr`, `health_checkarr`, `border_replacerr`, `nestarr`, `poster_cleanarr`, `unmatched_assets`, `sync_gdrive` — come from DAPS, as do the Plex/ARR integration patterns, the config layout, and the idea of one dashboard for every chore.
 
 What CHUB adds on top:
 
 - A rebranded identity (logos, palette, typography) and a RoomSketch-inspired UI redesign
-- `plex_maintenance` module — empty trash, clean bundles, optimize DB, clear PhotoTranscoder cache, on its own cron
-- Cooperative job cancellation on eleven of the thirteen modules (`border_replacerr` is non-cancellable; `plex_maintenance` is partial — PhotoTranscoder cleanup stops but the three Plex-API tasks run to completion)
-- Live run-state updates via server-sent events at `/api/modules/events`
-- Inline media editing with a per-field audit trail
-- Duplicate resolution UI with fuzzy matching
+- `plex_maintenance` (split out of `poster_cleanarr`) and `asset_renamerr` (logos, square art, backgrounds)
+- Job cancellation on twelve of the fourteen core modules
+- Live run-state updates over server-sent events
+- Duplicate and folder-collision review
 - System-health snapshots captured every 6 hours with 30-day retention
 - Token-bucket login rate limiter, SSRF guard, path-safety validation, expanded log redaction
 - Webhook origin tracking and optional shared-secret authentication
-- Batch media import, time-windowed stats, low-resolution poster filter, on-the-fly image resize and convert
+- Time-windowed stats, a low-resolution poster filter, poster optimizing
 - Activity digest and cleanup-candidates endpoints
 
 None of this replaces what DAPS is — it's a fork with a different direction, not a successor. If you want the original, go to [Drazzilb08/daps](https://github.com/Drazzilb08/daps).
@@ -42,16 +41,14 @@ From `requirements.txt`:
 - `fastapi` + `starlette` + `uvicorn` — HTTP server and routing
 - `pydantic` — config schema + validation
 - `PlexAPI` — Plex client
-- `qbittorrent-api` — download-client hooks
 - `Pillow` — image resize, border painting, format conversion
 - `bcrypt` + `PyJWT` — auth primitives
-- `apprise` — notification fan-out
 - `croniter` — cron expression evaluation
-- `requests`, `requests-oauthlib`, `oauthlib` — ARR and Google Drive OAuth
+- `requests` — outbound HTTP (ARR, notifications, artwork sources)
 - `watchdog` — filesystem watching
-- `PyYAML` + `ruamel.yaml.clib` — config I/O
+- `PyYAML` — config I/O
 - `pathvalidate` + `Unidecode` — filename sanitisation
-- `tqdm` + `prettytable` — progress and CLI output
+- `tqdm` — progress output
 
 Full list with versions in `requirements.txt`.
 
@@ -60,20 +57,17 @@ Full list with versions in `requirements.txt`.
 From `frontend/package.json`:
 
 - **React 19** + **React DOM** — UI runtime
-- **React Router DOM 7** — routing
-- **Vite 6** — dev server and build tool
+- **React Router 8** — routing
+- **Vite 8** — dev server and build tool
 - **PropTypes** — runtime prop validation
-- **Manrope** + **Inter** (Google Fonts) — typography
 
 ## Icons and fonts
 
-- **Lucide** — sidebar and in-page icons
-- **Manrope** by Mikhail Sharanda — display font
-- **Inter** by Rasmus Andersson — body font
+- The fonts and the icon set load from **Google Fonts** (see `frontend/index.html`).
 
 ## Contributors
 
-See the [chodeus/chub contributors graph](https://github.com/chodeus/chub/graphs/contributors) once the repo is public. PRs welcome — open an issue first for anything larger than a small patch.
+See the [chodeus/chub contributors graph](https://github.com/chodeus/chub/graphs/contributors). PRs welcome — open an issue first for anything larger than a small patch.
 
 ## License
 

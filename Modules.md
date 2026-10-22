@@ -2,39 +2,42 @@
 
 # Modules
 
-CHUB ships fourteen modules on the public build. Each is a scheduled chore you can also run on demand, with its own section in `config.yml` and its own page under **Settings → Modules**.
+CHUB ships fourteen core modules. Each is a chore you can schedule or run on demand, with its own section in `config.yml` and its own page under **Settings → Modules**.
 
-> **🧪 Develop-branch-only extensions.** Two more — [`cl2k_maker`](#-cl2k_maker) and [`poster_self_heal`](#-poster_self_heal) — ship **only in the `develop` build, not the public `main` release**. They self-register as extensions, so on `main` they don't exist (no config section, no Settings page). Everything below tagged **🧪 develop-only** applies to the `develop` image only.
+> **🧩 `full` image extensions.** [`cl2k_maker`](#-cl2k_maker) and [`poster_self_heal`](#-poster_self_heal) ship only in the `full` image (`ghcr.io/chodeus/chub:full`, or `vX.Y.Z-full`). On `latest` they are switched off: no config section, no settings page. See [Installation → Image tags](Installation#image-tags).
 
-**On this page:** [What every module supports](#what-every-module-supports) · [Module summary](#module-summary) · then one section per module (see jump-list below).
+**Settings → Modules** lists every module with an on/off switch (`general.disabled_modules`). A module that is off is skipped by the scheduler and can't be run by hand. Click a module for its settings page, with **Dry run**, **Run now** and **Save** in the header.
 
-Jump to a module:
+Each **Config** block below shows the default values unless a comment says otherwise; paths and instance names are examples.
+
+**On this page:** [What every module supports](#what-every-module-supports) · [Module summary](#module-summary) · then one section per module:
 
 - 🖼️ [poster_renamerr](#-poster_renamerr) — rename posters to match your library
 - 🪧 [asset_renamerr](#-asset_renamerr) — apply logos, square art, and backgrounds
 - 🎨 [border_replacerr](#-border_replacerr) — apply brand or holiday borders
-- 🎬 [cl2k_maker](#-cl2k_maker) — generate CL2K-style posters from TMDB/fanart art · **🧪 develop-only**
-- 🩹 [poster_self_heal](#-poster_self_heal) — keep generated CL2K posters' ids/titles current · **🧪 develop-only**
-- 🧹 [poster_cleanarr](#-poster_cleanarr) — sweep Plex Metadata bloat, orphan asset files, and stale-duplicate asset folders
+- 🎬 [cl2k_maker](#-cl2k_maker) — generate CL2K-style posters · **🧩 full image**
+- 🩹 [poster_self_heal](#-poster_self_heal) — keep generated CL2K posters' ids/titles current · **🧩 full image**
+- 🧹 [poster_cleanarr](#-poster_cleanarr) — sweep Plex Metadata bloat, orphan assets, and stale-duplicate asset folders
 - 🏷️ [labelarr](#-labelarr) — mirror ARR tags into Plex labels
-- 🔍 [jduparr](#-jduparr) — find duplicate media files
-- 🔗 [nohl](#-nohl) — find non-hardlinked media
+- 🔍 [jduparr](#-jduparr) — hardlink duplicate media files
+- 🔗 [nohl](#-nohl) — find and replace non-hardlinked media
 - ❓ [unmatched_assets](#-unmatched_assets) — report media without posters
 - ⬆️ [upgradinatorr](#-upgradinatorr) — trigger ARR upgrade searches
 - ✏️ [renameinatorr](#-renameinatorr) — apply ARR naming to existing files
-- 🩺 [health_checkarr](#-health_checkarr) — surface ARR health problems
-- 🪺 [nestarr](#-nestarr) — detect mismatches and nested paths
+- 🩺 [health_checkarr](#-health_checkarr) — remove ARR items that TMDB/TVDB no longer list
+- 🪺 [nestarr](#-nestarr) — report ARR↔Plex mismatches, nested folders, and stray or missing files
 - ☁️ [sync_gdrive](#-sync_gdrive) — pull poster assets from Google Drive
-- 🧼 [plex_maintenance](#-plex_maintenance) — run Plex-side cleanup (trash, bundles, DB, photo cache)
+- 🧼 [plex_maintenance](#-plex_maintenance) — Plex cleanup (trash, bundles, DB, photo cache)
 
 ---
 
 ## What every module supports
 
-- **Dry run** — `dry_run: true` logs what the module *would* do without making changes. Use it the first time. (`unmatched_assets` and `nestarr` are report-only and have no `dry_run` flag.)
-- **Log level** — `debug` / `info` / `warning` / `error`, per module. Default `info`.
-- **Cancel from the UI** — Settings → Jobs → click the running job → **Cancel**. Most modules stop on the next iteration. Exceptions: `border_replacerr` runs to completion; `plex_maintenance` is partial (see its section).
-- **Run history** — Settings → Jobs, with full log output.
+- **Dry run** — `dry_run: true` (or the **Dry run** switch on the module page) logs what the module *would* do without changing anything. Use it the first time. `unmatched_assets` and `nestarr` are report-only and have none.
+- **Log level** — `debug` (each item's decision) or `info` (default).
+- **Cancel** — click the module's **Running** button in the Dashboard's Modules table. Most modules stop at the next item; see the summary for the exceptions.
+- **Run history** — **Settings → Jobs** lists each run with its status and trigger; the full log is on **Logs**.
+- **Several schedules** — **Settings → Schedule** can give a module extra schedule blocks, each with its own settings (for example `poster_cleanarr` reporting daily and removing weekly). See [Configuration → schedule](Configuration#schedule).
 
 ---
 
@@ -47,7 +50,7 @@ Jump to a module:
 | `poster_renamerr` | Match posters to your library and rename/apply them | Yes | No |
 | `asset_renamerr` | Apply logos, backgrounds, and square art | Yes | No |
 | `border_replacerr` | Apply brand or holiday borders | No | No |
-| `poster_cleanarr` | Sweep Plex Metadata bloat, orphan asset files, and stale-duplicate asset folders | Yes | No (has `report` mode) |
+| `poster_cleanarr` | Sweep Plex Metadata bloat, orphan assets, and stale-duplicate asset folders | Yes | No (has `report` mode) |
 | `sync_gdrive` | Pull poster assets from Google Drive | Yes | No |
 | `unmatched_assets` | Report media missing a poster | Yes | Yes |
 
@@ -56,49 +59,48 @@ Jump to a module:
 | Module | What it does | Cancellable | Report-only |
 |---|---|---|---|
 | `labelarr` | Mirror ARR tags into Plex labels | Yes | No |
-| `jduparr` | Find duplicate media files by hash | Yes | No |
-| `nohl` | Find non-hardlinked media | Yes | No (has `scan` mode) |
+| `jduparr` | Hardlink duplicate media files with jdupes | After the current scan | No |
+| `nohl` | Find non-hardlinked media and replace it through the ARR | Yes | No (has `scan` mode) |
 | `upgradinatorr` | Trigger ARR upgrade searches | Yes | No |
 | `renameinatorr` | Apply ARR naming to existing files | Yes | No |
-| `health_checkarr` | Delete items removed from TMDB/TVDB | Yes | No (has `dry_run`) |
-| `nestarr` | Report ARR↔Plex mismatches and nested paths | Yes | Yes |
+| `health_checkarr` | Delete items removed from TMDB/TVDB | Yes | No |
+| `nestarr` | Report ARR↔Plex mismatches, nested folders, stray and missing files | Yes | Yes |
 
 ### Maintenance
 
 | Module | What it does | Cancellable | Report-only |
 |---|---|---|---|
-| `plex_maintenance` | Plex housekeeping (trash, bundles, DB, photo cache) | Partial | No (has `dry_run`) |
+| `plex_maintenance` | Plex housekeeping (trash, bundles, DB, photo cache) | Partial | No |
 
-### 🧪 Develop-only extensions
-
-Present in the `develop` build only — they self-register and do **not** exist on the public `main` release.
+### 🧩 `full` image extensions
 
 | Module | What it does | Run model | Report-only |
 |---|---|---|---|
-| `cl2k_maker` | Generate CL2K-style posters from TMDB/fanart art | Config-only — on demand from the **Posters → CL2K Maker** page (no scheduled batch run) | No |
-| `poster_self_heal` | Keep generated CL2K posters' embedded ids/titles/years canonical | Scheduled / on demand; detect-only by default | Yes (review queue; opt-in `auto_apply`) |
+| `cl2k_maker` | Generate CL2K-style posters from TMDB/fanart art | On demand from **Assets → CL2K Poster Maker**; no scheduled run | No |
+| `poster_self_heal` | Keep generated CL2K posters' embedded ids/titles/years canonical | Scheduled / on demand | Detect-only by default (opt-in `auto_apply`) |
 
 ---
 
 ## 🖼️ `poster_renamerr`
 
-Matches poster files against your Radarr/Sonarr/Plex libraries, renames them, and either copies/moves/hardlinks them into a destination tree (Kometa) or uploads them straight to Plex.
+Matches poster files against your Radarr/Sonarr/Lidarr libraries, renames them, and either writes them into a Kometa asset folder or uploads them straight to Plex.
 
-**Run modes:** Cancellable: yes.
+**Settings page:** **Inputs** (source directories, instances & Plex, music art when a Lidarr instance exists) and **Output & pipeline** (apply method, chained actions, logging).
 
 **Setup**
-1. Set `apply_method`: `kometa` (write renamed files to `destination_dir`) **or** `plex` (upload to Plex). It does one or the other, not both.
-2. List your poster `source_dirs`. They process top→bottom and **later entries win** — put your highest-priority source last.
-3. List `instances`. For the `plex` path, add `add_posters: true` on each Plex instance you want uploads pushed to.
-4. Optionally chain post-hooks: `run_border_replacerr`, `run_asset_renamerr`, `clean_orphan_assets`, `report_unmatched_assets`.
+1. Set `apply_method`: `kometa` (write renamed files to `destination_dir`) **or** `plex` (upload to Plex).
+2. List your own poster folders in `source_dirs` (drag to reorder). **Bottom of the list wins** when two sources have a poster for the same item.
+3. List `instances` (Radarr/Sonarr/Lidarr) — they supply the media list.
+4. Pick Plex libraries under **Plex Libraries** (`plex_scope`). For the `plex` method, turn on **Upload posters to this Plex instance**. **Match collections in selected libraries** matches collection posters (no libraries picked = all enabled libraries).
+5. Optionally chain `run_border_replacerr`, `run_asset_renamerr`, `clean_orphan_assets` and `report_unmatched_assets`.
 
-> **Gotcha:** if nothing moves, check `dry_run` is off, `destination_dir` is writable by your PUID/PGID, and `action_type: hardlink` isn't crossing filesystems.
+> **Every Sync GDrive drive is a source automatically**, unless it's set to **Browse only**. Drives you don't list in `source_dirs` are added after it, so they outrank your own folders; list a drive there to set its priority yourself.
 
-**How matching works.** CHUB matches each poster against the metadata your *arr already holds (title, year, TVDb/TMDb/IMDb id, season) — pulled live from the API, **not** parsed from your media folder names. ID match (TVDb → TMDb → IMDb) is most reliable and fires only when the poster filename also carries the id; otherwise it falls back to title+year+season parsed from the poster filename.
+> **Skip unchanged posters** (`skip_unchanged_uploads`, on by default) skips any poster whose source file hasn't changed since it was applied (Plex method). After adding a Plex library or changing border settings, turn it off for one run so existing posters are applied again.
 
-> **TL;DR** — Poster matching reads your *arr's API, not your disk. Name your library however [TRaSH](https://trash-guides.info/Sonarr/Sonarr-recommended-naming-scheme/) recommends; to improve matching, focus on the poster set's filenames and id tags.
+**How matching works.** CHUB matches against the metadata your *arr holds (title, year, TVDb/TMDb/IMDb id, season), read from its API — not from your media folder names. An id in the poster filename gives the most reliable match; otherwise it uses the title, year and season from the filename. So name your library however you like, and improve matching through the poster files' names and id tags.
 
-See [Kometa Integration](Kometa-Integration) for end-to-end setup.
+Nothing moving? See [Troubleshooting](Troubleshooting#poster_renamerr-runs-but-nothing-moves). End-to-end Kometa setup: [Kometa Integration](Kometa-Integration).
 
 ### Config
 
@@ -106,78 +108,58 @@ See [Kometa Integration](Kometa-Integration) for end-to-end setup.
 poster_renamerr:
   dry_run: false
   log_level: info
-  apply_method: kometa                  # kometa (write to destination_dir) | plex (upload to Plex); legacy "direct" = plex
-  action_type: copy                     # copy | move | hardlink | symlink (kometa path)
-  asset_folders: true                   # expect Kometa-style per-item folders (kometa path)
-  sync_posters: false
-  print_only_renames: false
-  run_border_replacerr: false           # chain border_replacerr after rename
-  run_asset_renamerr: false             # chain asset_renamerr (logos/art) after rename
-  clean_orphan_assets: false            # chain orphan-asset cleanup (mode from poster_cleanarr.orphan_assets_mode)
-  report_unmatched_assets: false        # chain unmatched_assets report
-  upload_delay_ms: 0                    # optional pause (ms) after each Plex upload
-  source_dirs:
-    - /kometa
-  destination_dir: /posters
-  # Music / Lidarr art (only when a Lidarr instance is configured):
-  music_source_dirs: []                 # dirs of custom music art (artist posters / album covers)
-  music_lock_artist_art: false          # plex path: lock Plex thumb/art after an artist-poster upload
-  music_lma_sidecars: false             # also write cover.jpg / artist-poster.jpg / background.jpg sidecars
-  instances:
-    - radarr_main
-    - sonarr_main
-    - plex_main:
-        library_names: ["Movies", "TV Shows"]
-        add_posters: true               # plex apply_method only: upload to this instance
+  apply_method: kometa                  # kometa | plex (legacy "direct" = plex)
+  action_type: copy                     # copy | move | hardlink | symlink (kometa)
+  asset_folders: false                  # true = <Show>/poster.jpg, Season01.jpg; false = <Show>_Season01.jpg (kometa)
+  sync_posters: false                   # run sync_gdrive before each run
+  print_only_renames: false             # log only newly renamed files
+  run_border_replacerr: false
+  run_asset_renamerr: false
+  clean_orphan_assets: false            # action follows poster_cleanarr.orphan_assets_mode
+  report_unmatched_assets: false
+  upload_delay_ms: 0                    # pause after each Plex upload, 0–5000; try 50 if Plex struggles
+  skip_unchanged_uploads: true          # plex method
+  source_dirs: [/posters/custom]
+  destination_dir: /kometa              # kometa: Kometa's asset_directory
+  # Music art (Lidarr):
+  music_source_dirs: []                 # custom artist posters / album covers
+  music_lock_artist_art: false          # plex: lock artist art so Plex's music agent can't replace it
+  music_lma_sidecars: false             # also write cover.jpg / artist-poster.jpg / background.jpg into music folders
+  instances: [radarr_main, sonarr_main] # Radarr / Sonarr / Lidarr names
+  plex_scope:
+    - instance: plex_main
+      library_names: ["Movies", "TV Shows"]   # empty = all enabled libraries
+      add_posters: true                 # default false; plex method: upload here
+      match_collections: true           # default false
 ```
-
-| Field | Default | Purpose |
-|---|---|---|
-| `apply_method` | `kometa` | `kometa` writes to `destination_dir`; `plex` uploads to Plex. Legacy `direct` = `plex`. |
-| `action_type` | `copy` | `copy` / `move` / `hardlink` / `symlink` (kometa path). |
-| `music_source_dirs` | `[]` | Custom artist/album art dirs (Lidarr only). |
-| `music_lock_artist_art` | `false` | Lock Plex art after upload so the music agent can't re-derive it (Plex path). |
-| `music_lma_sidecars` | `false` | Write image-only sidecars into Plex music folders for refresh-proof art. |
 
 ---
 
 ## 🪧 `asset_renamerr`
 
-Applies the non-poster artwork types — **logo**, **square art**, and **background/fanart** — to matched media, reusing `poster_renamerr`'s matching engine.
+Applies **logo**, **square art**, and **background** artwork to matched media, using `poster_renamerr`'s matching. Unchanged assets (same file, same fanart.tv URL) are skipped.
 
-**Run modes:** Cancellable: yes. Idempotent — unchanged assets (same file mtime / same fanart.tv URL) are skipped.
+**Settings page:** **Inputs** (asset types, source) and **Output & pipeline** (apply, instances & Plex, logging).
 
 **Setup**
-1. Set `sources` (ordered, first hit wins): `local` (files from `source_dirs`) and/or `fanart` (live from fanart.tv).
-2. For `fanart`, add your personal fanart.tv API key under **Settings → fanart.tv** (free; cuts new-art delay 7→2 days). Without it, `fanart` is skipped.
-3. Set `asset_types` (default `[logo, background]` — the two that work on both apply paths).
-4. Set `apply_method` (`kometa` or `plex`) and `action_type`.
-5. Run it chained (set `poster_renamerr.run_asset_renamerr: true` — reuses that run's sync/scan/snapshot) or standalone (its own `sync_assets` + scan).
+1. Pick the **Primary Source**: `local` files first (fanart.tv fills gaps) or `fanart` first (local files fill gaps).
+2. For fanart.tv, add your free personal API key under **Settings → General → fanart.tv**. Without it, fanart.tv is skipped. It supplies logos and backgrounds only; square art always comes from local files.
+3. Pick `asset_types`, `apply_method` and `action_type`, then `instances` (Radarr/Sonarr) and `plex_scope` as for `poster_renamerr`.
+4. Run it chained (`poster_renamerr.run_asset_renamerr: true`, which reuses that run's sync, scan and Plex data) or on its own.
 
-> **Gotcha:** on the `plex` path, art uploads to every library the item lives in (e.g. both a 1080p and a 4K library). On the `kometa` path, `asset_folders` must match your Kometa config **and** `poster_renamerr`'s — Kometa has a single global toggle, so a mismatch silently leaves half the tree unread. CHUB warns when the two disagree.
+**Local file naming:** as for posters — `Title (Year) {tmdb-123}` — plus a type tag after ` - ` or `_`: `- Logo.png`, `- Background.png`, `- SquareArt.png` (Kometa's `_square` works too). No tag = a poster. Case-insensitive.
 
-**`local` file naming:** same convention as posters — `Title (Year) {tmdb-123}` — **plus a type tag**: `- Logo.png`, `- Background.png`, `- SquareArt.png` (Kometa's own `_square` spelling is recognised too). The tag must be separated by ` - ` or `_` (no delimiter = treated as a poster); case-insensitive. `Banner` is recognized but never applied.
-
-**Apply capability (which types work on each path):**
-
-| `apply_method` | logo | background | squareart |
-|---|---|---|---|
-| `plex` (upload via API; legacy `direct` = `plex`) | ✅ | ✅ | ✅ |
-| `kometa` (rename into `destination_dir`) | ✅ `logo.ext` | ✅ `background.ext` | ✅ `square.ext` |
-
-Square art on the kometa path needs **Kometa 2.4.5 or newer** — older versions ignore the file rather than erroring. Banner is unsupported on both paths. On the kometa path, season art is `Season##_background.ext`; Kometa does not read season logos or season square art at all.
-
-**Media-level support:**
+**What applies where:**
 
 | Level | logo | background | squareart |
 |---|---|---|---|
-| Movie | ✅ plex / ✅ kometa | ✅ plex / ✅ kometa | ✅ plex / ✅ kometa |
-| Show | ✅ plex / ✅ kometa | ✅ plex / ✅ kometa | ✅ plex / ✅ kometa |
-| Season | ❌ not expected | ✅ plex / ✅ kometa (`Season##_background`) | ✅ plex only |
-| Collection | ✅ plex / ✅ kometa | ✅ plex / ✅ kometa | ✅ plex / ✅ kometa |
-| Album | ❌ not expected | ✅ plex / ✅ kometa (`<Album>_background`) | ✅ plex / ✅ kometa |
+| Movie / Show / Collection | ✅ plex · ✅ kometa | ✅ plex · ✅ kometa | ✅ plex · ✅ kometa (Kometa 2.4.5+) |
+| Season | — | ✅ plex · ✅ kometa (`Season##_background`) | ✅ plex only |
+| Album | — | ✅ plex · ✅ kometa (`<Album>_background`) | ✅ plex · ✅ kometa |
 
-Seasons never expect a logo — no provider publishes per-season logos, so CHUB doesn't attempt or count them. Season **square art** is Plex-only for a different reason: Kometa's asset reader skips logo and square art for seasons and episodes, so a `Season##_square` file would never be read. Album assets live in the artist's folder keyed by the album title.
+No provider publishes season logos, so CHUB never looks for them. Kometa doesn't read season square art, hence Plex-only. Banners are recognised but never applied — neither Plex nor Kometa can take one.
+
+> **Gotcha:** on the `plex` method, art goes to every library the item lives in (e.g. both 1080p and 4K). On `kometa`, `asset_folders` must match Kometa's and `poster_renamerr`'s — Kometa has one global toggle, so a mismatch leaves half the tree unread. CHUB warns when the modules disagree.
 
 ### Config
 
@@ -185,55 +167,43 @@ Seasons never expect a logo — no provider publishes per-season logos, so CHUB 
 asset_renamerr:
   dry_run: false
   log_level: info
-  print_only_renames: false             # true = only list applied assets in the log
-  sources: [local, fanart]              # ordered; first hit wins (local | fanart)
-  asset_types: [logo, background, squareart]   # banner unsupported
+  print_only_renames: false             # log only newly applied assets
+  sources: [local, fanart]              # first = preferred, second = fallback
+  asset_types: [logo, background, squareart]
   apply_method: kometa                  # kometa | plex (legacy "direct" = plex)
-  action_type: copy                     # copy | move | hardlink | symlink (kometa path)
-  asset_folders: false                  # match your Kometa asset_folders setting
-  destination_dir: /posters             # kometa path: where renamed art lands
-  source_dirs:
-    - /kometa                           # local source (same convention as posters)
-  music_source_dirs: []                 # music art source dirs (artist logos/backgrounds; Lidarr)
-  sync_assets: false                    # run sync_gdrive first (standalone only)
-  tmdb_language: [en]                   # preferred image languages; string or list (coerced to list)
-  instances:
-    - radarr_main
-    - sonarr_main
-    - plex_main:
-        library_names: ["Movies", "TV Shows"]
-        add_posters: true               # plex apply_method only: upload to this instance
+  action_type: copy                     # copy | move | hardlink | symlink (kometa)
+  asset_folders: false                  # match poster_renamerr and Kometa
+  destination_dir: /kometa              # kometa: Kometa's asset_directory
+  source_dirs: [/posters/custom]
+  music_source_dirs: []                 # YAML only: music art (Lidarr)
+  sync_assets: false                    # run sync_gdrive first (standalone runs)
+  tmdb_language: [en]                   # fanart.tv languages in priority order; textless art is always a fallback
+  instances: [radarr_main, sonarr_main] # Radarr / Sonarr names
+  plex_scope:
+    - instance: plex_main
+      library_names: ["Movies", "TV Shows"]
+      add_posters: true                 # default false; plex method: upload here
 ```
-
-| Field | Default | Purpose |
-|---|---|---|
-| `sources` | `[local, fanart]` | Ordered; first source with an image wins. |
-| `asset_types` | `[logo, background, squareart]` | All three work on both apply methods (square art needs Kometa 2.4.5+). |
-| `apply_method` | `kometa` | `kometa` or `plex`; legacy `direct` = `plex`. |
-| `music_source_dirs` | `[]` | Artist logo/background source dirs (Lidarr). |
-| `tmdb_language` | `[en]` | Preferred fanart.tv image languages; single string or list. |
 
 ---
 
 ## 🎨 `border_replacerr`
 
-Re-applies a brand or holiday border to every matched poster.
+Re-applies a brand or holiday border to matched posters. Not cancellable — restart the container to stop a big run.
 
-**Run modes:** Cancellable: **no** — it runs to completion. Restart the container to stop a big run.
+- **Color mode** — crops `border_width` px off each edge and paints a flat border, cycling through `border_colors` (or the active holiday's `colors`).
+- **Image mode** — when the active holiday has `borders:`, composites a 1000×1500 decorative PNG over the poster; `border_width` is ignored.
+- **Remove mode** — no `border_colors` and no active holiday: the border is cropped off and not replaced.
 
-**Two modes:**
-- **Color mode** (default): crops `border_width` px off all four edges and re-paints a flat border from a cycling color in `border_colors`. Holiday windows substitute that holiday's `colors`.
-- **Image mode**: composites a 1000×1500 decorative PNG over the poster (transparent center shows the artwork). Activates when a holiday's `borders:` field is populated; `border_width` is ignored.
+The crop assumes the [TPDB convention](https://github.com/Drazzilb08/daps/wiki/how-to-create-posters-the-right-way) of a 26 px white border; art without one loses `border_width` px of real content per edge. If two holidays overlap, the first listed wins.
 
-The crop step trusts the [TPDB convention](https://github.com/Drazzilb08/daps/wiki/how-to-create-posters-the-right-way) of a 26 px white border.
+**Where settings live:** **Settings → Modules → Border Replacerr** has the paths, `border_width`, default colors, filters and the holiday list (name + date window; a preset fills both). **Assets → Border Replacerr** has the default and per-holiday colors, border art, and a live preview.
 
-> **Gotcha (color mode):** `border_width` must match the actual border on your source posters. The default `26` is right for MediUX/TPDB art; non-standard art loses 26 px of real content per edge. If two holidays overlap, the one listed first wins.
-
-**Where settings live:** Module Settings → Border Replacerr holds `border_width`, `exclusion_list`, `ignore_folders`, `log_level`, `dry_run`, and the holiday list (`name` + `schedule`). The Border Replacerr page (`/poster/border-replacerr`) holds `border_colors`, per-holiday `colors`/`borders`, the thumbnail picker, and the live preview. The YAML below is the source of truth either way.
+Run from `poster_renamerr` (`run_border_replacerr`), it processes only that run's posters and ignores `source_dirs` / `destination_dir`.
 
 ### Bundled themed borders
 
-CHUB ships **56 SVG borders across 13 holidays**. Each variant is a complete decorative ring with a transparent center.
+**56 SVG borders across 13 holidays**, each a decorative ring with a transparent center.
 
 | Holiday | Variants | Schedule (default preset) |
 |---|---|---|
@@ -260,30 +230,19 @@ Browse the full set in [backend/assets/borders/](https://github.com/chodeus/chub
 
 ### Custom borders
 
-Drop PNGs into `/config/borders/<holiday-folder>/` to extend or override the bundled set. User files win over bundled files of the same name.
-
-**PNG requirements:**
+Drop PNGs into `/config/borders/<holiday-folder>/`. A file wins over a bundled one with the same name.
 
 | Requirement | Value |
 |---|---|
-| Dimensions | **1000 × 1500** (2:3) |
-| Format | PNG with **alpha channel** (RGBA) |
-| Inner transparent area | `(60, 60)` to `(940, 1440)` must be fully transparent (poster shows through) |
-| Outer ring | The 60 px band around all edges should be opaque — your decoration zone |
-| Corner ornaments | May extend ~120 px inward but not into the transparent center |
-| Content | No text, faces, or copyrighted IP — appears on every poster |
+| Size | **1000 × 1500** (2:3); other sizes are resized, losing quality |
+| Format | PNG with an **alpha channel** |
+| Transparent center | `(60, 60)` to `(940, 1440)` — the poster shows through |
+| Outer ring | The 60 px band at the edges, opaque; corner ornaments may reach ~120 px in |
+| Content | No text, faces, or copyrighted IP — it appears on every poster |
 
-Off-spec dimensions are resized to 1000×1500 on the fly (lossy). A file with no transparent center hides the artwork behind it.
+**Folder names:** `newyear`, `lunarnewyear`, `valentines`, `stpatricks`, `easter`, `mothersday`, `fathersday`, `pride`, `independence`, `labor`, `halloween`, `thanksgiving`, `christmas`. A custom holiday's folder is its name in lowercase letters and digits only.
 
-**Holiday folder slugs:** `newyear`, `lunarnewyear`, `valentines`, `stpatricks`, `easter`, `mothersday`, `fathersday`, `pride`, `independence`, `labor`, `halloween`, `thanksgiving`, `christmas`. Custom holiday names get a slug auto-generated by the same rule (alphanumeric, lowercase, no spaces).
-
-**Add a custom border:**
-1. Design and export a PNG at exactly 1000×1500 with the inner `(60,60)`–`(940,1440)` area transparent. Start from a [bundled SVG](https://github.com/chodeus/chub/tree/main/backend/assets/borders) if you want a template.
-2. Save it to `/config/borders/<holiday-folder>/<your-name>.png`.
-3. On the Border Replacerr page, expand the holiday card and click the file in the **Custom** thumbnail row (or edit the `borders:` list in `config.yml` directly).
-4. Hit **Save changes**. The next run picks it up — no image rebuild needed.
-
-**`borders:` config notes:** the list is the rotation order; entries are filenames without `.png` (added automatically — `v1` and `v1.png` both work). Resolution is case-sensitive. A name that resolves to nothing is skipped with a log warning; the rest still cycle.
+To use one, save it as `/config/borders/<holiday-folder>/<name>.png`, then on **Assets → Border Replacerr** expand the holiday, click it in the **Custom** row, and save. The `borders:` list is the rotation order; names are case-sensitive and the `.png` is optional. A name that matches no file is skipped with a warning.
 
 ### Config
 
@@ -291,188 +250,165 @@ Off-spec dimensions are resized to 1000×1500 on the fly (lossy). A file with no
 border_replacerr:
   dry_run: false
   log_level: info
-  source_dirs:
-    - /posters
-  destination_dir: /posters
-  border_width: 26                      # integer 0–200; matches the TPDB white-border standard (color mode only)
-  border_workers: null                  # advanced: re-encode thread pool; null = min(8, CPU cores)
-  border_colors:                        # color-mode fallback when no holiday active
-    - "#ff7300"
+  source_dirs: [/posters]               # standalone runs only
+  destination_dir: /posters             # standalone runs only
+  border_width: 26                      # 0–200, color mode
+  border_workers: null                  # re-encode threads; null = min(8, CPU cores)
+  border_colors: ["#ff7300"]            # default []; empty = remove the border
   ignore_folders: []                    # source folder names to skip
   exclusion_list: null                  # media titles to leave alone
   holidays:
-    # Color-mode holiday — cycles through colors
-    - name: 🎃 Halloween
+    - name: 🎃 Halloween                # color mode
       schedule: "range(10/01-10/31)"
       colors: ["#FF6600", "#000000"]
-
-    # Image-mode holiday — borders win over colors when set
-    - name: 🎄 Christmas
+    - name: 🎄 Christmas                # image mode — borders win over colors
       schedule: "range(12/01-12/26)"
-      colors: ["#C8102E", "#00843D"]    # fallback if a border PNG is missing
-      borders: [v1, v2, v3, v4, v5]
-
-    # Mixed example with a custom border
-    - name: 💘 Valentine's Day
-      schedule: "range(02/05-02/15)"
-      colors: ["#D41F3A", "#FFC0CB"]
-      borders:
-        - v1
-        - v2
-        - custom-roses                  # /config/borders/valentines/custom-roses.png
+      colors: ["#C8102E", "#00843D"]    # used if a border file is missing
+      borders: [v1, v2, v3, custom-roses]   # custom-roses = /config/borders/christmas/custom-roses.png
 ```
-
-| Field | Default | Purpose |
-|---|---|---|
-| `border_width` | `26` | Pixels cropped per edge (color mode). Integer 0–200. |
-| `border_workers` | `null` | Re-encode thread pool size; `null` = `min(8, CPU cores)`. |
-| `border_colors` | `["#ff7300"]` | Color-mode fallback when no holiday is active. |
 
 ---
 
 ## 🎬 `cl2k_maker`
 
-> **🧪 Develop-only extension.** Ships in the `develop` build only — not on the public `main` release. On `main` there is no `cl2k_maker` config section and no CL2K Maker page.
+> **🧩 `full` image only.**
 
-Generates CL2K-style posters (contain-fit backdrop, black-fill bottom, template gradient, logo or typeset wordmark) from TMDB/fanart.tv art. A local save writes the poster to `output_dir` and records it in the poster cache so `poster_renamerr` applies it like any other asset; an optional Google Drive upload pushes a copy to your own Drive folder.
+Generates CL2K-style posters (contain-fit backdrop, black-fill bottom, template gradient, logo or typeset wordmark) from TMDB/fanart.tv art, plus matching logo, background and square-art images.
 
 <a href="https://streamable.com/u3jwq9" title="Watch the CL2K Maker walkthrough on Streamable"><img src="images/cl2k-maker-walkthrough.jpg" alt="CL2K Maker walkthrough — click to play" width="640" /></a>
 
-▶ **[Watch the CL2K Maker walkthrough](https://streamable.com/u3jwq9)** — search a title, pick art, frame the backdrop, preview, and save (hosted on Streamable; click the image to play).
+▶ **[Watch the walkthrough](https://streamable.com/u3jwq9)** (Streamable).
 
-**Run model:** **Config-only** — there is no scheduled or batch run and no `enabled` flag (the **Run** button is hidden). You generate posters **on demand** from the **Posters → CL2K Maker** page (or its API): search a title, pick art, frame the backdrop, preview, and save. Movies, shows, collections, and seasons (batch) are all supported from the page.
+**Run model:** config-only. There's no scheduled run and no **Run now**; it isn't listed on the Schedule or Notifications pages. Generate on demand from **Assets → CL2K Poster Maker**: search a title (movie, show, collection, or a batch of seasons), pick art, frame the backdrop, preview, and save. The page also exports `.psd`.
 
 **Setup**
-1. Set an `output_dir` and add that same path to `poster_renamerr.source_dirs` (so generated posters get matched + applied).
-2. Tune `whiten_logo`, `text_logo_fallback`, and `text_logo_stroke` to taste.
-3. (Optional) Set `upload_to_gdrive: true` + `gdrive_folder_id` to also push each poster to your Drive — uploads use the **Sync GDrive** OAuth token (a service account can't own files in a personal Drive).
-4. Use the **Posters → CL2K Maker** page for search, art picking, framing, preview, season batches, and `.psd` export.
+1. Add **local folders** (`local_folders`): a name, a path, and the image types it takes (`poster`, `logo`, `background`, `squareart`). Every folder that claims a type gets a copy. Add the poster folder to `poster_renamerr.source_dirs` so generated posters get applied.
+2. Optionally add **Drive uploads** (`gdrive_uploads`) the same way, with a Drive `folder_id`. They use the **Sync GDrive** OAuth token (a service account can't own files in a personal Drive).
+3. Tune `whiten_logo`, `text_logo_fallback` and `text_logo_stroke`.
 
-> **Drive-only saves are not cached.** A save with the local destination off uploads from a temp copy and is **not** recorded in the poster cache — so `poster_renamerr` won't apply it. [`poster_self_heal`](#-poster_self_heal) still covers it via its live-Drive source.
+A type no location claims isn't saved, but you can still download it from the page. An older `output_dir` / `upload_to_gdrive` / `gdrive_folder_id` config is converted on load.
+
+> **Drive-only saves aren't cached**, so `poster_renamerr` won't apply them. [`poster_self_heal`](#-poster_self_heal) still covers them.
 
 ### Config
 
 ```yaml
 cl2k_maker:
   log_level: info
-  output_dir: /posters/cl2k             # local save dir; add to poster_renamerr.source_dirs
   language: en                          # preferred logo/backdrop language
-  whiten_logo: true                     # recolor dark logos to white
-  text_logo_fallback: true              # synth a typeset wordmark when no real logo exists
-  text_logo_stroke: 0                   # px outline on the typeset wordmark (0–20; 0 = none)
-  skip_existing: true                   # skip generating when a CL2K poster already exists
+  whiten_logo: true                     # recolor dark logos white
+  text_logo_fallback: true              # typeset a wordmark when there's no logo
+  text_logo_stroke: 0                   # wordmark outline, 0–20 px
+  skip_existing: true                   # don't regenerate an existing CL2K poster
   style: CL2K                           # poster_cache style tag
   priority: 0
-  # Optional Google Drive upload (rclone copy; uses the sync_gdrive OAuth token).
-  upload_to_gdrive: false
-  gdrive_folder_id: ""
-  # Optional AI text removal for backdrops with baked-in titles.
-  ai_provider: none                     # none | lama_sidecar | openai | huggingface
-  ai_endpoint: ""                       # lama sidecar URL, or HF inference URL
-  api_key: ""                           # openai / huggingface token (named api_key so it's redacted)
-  ai_model: ""                          # openai model id (default gpt-image-1) / HF model id
-  ai_timeout: 120
-  ai_prompt: "Remove all text, titles, credits, logos and watermarks…"   # text-removal instruction
+  local_folders:                        # default []
+    - name: Posters
+      path: /posters/cl2k
+      types: [poster]
+  gdrive_uploads:                       # default []
+    - name: My Drive
+      folder_id: "<google-drive-folder-id>"
+      types: [poster, logo]
+  # Optional AI text removal (needs a brushed mask, except openai, which can use the prompt alone):
+  ai_provider: none                     # none | lama_sidecar | openai
+  ai_endpoint: ""                       # lama sidecar URL
+  api_key: ""                           # openai token
+  client_key: ""                        # lama sidecar key (sent as X-API-Key)
+  ai_model: ""                          # openai model (default gpt-image-1)
+  ai_timeout: 300
+  ai_mask_dilate: -1                    # lama mask dilation; -1 = the sidecar's default
+  ai_logo_upscale: true                 # upscale a too-small logo before falling back to the wordmark
+  ai_prompt: "Remove all text, titles, credits, logos and watermarks…"
 ```
 
-The API lives under `/api/cl2k-maker/*` (`search`, `resolve`, `images`, `details`, `preview`, `generate`, `square-generate`, `background-generate`, `logo-asset-generate`, `generated`, `psd-export`, …). There is no scheduled job — generation is request-driven from the page.
+API: `/api/cl2k-maker/*` (`search`, `resolve`, `images`, `details`, `preview`, `generate`, `square-generate`, `background-generate`, `logo-asset-generate`, `generate-seasons`, `generated`, `psd-export`, `test-drive`, …).
 
 ---
 
 ## 🩹 `poster_self_heal`
 
-> **🧪 Develop-only extension.** Ships in the `develop` build only — not on the public `main` release. Requires [`cl2k_maker`](#-cl2k_maker) (it heals *its* posters) and a TMDB key.
+> **🧩 `full` image only.** Needs [`cl2k_maker`](#-cl2k_maker) and a TMDB key.
 
-Keeps the ids/title/year **embedded in your generated CL2K poster filenames** current. Over time a show gets a new TVDB id, a title is corrected, or a year changes; the poster filename then drifts from your library and stops matching. This module re-resolves each CL2K poster against your live library and proposes a corrected, canonical filename.
+Keeps the ids, title and year **in your generated CL2K poster filenames** current. When a show gets a new TVDB id or a title or year changes, the filename drifts and stops matching. The healer finds the poster's live library item (by id, then title + year), asks TMDB for the canonical title and year, and rebuilds the filename. If it differs, that's a proposal. Season formatting alone (`Season 1` vs `Season 01`, `Specials` vs `Season 0`) is never a proposal.
 
-**How it heals.** For each poster it matches the live `media_cache` row (id-first across tmdb/tvdb/imdb, then title + year), takes that row's full id set, asks TMDB for the canonical title/year, and rebuilds the canonical DAPS filename. If it differs, that's a proposal. Ids, title, and year heal together — a filename is canonical or it isn't.
+**What it heals:** posters in the CL2K maker's `local_folders` (your own output, not synced-in drives that share the style tag), and a live listing of its `gdrive_uploads` folders — the source of truth for a Drive-only setup (needs the Sync GDrive OAuth token). With neither set, there's nothing to heal.
 
-**Two sources (hybrid).** It heals the CL2K posters it can see from either or both:
-- **Local** — posters in the cache under `cl2k_maker.output_dir` (your own output, not other owners' synced-in `CL2K …` drives that share the style tag).
-- **Live Drive** — a live listing of `cl2k_maker.gdrive_folder_id`. This is the **source of truth for a Drive-only setup**, where posters were never written locally (so they're absent from the cache). Needs the **Sync GDrive** OAuth token.
-
-You need **at least one** of `output_dir` or `gdrive_folder_id` set on the CL2K Maker; with neither, there's nothing to heal.
-
-**Run model:** scheduled or on demand. **Detect-only by default** — proposals land in a review queue (**Posters → CL2K Maker → "N need review"**, page `/poster/heal-review`) where you apply or dismiss each. Turn on `auto_apply` to rename confident fixes immediately (on Drive **and** the local copy); **ambiguous** matches — where a title matches more than one library item — always wait for a manual pick. A run posts a Discord summary if notifications are configured.
-
-> **Cosmetic season formatting is not drift.** `Season 1` ≡ `Season 01`, `Specials` ≡ `Season 0`, and year-numbered seasons (e.g. `Season 2026`) all match identically, so the healer never proposes a rename whose *only* change is season-tag formatting. The valuable heals are id/title/year corrections.
-
-**Applying** renames the user's Drive copy first (`rclone moveto`), then the local copy if present (a Drive-only poster has no local copy, so only the Drive side is touched).
+**Run model:** scheduled or on demand, detect-only by default. Proposals wait on **Assets → Poster Healer Review** (`/poster/heal-review`; the CL2K Poster Maker page links to it) to be applied or dismissed. With `auto_apply`, confident fixes are renamed during the run; a title that matches more than one item always waits for you. Applying renames the Drive copy first, then the local copy if there is one.
 
 ### Config
 
 ```yaml
 poster_self_heal:
-  log_level: info        # "debug" logs every poster's resolution; "info" is the cron-friendly level
-  backfill_ids: true     # also ADD ids to a poster that has none, not just correct existing ids
-  auto_apply: false      # rename confident fixes during the run instead of queuing them for review
+  log_level: info
+  backfill_ids: true     # also add ids to posters that have none
+  auto_apply: false      # rename confident fixes during the run
 ```
 
-The review API lives under `/api/poster-self-heal/*` (`reviews`, `count`, `reviews/{id}/apply`, `reviews/{id}/dismiss`).
+API: `/api/poster-self-heal/*` (`reviews`, `count`, `coverage`, `reviews/{id}/apply`, `reviews/{id}/dismiss`).
 
 ---
 
 ## 🧹 `poster_cleanarr`
 
-Three independent cleanup operations in one module. All three run on every scheduled (or manual) Poster Cleanarr job.
+Three cleanup passes in one module. Each run does the bloat pass in its `mode`, plus the orphan and stale passes when they're switched on. All default to `report`.
 
-**Run modes:** Cancellable: yes. All passes default to `report`.
+**Settings page:** **Plex metadata** (Plex connection, bloat pass) and **Asset folders** (asset sources, orphan assets, stale duplicates). Each pass card has its own action row; the orphan and stale cards have an on/off switch.
 
-1. **Bloat-image cleanup** — sweeps Plex's `Metadata/` folder for poster variants Plex no longer references. Driven by `mode`.
-2. **Orphan-asset cleanup** — walks `asset_dirs` and acts on poster files whose title matches no media in the configured instances. Comparison set comes from CHUB's cached `media_cache`/`collections_cache` (no live API calls). Driven by `orphan_assets_enabled` + `orphan_assets_mode`.
-3. **Stale-duplicate cleanup** — detects Kometa asset folders whose `{tmdb-N}`/`{tvdb-N}` id matches a live library item but whose folder name no longer matches the item's canonical folder (e.g. after a Sonarr/Radarr folder rename). The canonical folder is always kept; only the misnamed duplicate is reported/moved/removed. A folder with no matching live id is left to the orphan pass. Move/remove are skipped when the canonical destination is not yet present on disk (never deletes the only copy). Driven by `stale_duplicates_enabled` + `stale_duplicates_mode`. Uses the same instance comparison set as orphan cleanup (`orphan_instances`, falling back to `instances`).
+| Pass | What it finds | Switch / mode | `move` goes to |
+|---|---|---|---|
+| **Bloat** | Poster variants in Plex's `Metadata/` that Plex no longer uses | `mode`: `report` · `move` · `remove` · `restore` (move back) · `clear` (empty the restore folder) · `nothing` | `<plex_path>/Poster Cleanarr Restore/` |
+| **Orphan** | Files in `asset_dirs` with no parent media in the `orphan_instances` libraries | `orphan_assets_enabled` + `orphan_assets_mode`: `report` · `move` · `remove` | `.chub_orphan_restore/` in each asset dir |
+| **Stale duplicates** | Kometa asset folders whose `{tmdb-N}`/`{tvdb-N}` matches a live item but whose name is outdated (e.g. after a folder rename) | `stale_duplicates_enabled` + `stale_duplicates_mode`: `report` · `move` · `remove` | same as orphan |
 
-> **Not the same as [`unmatched_assets`](#-unmatched_assets).** Unmatched Assets reports **media missing a poster** (media → asset). Orphan cleanup acts on **posters missing a media** (asset → media). Opposite directions.
+Promote each pass `report` → `move` → `remove` after checking a run.
 
-> **Gotcha:** `plex_path` must be a filesystem path (e.g. `…/Plex Media Server/Metadata`), not a URL.
+- **Bloat** uses the first Plex instance in `instances`. Artwork Plex still uses is protected server-wide, collection and people artwork is never bloat, and Plex's live database is re-checked before a delete. `excluded_libraries` skips whole libraries (handy for Music, whose album art otherwise shows as `(unknown)`); it can only reduce what's deleted. `overlays_only: true` skips files without Kometa's overlay EXIF tag, sparing your own uploads.
+- **Orphan** keeps a file if its id tag **or** its title matches. CHUB re-syncs the `orphan_instances` first and skips the pass if that fails. `include_collections` keeps collection posters; `orphan_ignore_titles` exempts titles.
+- **Stale** always keeps the folder that matches the media, and never moves or removes a duplicate while that folder isn't on disk yet.
 
-**Bloat-image modes (`mode`):** `report` (lists), `move` (to a `Poster Cleanarr Restore` folder), `remove` (deletes), `restore` (moves restore items back), `clear` (deletes the restore folder), `nothing` (skips bloat so orphan/stale can still run). Promote `report` → `move` → `remove`.
+**Instances:** `instances` is Plex only. `orphan_instances` is the Radarr/Sonarr libraries that define which assets are legitimate; empty = fall back to `instances` (older configs that mixed both are split automatically).
 
-**Orphan-asset modes (`orphan_assets_mode`):** `report` (log only), `move` (to a hidden `.chub_orphan_restore` subdir — recoverable), `remove` (permanent). Leave on `report` for one run before promoting.
+> **Gotcha:** `plex_path` is the container path of the **Plex Media Server data folder** — the one containing `Metadata/`, `Cache/` and `Plug-in Support/`. Mount the host's `Library/Application Support/Plex Media Server/` at, say, `/plex` and enter `/plex`, not `/plex/Metadata`.
 
-**Stale-duplicate modes (`stale_duplicates_mode`):** `report` (log only), `move` (to `.chub_orphan_restore` inside the asset dir — recoverable, same restore dir as orphan), `remove` (permanent). Leave on `report` for one run before promoting.
+> **Not [`unmatched_assets`](#-unmatched_assets).** That reports media missing a poster; orphan cleanup acts on posters missing their media.
 
-**Overlays-only mode:** with `overlays_only: true`, each bloat candidate is checked for Kometa's EXIF marker; files without it (your own uploads) are skipped. Small CPU cost; bloat pass only.
+**Assets → Poster Cleanarr** shows bloat per title, stale-duplicate counts, and an orphan list where you can delete an orphan directly.
 
 ### Config
 
 ```yaml
 poster_cleanarr:
   log_level: info
-  mode: report                          # bloat: report | move | remove | restore | clear | nothing
-  plex_path: "/plex-config/Library/Application Support/Plex Media Server/Metadata"
-  local_db: false                       # clone Plex DB before scanning (safer on a running server)
-  use_existing_db: false                # reuse the last cloned DB
-  ignore_running: false                 # skip when Plex is active
-  overlays_only: false                  # only sweep Kometa-tagged overlays; preserve custom uploads
-  timeout: 600                          # seconds to wait for Plex tasks
-  instances:
-    - plex_main                         # Plex for bloat; add Radarr/Sonarr for orphan comparison
-  # Orphan-asset cleanup (default off)
+  mode: report                          # bloat pass
+  plex_path: /plex                      # Plex Media Server data folder
+  excluded_libraries: []                # Plex libraries the bloat pass skips
+  overlays_only: false
+  local_db: false                       # copy the Plex DB from disk instead of via the API (Plex must be stopped)
+  use_existing_db: false                # reuse a DB copy under 2 hours old
+  ignore_running: false                 # local_db: skip the "is Plex running" check
+  sleep: 60                             # seconds between operations
+  timeout: 600                          # Plex connection timeout (seconds)
+  instances: [plex_main]                # Plex only
   orphan_assets_enabled: false
-  orphan_assets_mode: report            # report | move | remove
-  orphan_instances: []                  # comparison-set instances; empty = use `instances`
-  orphan_ignore_titles: []              # media titles to exclude from orphan matching
-  asset_dirs: []                        # walked recursively; .chub_orphan_restore is skipped
-  include_collections: true             # treat Plex collection titles as part of the comparison set
-  # Stale-duplicate cleanup (default off)
+  orphan_assets_mode: report
+  orphan_instances: [radarr_main, sonarr_main]   # default []
+  orphan_ignore_titles: []
+  asset_dirs: [/kometa]                 # default []; walked recursively
+  include_collections: true
   stale_duplicates_enabled: false
-  stale_duplicates_mode: report         # report | move | remove
+  stale_duplicates_mode: report
 ```
 
 ---
 
 ## 🏷️ `labelarr`
 
-Mirrors Radarr/Sonarr tags into Plex labels — tag an item `favorite` in Sonarr and it shows up with the `favorite` label in the mapped Plex library.
+Mirrors Radarr/Sonarr tags into Plex labels — tag an item `favorite` in Sonarr and it gets the `favorite` label in the mapped Plex library. Removing the tag removes the label on the next run.
 
-**Run modes:** Cancellable: yes.
+**Setup:** add a mapping per ARR instance — `app_instance`, `labels` (the tags to mirror; a list or a comma-separated string), and `plex_instances` with their libraries. Untick **Enabled** to pause a mapping.
 
-**Setup**
-1. Add a mapping per ARR instance: `app_instance`, `labels`, and the target `plex_instances` + `library_names`.
-2. `labels` may be a YAML list **or** a comma-separated string.
-
-> **Gotcha:** label updates are batched — untagging many items reflects in Plex on the next run, not instantly.
+**Library → Label Sync** (`/media/labelarr`) shows each mapping's status and last sync, edits mappings inline, and has **Sync now**.
 
 ### Config
 
@@ -482,30 +418,22 @@ labelarr:
   log_level: info
   mappings:
     - app_instance: sonarr_main
-      labels: [watched, favorite]       # list OR comma-separated string ("watched, favorite")
+      enabled: true
+      labels: [watched, favorite]
       plex_instances:
         - instance: plex_main
           library_names: ["TV Shows"]
-    - app_instance: radarr_main
-      labels: [favorite]
-      plex_instances:
-        - instance: plex_main
-          library_names: ["Movies"]
 ```
 
 ---
 
 ## 🔍 `jduparr`
 
-Finds duplicate files across your media tree by content hash, persisting hashes so repeat runs are incremental.
+Runs `jdupes` over your media trees (video files only), finds identical files, and **hardlinks** them together so they use disk space once. The log reports how many files were relinked. `dry_run` lists the duplicate groups without linking.
 
-**Run modes:** Cancellable: yes.
+**Setup:** point `source_dirs` at your media trees — duplicates are found across all of them, so they must share one filesystem. Optionally set `hash_database` so later runs reuse the hashes.
 
-**Setup**
-1. Point `source_dirs` at your media trees.
-2. Set `hash_database` to a writable path.
-
-> **Gotcha:** the first run on a large library takes hours; later runs are fast. `hash_database` can't contain null bytes or start with `-`, and its parent dir must exist (a safety check) — see [Troubleshooting](Troubleshooting) if you hit it.
+> **Gotcha:** the first run on a large library takes hours. `hash_database` can't contain a null byte or start with `-`, and its parent folder must exist.
 
 ### Config
 
@@ -513,24 +441,19 @@ Finds duplicate files across your media tree by content hash, persisting hashes 
 jduparr:
   dry_run: false
   log_level: info
-  hash_database: /config/jduparr.db
-  source_dirs:
-    - /media/movies
-    - /media/tv
+  hash_database: /config/jduparr.db     # default none
+  source_dirs: [/media/movies, /media/tv]
 ```
 
 ---
 
 ## 🔗 `nohl`
 
-Finds media files not hardlinked to your downloader's completed directory (usually a broken rename or a non-hardlinked re-import) and optionally re-queues an ARR upgrade search.
+Finds media files with no hardlink — usually a copy instead of a hardlinked import, taking disk space twice — and replaces them through the ARR.
 
-**Run modes:** Cancellable: yes. Per-path `scan` mode is report-only.
+**`resolve` mode** (default) **deletes the file through Radarr/Sonarr**, waits for the ARR's refresh, then searches (a season search for Sonarr) so the ARR imports a new, hardlinked copy. The search runs even if the refresh times out. Start with `dry_run: true`. **`scan` mode** only reports.
 
-**Setup**
-1. List `source_dirs`, each with a `mode`: `resolve` (default — match to ARR and queue re-searches) or `scan` (report only, no ARR processing).
-2. Set `searches` (re-searches per run) and any `exclude_*` lists.
-3. List ARR `instances`.
+**Setup:** list `source_dirs` with a `mode` each, set `searches` (per run; each Sonarr season counts as one) and any `exclude_*` lists, and list the Radarr/Sonarr `instances`.
 
 ### Config
 
@@ -538,76 +461,67 @@ Finds media files not hardlinked to your downloader's completed directory (usual
 nohl:
   dry_run: false
   log_level: info
-  searches: 10                          # re-searches to queue per run
-  print_files: false                    # log the full list of non-hardlinked files
+  searches: 10
+  print_files: false                    # log every non-hardlinked file
   source_dirs:
-    - path: /media/movies
-      mode: resolve                     # scan | resolve (default: resolve)
-    - path: /media/tv
-      mode: resolve
-  exclude_profiles: []                  # ARR quality-profile names to skip
-  exclude_movies: []                    # movie titles to skip
-  exclude_series: []                    # series titles to skip
-  instances:
-    - radarr_main
-    - sonarr_main
+    - { path: /media/movies, mode: resolve }   # scan | resolve
+    - { path: /media/tv,     mode: resolve }
+  exclude_profiles: []                  # quality profile names
+  exclude_movies: []
+  exclude_series: []
+  instances: [radarr_main, sonarr_main]
 ```
 
 ---
 
 ## ❓ `unmatched_assets`
 
-Reports media items that don't have a matching poster in your renamed tree. Report-only — never changes anything.
+Reports library items with no matching poster. Changes nothing.
 
-**Run modes:** Cancellable: yes. Report-only (no `dry_run`).
+**Setup:** list `instances` (Radarr/Sonarr/Lidarr). To also report Plex collections without a poster, pick libraries under `plex_scope` (no libraries = all enabled ones). Tune the `ignore_*` filters. Run it on its own or from `poster_renamerr` (`report_unmatched_assets`).
 
-**Setup**
-1. List `instances`. String form includes the whole instance; dict form (with `library_names`) limits which Plex libraries count.
-2. Tune the `ignore_*` filters.
-3. Run standalone or chain it via `poster_renamerr.report_unmatched_assets: true`.
+**Flagged** when an item has no matched poster, passes your filters, and is released or already has a file (announced / TBA / upcoming items with nothing on disk are skipped). `ignore_unmonitored` respects per-season monitoring.
 
-**What gets flagged** (all must hold): cache `matched=0`; status not in `{announced, tba, upcoming, deleted}`; content actually exists (Radarr `hasFile`; Sonarr `episodeFileCount > 0`); passes your `ignore_*` filters. `ignore_unmonitored` honors the per-season monitored flag.
-
-**Where to act:** open **Assets → Statistics** (`/poster/statistics`). Each unmatched row has a **Request** button that copies a Discord-ready block (title + TMDb link; series add `Missing main poster` / `Missing seasons: …`, with a direct season link when exactly one is missing).
+**Where to act:** **Assets → Unmatched Assets** (`/poster/unmatched`) to ignore an item or a season, pick a poster, or approve a match — see [UI Guide](UI-Guide#posterunmatched--unmatched-assets). **Assets → Statistics** has a **Request** button per row that copies a Discord-ready request (title, TMDb link, and for series the missing seasons).
 
 ### Config
 
 ```yaml
 unmatched_assets:
   log_level: info
-  ignore_folders: []                    # folders to skip while scanning posters
-  ignore_profiles: []                   # ARR quality profiles to ignore
-  ignore_titles: []                     # media titles to ignore
-  ignore_tags: []                       # ARR tags to ignore
-  ignore_collections: []                # Plex collection names to ignore
-  ignore_unmonitored: false             # skip unmonitored items (per-season aware)
-  instances:
-    - radarr_main
-    - sonarr_main
-    - plex_main:                        # dict form narrows to specific libraries
-        library_names: ["Movies", "TV Shows"]
+  ignore_folders: []
+  ignore_profiles: []                   # quality profiles
+  ignore_titles: []
+  ignore_tags: []                       # ARR tags
+  ignore_collections: []                # Plex collections
+  ignore_unmonitored: false
+  instances: [radarr_main, sonarr_main]
+  plex_scope:                           # default []; report collections without a poster
+    - instance: plex_main
+      library_names: ["Movies"]
 ```
 
 ---
 
 ## ⬆️ `upgradinatorr`
 
-Picks a fixed number of items per ARR instance that haven't been searched recently, fires an upgrade search, and tags them so they aren't re-picked right away. Lidarr fully supported.
+Each run picks a set number of not-yet-searched items per ARR instance, searches them, and tags them, so every item gets a turn. Lidarr is fully supported. The run summary lists what was actually upgraded or downloaded (from the ARR's history), not just what was grabbed.
 
-**Run modes:** Cancellable: yes.
+**Profiles** (`instances_list`) — one or more per instance:
+- `count` and `search_mode`: `upgrade` (every untagged item), `missing` (no file), or `cutoff` (below the quality cutoff).
+- An optional `label`, an `enabled` switch, and an optional own `schedule` (without one, the profile runs with the main Upgradinatorr schedule or **Run now**).
+- `tag_name` (blank = `checked`) marks searched items; `ignore_tag` (blank = `ignore`) excludes items. `unattended: true` clears the tags and starts over once every item is tagged.
+- `queue_block_hours` (default 72) skips an item that already has a download waiting to import, until that download is older than this — so a second copy isn't grabbed. `0` = off.
+- Sonarr: `season_monitored_threshold` is a percentage (0–100); a season with fewer monitored episodes is not searched.
 
-**Setup**
-1. Add each instance under `instances_list` with a `count`, `tag_name`, `ignore_tag`, and `search_mode` (`upgrade` | `missing` | `cutoff`).
-2. For Sonarr/Lidarr, choose `count_mode` (below).
+**`count_mode`** (Sonarr and Lidarr):
 
-**`count_mode` (Sonarr + Lidarr only):**
-
-| Mode | What `count` caps | Tagging |
+| Mode | `count` caps | Tagging |
 |---|---|---|
-| `series_artist` *(default)* | Series / artists processed per run (all monitored children searched) | Parent tagged after one pass |
-| `season_album` | Individual `SeasonSearch` / `AlbumSearch` calls per run | Parent tagged only when all children searched (progress persisted, resumes across runs) |
+| `series_artist` *(default)* | Series / artists per run (every monitored season/album searched) | After one pass |
+| `season_album` | Season / album searches per run — gentler on trackers | When all children are searched; progress resumes next run |
 
-Switching modes is safe — leftover progress rows clear automatically when a parent next gets tagged.
+Switching modes is safe.
 
 ### Config
 
@@ -616,24 +530,20 @@ upgradinatorr:
   dry_run: false
   log_level: info
   instances_list:
-    - instance: radarr_main
-      count: 10                         # items to search per run
-      tag_name: chub-upgradinatorr      # tag applied after search
-      ignore_tag: ignore                # skip items carrying this tag
+    - label: Movies upgrades
+      enabled: true
+      instance: radarr_main
+      count: 10
+      tag_name: checked
+      ignore_tag: ignore
       unattended: false
       search_mode: upgrade              # upgrade | missing | cutoff
+      queue_block_hours: 72
     - instance: sonarr_main
-      count: 5                          # interpreted by count_mode
-      count_mode: season_album          # series_artist (default) | season_album
-      tag_name: chub-upgradinatorr
-      ignore_tag: ignore
-      season_monitored_threshold: 0.5   # Sonarr: require ≥ this fraction of monitored seasons
-      search_mode: upgrade
-    - instance: lidarr_main
+      schedule: "daily(03:00)"          # empty = runs with the main schedule
       count: 5
-      count_mode: season_album          # 5 album searches/run, resumes mid-artist
-      tag_name: chub-upgradinatorr
-      ignore_tag: ignore
+      count_mode: season_album          # series_artist | season_album
+      season_monitored_threshold: 50    # percent of a season's episodes monitored
       search_mode: upgrade
 ```
 
@@ -641,18 +551,18 @@ upgradinatorr:
 
 ## ✏️ `renameinatorr`
 
-Walks Radarr, Sonarr and Lidarr and applies the ARR's own naming scheme to existing files and folders — useful after changing a naming template.
-
-**Run modes:** Cancellable: yes.
+Applies each ARR's own naming scheme to existing files and folders in Radarr, Sonarr and Lidarr — useful after changing a naming template.
 
 **Setup**
-1. Set `count` (total items per run) — or use `radarr_count`/`sonarr_count`/`lidarr_count` to override per type. `count` accepts an integer **or** an empty string `""` meaning "all items".
-2. Set `ignore_tags` (comma-separated ARR tag names) to skip items.
-3. Set `refresh_before_rename: true` to trigger a metadata refresh in the ARR before reading the rename list (skipped on dry runs).
+1. `count` is the batch size (`""` = everything); `radarr_count` / `sonarr_count` / `lidarr_count` override it when above 0.
+2. `tag_name` spreads a large library over several runs: each checked item is tagged, untagged items go first, and once all are tagged the tags are cleared and the cycle restarts.
+3. `enable_batching: true` runs **every** batch in one go (batch size `count`, or 100). Off, a run does one batch.
+4. `ignore_tags` (comma-separated) skips items.
+5. `refresh_before_rename: true` refreshes each item first so renames pick up new titles (for example Sonarr `TBA` episodes). Slower; skipped on dry runs.
 
-**Folder renames** ask the ARR for each item's folder name first. A folder is left alone when another folder or item already has the new name, when it sits in a subfolder of its root folder, or when the new name would drop its year, an id or its title (usually missing metadata). The notification counts these; the log says why for each. A dry run shows the folder renames it would make.
+**Folder renames** ask the ARR for each folder's name first. A folder is left alone when the new name is taken, when it sits in a subfolder of its root folder, or when the new name would drop its year, an id or its title (usually missing metadata). The summary counts these and the log says why. A dry run lists the folder renames it would make.
 
-**Checks** — renameinatorr waits for any refresh the ARR is running before it renames or moves, then checks every renamed item's files. It refreshes only items whose records no longer match their files, and never while a file is missing; a missing file stops the run for that instance and is listed in the notification.
+**Checks:** it waits for any running ARR refresh before renaming or moving, then checks each renamed item's files. It refreshes only items whose records no longer match their files, never while a file is missing. A missing file stops the run for that instance and is listed in the summary.
 
 ### Config
 
@@ -661,32 +571,22 @@ renameinatorr:
   dry_run: false
   log_level: info
   rename_folders: true
-  refresh_before_rename: false          # refresh ARR metadata before reading the rename list (skipped on dry run)
-  count: 100                            # total items per run; integer OR "" = all items
-  radarr_count: 0                       # override per type (used when count drives the rest)
+  refresh_before_rename: false
+  count: 100                            # integer, or "" = all items
+  radarr_count: 0                       # 0 = use count
   sonarr_count: 0
-  lidarr_count: 0
-  tag_name: chub-renameinatorr
-  ignore_tags: ""                       # comma-separated ARR tag names; items carrying any are skipped
-  enable_batching: false                # batch API calls for speed
-  instances:
-    - radarr_main
-    - sonarr_main
-    - lidarr_main
+  lidarr_count: 0                       # artists
+  tag_name: renamed                     # default ""; "" = no tagging
+  ignore_tags: ""
+  enable_batching: false
+  instances: [radarr_main, sonarr_main, lidarr_main]
 ```
-
-| Field | Default | Purpose |
-|---|---|---|
-| `refresh_before_rename` | `false` | Refresh ARR metadata first so renamed-on-TVDB/TMDB items pick up new names. Skipped on dry runs. |
-| `count` | `100` | Total items per run. Integer, or `""` for all items. |
 
 ---
 
 ## 🩺 `health_checkarr`
 
-Checks each ARR's health feed for items removed from TMDB/TVDB (Radarr `RemovedMovieCheck`, Sonarr `RemovedSeriesCheck`) and deletes them from the ARR. Radarr and Sonarr only.
-
-**Run modes:** Cancellable: yes. Use `dry_run: true` to preview deletions.
+Reads each ARR's health feed for items removed from TMDB/TVDB (Radarr `RemovedMovieCheck`, Sonarr `RemovedSeriesCheck`) and **deletes them from the ARR**. Radarr and Sonarr only. Preview with `dry_run: true` first.
 
 ### Config
 
@@ -694,38 +594,33 @@ Checks each ARR's health feed for items removed from TMDB/TVDB (Radarr `RemovedM
 health_checkarr:
   dry_run: false
   log_level: info
-  instances:
-    - radarr_main
-    - sonarr_main
+  instances: [radarr_main, sonarr_main]
 ```
 
 ---
 
 ## 🪺 `nestarr`
 
-Scans for two library problems and reports them — never moves or deletes. (1) Compares your ARR cache against Plex and flags mismatches (in ARR but not Plex, in Plex but tracked by no ARR). (2) Detects **nested paths** (tracked media inside another tracked item's folder, usually a botched import).
+Reports library problems; never moves or deletes:
 
-**Run modes:** Cancellable: yes. Report-only.
+1. **Unmatched** — items in the ARR but not Plex, or in Plex but in no ARR, from a fresh Plex walk. Only libraries in `library_mappings`; off without mappings.
+2. **Nested paths** — tracked media inside another item's folder, usually a botched import.
+3. **Strays** — folders or video files in an ARR root folder that no item tracks.
+4. **File records** (Radarr/Sonarr) — video files in a tracked folder the ARR doesn't know about, and recorded files missing from disk.
 
-**Setup**
-1. Add `library_mappings` to scope ARR↔Plex library pairs.
-2. Add `path_mapping` (`arr_path` / `local_path`) when ARR and CHUB see media at different paths.
+Add `path_mapping` when the ARR and CHUB see media at different paths. Results also show on **Library → Manage → Unmatched & Nested Media**, which can start a scan.
 
 ### Config
 
 ```yaml
 nestarr:
   log_level: info
-  library_mappings:                     # scope to specific ARR↔Plex library pairs
+  library_mappings:
     - arr_instance: radarr_main
       plex_instances:
         - instance: plex_main
           library_names: ["Movies"]
-    - arr_instance: sonarr_main
-      plex_instances:
-        - instance: plex_main
-          library_names: ["TV Shows"]
-  path_mapping:                         # translate ARR paths → local paths when volumes differ
+  path_mapping:                         # ARR path → CHUB path
     - arr_path: /media/movies
       local_path: /data/movies
 ```
@@ -734,17 +629,18 @@ nestarr:
 
 ## ☁️ `sync_gdrive`
 
-Pulls poster assets from Google Drive folders into a local directory using `rclone`. Supports OAuth tokens or a service-account JSON file (SA preferred).
+Pulls poster assets from Google Drive folders into local folders with `rclone`.
 
-**Run modes:** Cancellable: yes.
+**Authentication**
+- `gdrive_sa_location` — a service-account JSON keyfile, used whenever the file exists.
+- Otherwise your own OAuth `client_id` / `client_secret` (shown when no keyfile path is set).
+- `token` — OAuth token JSON that signs in as **you**, needed for uploads (e.g. from the CL2K maker) because a service account can't own files in a personal Drive. Get one with `rclone authorize "drive"` (add `"CLIENT_ID" "CLIENT_SECRET"` for your own client) and paste the whole JSON.
 
-**Setup**
-1. Provide auth: `gdrive_sa_location` (preferred) **or** the OAuth `client_id` / `client_secret` / `token` triple.
-2. Add each Drive folder under `gdrive_list` with an `id`, `location`, and `name`.
+> **⚠️ rclone's shared client ID is going away.** With no readable keyfile and no client ID of your own, rclone falls back to its built-in client, which shares one 10 requests/sec quota with every rclone user and is retired during 2026. The settings page warns when this applies. Use a keyfile or [create your own client ID](https://rclone.org/drive/#making-your-own-client-id). For service accounts, see the DAPS wiki's [rclone guide](https://github.com/Drazzilb08/daps/wiki/rclone-configuration).
 
-> **Gotcha:** `sync_location`, `gdrive_sa_location`, and folder IDs can't contain null bytes or start with `-` (a safety check against rclone-flag injection).
+**Drives:** add each folder to `gdrive_list` with a `name`, `id` and `location`, or pick from **Gdrive Presets** (the bulk picker adds several; CHUB tells you when an update adds presets). Drives are `poster_renamerr` sources automatically; turn on **Browse only** (`search_only`) for "Extras" drives you only want in Assets Search. Removing a drive deletes its local folder if it's empty (`prune_orphan_drives`); one that still holds files is reported.
 
-For service-account creation and the rclone OAuth flow, see the DAPS wiki's [rclone configuration guide](https://github.com/Drazzilb08/daps/wiki/rclone-configuration) — CHUB uses the same backend.
+> **Gotcha:** a drive's `location` and `id`, and `gdrive_sa_location`, can't contain a null byte or start with `-`.
 
 ### Config
 
@@ -752,48 +648,46 @@ For service-account creation and the rclone OAuth flow, see the DAPS wiki's [rcl
 sync_gdrive:
   dry_run: false
   log_level: info
-  verbose: false                        # log individual file actions (Copied/Deleted/Updated/Renamed)
-  gdrive_sa_location: /config/gdrive-sa.json   # preferred — service account JSON
-  # OR the OAuth client triple (alternative to gdrive_sa_location):
+  verbose: false                        # log every file rclone copies, deletes or renames
+  gdrive_sa_location: /config/gdrive-sa.json
   # client_id: "<oauth-client-id>"
   # client_secret: "<oauth-client-secret>"
   # token: "<rclone-token-json>"
+  prune_orphan_drives: true             # YAML only
   gdrive_list:
-    - id: "<google-drive-folder-id>"
-      location: /posters/gdrive-pull
-      name: "Community poster mirror"
+    - name: "Community poster mirror"
+      id: "<google-drive-folder-id>"
+      location: /posters/gdrive/community
+      search_only: false
 ```
 
 ---
 
 ## 🧼 `plex_maintenance`
 
-Runs Plex-side housekeeping on its own schedule (split from `poster_cleanarr` so heavy chores run less often). Four independent toggles:
+Plex housekeeping on its own schedule, for the whole server (regardless of the libraries opted in on **Settings → Instances**). Four tasks, all off by default:
 
-- **`empty_trash`** — `library.emptyTrash()`, permanently removes items marked for deletion.
-- **`clean_bundles`** — `library.cleanBundles()`, drops orphaned `.bundle` dirs.
-- **`optimize_db`** — `library.optimize()`, VACUUMs Plex's metadata DB. Longest-running; run monthly.
-- **`photo_transcoder`** — deletes `$PLEX/Cache/PhotoTranscoder/` files directly; runs even if Plex is unreachable.
+- **`empty_trash`** — permanently removes items Plex has marked deleted.
+- **`clean_bundles`** — drops orphaned `.bundle` folders.
+- **`optimize_db`** — VACUUMs Plex's database. The slowest; run it monthly.
+- **`photo_transcoder`** — deletes Plex's `Cache/PhotoTranscoder/` files directly; works even if Plex is unreachable. Needs `plex_path` (the same value as `poster_cleanarr`); empty = skipped.
 
-**Run modes:** Cancellable: **partial**. `photo_transcoder` checks the cancel flag per file; the three Plex-API tasks run to completion (Plex's API has no interrupt). Restart the container to kill one mid-run.
-
-> **Gotcha:** `photo_transcoder` needs `plex_path` pointed at the Plex application-support dir (containing `Cache/PhotoTranscoder/`). Empty `plex_path` = photo cleanup silently skipped.
+Cancel stops `photo_transcoder`, but the three Plex tasks run to completion — restart the container to kill one.
 
 ### Config
 
 ```yaml
 plex_maintenance:
   log_level: info
-  dry_run: false                # log what each task would do without changing anything
-  empty_trash: true
+  dry_run: false
+  empty_trash: true                     # all four default to false
   clean_bundles: true
-  optimize_db: false            # heavier — run on a slower cron
+  optimize_db: false
   photo_transcoder: true
-  plex_path: /plex              # Plex application-support dir (for photo cache cleanup)
-  sleep: 60                     # seconds to pause between Plex-API tasks
-  timeout: 600                  # seconds to wait for the Plex connection
-  instances:
-    - plex_main
+  plex_path: /plex
+  sleep: 60                             # seconds between tasks
+  timeout: 600                          # Plex connection timeout (seconds)
+  instances: [plex_main]
 ```
 
 ---

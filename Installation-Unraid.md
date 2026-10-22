@@ -2,9 +2,7 @@
 
 # Installation — Unraid
 
-Install CHUB on Unraid using the bundled Docker template or by filling the Add Container form by hand.
-
-CHUB isn't in Community Applications yet. Pick one of the two options below.
+CHUB isn't in Community Applications yet. Use the bundled template or fill in the Add Container form by hand.
 
 ## Option A — Drop in the XML template
 
@@ -20,14 +18,14 @@ The template pre-fills paths, ports, and env vars in the **Docker → Add Contai
 2. In the web UI: **Docker → Add Container** → pick **chub** from the **Template** dropdown.
 3. Adjust host paths and `TZ`, then **Apply**.
 
-Defaults: `PUID=99`, `PGID=100`, `UMASK=002`, paths under `/mnt/user/appdata/chub` and `/mnt/user/data`.
+Defaults: `PUID=99`, `PGID=100`, `UMASK=002`, `TZ=Etc/UTC`, image `:latest`, paths under `/mnt/user/appdata` and `/mnt/user/data`. The template has no `/posters` mapping; add one if your poster modules need it.
 
 ## Option B — Manual Add Container
 
 | Field | Value |
 | --- | --- |
 | **Name** | `chub` |
-| **Repository** | `ghcr.io/chodeus/chub:latest` |
+| **Repository** | `ghcr.io/chodeus/chub:latest` (or `:full` — see [Image tags](Installation#image-tags)) |
 | **Network Type** | `bridge` |
 | **Port** | `8000:8000` (host:container) |
 
@@ -39,7 +37,7 @@ Defaults: `PUID=99`, `PGID=100`, `UMASK=002`, paths under `/mnt/user/appdata/chu
 | `/media` | `/mnt/user/data/media/` |
 | `/data` | `/mnt/user/data/` (cross-volume nohl/jduparr walks) |
 | `/kometa` | your Kometa asset folder |
-| `/plex` | Plex's `Library/Application Support/Plex Media Server/` (only for `poster_cleanarr`) |
+| `/plex` | Plex's `Library/Application Support/Plex Media Server/` (only for `poster_cleanarr` and `plex_maintenance`) |
 
 ### Variables
 
@@ -56,7 +54,7 @@ Once running, open **http://<unraid-host>:8000** and follow [First Run](First-Ru
 
 - **Auto-start** under **Advanced view** to bring CHUB up with the array.
 - Unraid writes as `99:100`; CHUB runs as the same pair by default, so appdata is writable out of the box. More on [PUID/PGID](Installation#puid--pgid--permissions).
-- **Pinning:** a date tag (`ghcr.io/chodeus/chub:2026.04.20`) is more stable than `:latest`.
+- **Pinning:** a release tag (`ghcr.io/chodeus/chub:vX.Y.Z`, or `vX.Y.Z-full`) is more stable than `:latest`, which moves with every change on `main`.
 
 ---
 **Next:** [First Run](First-Run) · **Related:** [Installation](Installation)

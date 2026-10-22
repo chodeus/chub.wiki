@@ -2,13 +2,14 @@
 
 # Webhooks
 
-CHUB exposes one inbound webhook so Sonarr, Radarr, or Tautulli can push a fresh poster the moment a new item lands — no waiting for the next scheduled run.
+One inbound webhook lets Sonarr, Radarr or Tautulli trigger a poster job the moment a new item lands.
 
 ## On this page
 - [The endpoint](#the-endpoint)
 - [Authentication](#authentication)
 - [Accepted event types](#accepted-event-types)
 - [Wiring your *arr / Tautulli](#wiring-your-arr--tautulli)
+- [Which instance sent it](#which-instance-sent-it)
 - [Plex availability retry](#plex-availability-retry)
 - [Force re-uploads per instance](#force-re-uploads-per-instance)
 - [Recent callers](#recent-callers)
@@ -21,11 +22,11 @@ CHUB exposes one inbound webhook so Sonarr, Radarr, or Tautulli can push a fresh
 POST http://<chub-host>:8000/api/webhooks/poster/add
 ```
 
-**Settings → Webhooks** renders this URL with your current origin and a one-click copy button.
+**Settings → Webhooks** shows it with a copy button.
 
-**On a call:** the payload is validated, deduplicated against a persistent 600-second rolling cache (keyed on media identity, survives restarts), and a poster job is enqueued scoped to that one item. The job runs the same pipeline as a scheduled `poster_renamerr`: rename → border replacer (if enabled) → apply, where "apply" follows the module's `apply_method` (`plex` uploads to Plex; `kometa` writes into `destination_dir`).
+Each call queues a poster job for that one item, running the same steps as `poster_renamerr`: rename → border (if enabled) → apply by its `apply_method`. Repeats of the same item, event, instance and season within 600 seconds are dropped (this survives restarts).
 
-Sonarr `Download` / `EpisodeFileImported` are **season-aware**: when the payload carries `episodes[*].seasonNumber`, CHUB re-checks only that season's posters instead of walking every season.
+Sonarr sends one webhook per episode; episodes from one season collapse into one job that checks only that season's posters. Lidarr isn't supported.
 
 ## Authentication
 
@@ -33,38 +34,42 @@ Auth is **optional** and off by default. Set `general.webhook_secret` (in `confi
 
 | Method | How | Use for |
 | --- | --- | --- |
-| **Header** (preferred) | `X-Webhook-Secret: <secret>` | Sonarr, Radarr |
-| **Query param** (fallback) | `?secret=<secret>` | Tautulli, shortcut apps that can't send headers |
+| **Header** | `X-Webhook-Secret: <secret>` | Sonarr, Radarr (manual setup) |
+| **Query param** | `?secret=<secret>` | Tautulli, auto-setup, and anything that can't send headers |
 
-A wrong or missing secret returns `401`. Empty secret = unauthenticated (fine on a trusted LAN; don't expose it to the open internet). **Settings → Webhooks** masks the secret with a Reveal/Hide toggle and copy buttons for the header form, the `?secret=` URL, and the plain URL.
-
-> See [Configuration](Configuration) for where `webhook_secret` and the retry knobs live in `config.yml`. This page is their canonical reference.
+A wrong or missing secret returns `401`. With no secret the endpoint is open — fine on a trusted LAN, and the Webhooks page warns about it. The page has copy buttons for the header, the `?secret=` URL and the plain URL.
 
 ## Accepted event types
 
-Only events for a new on-disk file are processed. Anything else gets a `200` ack and is dropped.
+Only new items and files are processed; anything else gets a `200` and is dropped.
 
 | Event | Sonarr trigger | Radarr trigger | Processed? |
 | --- | --- | --- | --- |
-| `Download` | On Import / On Upgrade | On Import / On Upgrade | ✅ |
-| `EpisodeFileImported` | On Import (v4+) | — | ✅ |
-| `MovieFileImported` | — | On Import (v5+) | ✅ |
+| `Download` | On File Import / On File Upgrade / On Import Complete | On File Import / On File Upgrade | ✅ |
 | `SeriesAdd` | On Series Add | — | ✅ |
 | `MovieAdded` | — | On Movie Added | ✅ |
 | `Test` | (Test button) | (Test button) | ✅ acked, no job |
 | `Grab` | On Grab | On Grab | 🚫 file not on disk yet |
-| `Rename` | On Rename | — | 🚫 ignored |
+| `Rename` | On Rename | On Rename | 🚫 ignored |
 | `*FileDelete`, `*Delete`, `HealthIssue`, `ApplicationUpdate`, … | — | — | 🚫 ignored |
 
 ## Wiring your *arr / Tautulli
 
-### Sonarr / Radarr
+### Auto-setup (Radarr / Sonarr)
+
+**Settings → Webhooks → Auto-setup** adds CHUB's webhook to each Radarr and Sonarr through their API.
+
+1. Check **CHUB base URL (as your *arrs reach it)**. It must be reachable *from the *arr containers* — behind a reverse proxy that's usually a LAN IP or Docker service name, not the public hostname. It's filled in from `general.public_url` if set, else from an existing CHUB webhook in your *arrs, else from your browser address.
+2. Click **Set up webhooks**. Each *arr gets a webhook with `?instance=<name>` (and `?secret=` if you set one) in its URL. Only **On File Import** is turned on; tick **Also trigger on file upgrade** to add **On File Upgrade** (usually unnecessary).
+3. The card shows each instance's state. **Fix all** repairs any whose webhook has drifted from what CHUB would write. A webhook you made yourself under a different name is never touched.
+
+### Sonarr / Radarr by hand
 
 1. **Settings → Connect → + → Webhook**.
 2. **URL:** copy from CHUB's **Settings → Webhooks** page.
 3. **Method:** `POST`.
-4. **Notification Triggers:** check **On Import** and **On Upgrade**, plus:
-   - **Sonarr** → also **On Series Add**.
+4. **Notification Triggers:** check **On File Import** and **On File Upgrade**, plus:
+   - **Sonarr** → also **On Series Add** (**On Import Complete** also works — CHUB de-duplicates it).
    - **Radarr** → also **On Movie Added**.
 
    Leave the rest unchecked — CHUB ignores them.
@@ -73,35 +78,39 @@ Only events for a new on-disk file are processed. Anything else gets a `200` ack
 
 ### Tautulli
 
-Useful as a single trigger source that also catches Plex-side adds the *arrs don't see (manual uploads, Watchlist auto-adds).
+Also catches items added on the Plex side that the *arrs never see.
 
 1. **Settings → Notification Agents → Add a new notification agent → Webhook**.
 2. **URL:** Tautulli has no Headers field — use the **`?secret=` URL form** from CHUB's Webhooks page (or the plain URL if no secret is set).
 3. **Triggers:** Recently Added is usually enough.
 4. **Data format:** JSON. Leave the template blank.
 
+## Which instance sent it
+
+CHUB works out which instance sent each webhook:
+
+1. **`?instance=<name>`** in the URL (or an `X-Chub-Instance: <name>` header) names the instance outright. Auto-setup always adds it. Use the exact instance name from **Settings → Instances**.
+2. Otherwise, by the **caller's IP**. A Docker service name like `sonarr` is resolved automatically. Two instances on the **same** IP but different ports are told apart by the payload's instance name, so give each Sonarr/Radarr a distinct **Instance Name** (*arr **Settings → General**).
+3. **Behind a reverse proxy** (Traefik/nginx/Caddy) the caller's IP is the proxy's. CHUB honors `X-Forwarded-For` from any proxy listed in `general.trusted_proxies` (default `private` = any LAN / loopback / Docker address); a forged header from an untrusted caller is ignored.
+
+If CHUB still can't tell instances apart (host networking, identical names, or an untrusted proxy), use `?instance=`.
+
 ## Plex availability retry
 
-A webhook usually fires before Plex has indexed the new file, so CHUB waits for the item to appear before pushing posters. Defaults give a ~5.5-minute window. For a Sonarr season import, the wait is season-aware (waits for that specific season folder).
+A webhook usually arrives before Plex has scanned the new file, so CHUB waits for the item (or, for Sonarr, that season) to appear. The defaults allow about 5.5 minutes.
 
 ```yaml
 general:
-  webhook_initial_delay: 30   # seconds before the first Plex check
-  webhook_retry_delay: 30     # seconds between retries
-  webhook_max_retries: 10     # total attempts
+  webhook_initial_delay: 30   # seconds before the first Plex check (0–3600)
+  webhook_retry_delay: 30     # seconds between checks (1–3600)
+  webhook_max_retries: 10     # max retries (0–100)
 ```
-
-| Field | Default | Range / note |
-| --- | --- | --- |
-| `webhook_initial_delay` | 30s | wait before the first check |
-| `webhook_retry_delay` | 30s | wait between retries |
-| `webhook_max_retries` | 10 | total attempts |
 
 If the budget runs out, the upload is skipped and the next scheduled `poster_renamerr` picks it up.
 
 ## Force re-uploads per instance
 
-By default CHUB hashes each poster on disk and skips the upload if it's unchanged — so a webhook for an unchanged poster is a no-op. To force every webhook from an instance to re-push (e.g. a wiped Plex library), set `webhook_force_reupload: true` on that *arr instance (**Settings → Instances** or `config.yml`):
+CHUB skips uploading a poster that hasn't changed. To make every webhook from an instance re-push (e.g. after wiping a Plex library), turn on **Force re-upload on webhook** for it on **Settings → Instances**, or set `webhook_force_reupload: true`:
 
 ```yaml
 instances:
@@ -112,32 +121,36 @@ instances:
       webhook_force_reupload: true   # webhooks from this Sonarr always re-push
 ```
 
-The flag only affects webhook-triggered uploads from that instance. Scheduled and manual runs still respect the hash-skip.
+Scheduled and manual runs still skip unchanged posters.
 
 ## Recent callers
 
-Every webhook job records source host, endpoint, event type, and user agent. **Settings → Webhooks** rolls up the last 7 days as `client_host → endpoint` with call counts and status — handy for spotting a noisy integration or confirming a freshly wired *arr is reaching CHUB.
+**Settings → Webhooks** lists the last 7 days of calls by host and endpoint, with counts and status — handy to confirm a newly wired *arr is reaching CHUB.
 
 ## Troubleshooting
 
-- **`401 Unauthorized`** — `webhook_secret` is set but the caller isn't sending the header or `?secret=`. Copy a pre-applied URL/header from **Settings → Webhooks**.
+- **`401 Unauthorized`** — `webhook_secret` is set but the caller isn't sending the header or `?secret=`. Copy a pre-applied URL/header from **Settings → Webhooks**, or re-run auto-setup after changing the secret.
 - **`404 Not Found`** — path typo. It's `/api/webhooks/poster/add`.
 - **`200` but nothing happens** — the event isn't on the allow-list (e.g. **On Grab**), the same item fired within the 600s dedup window (look for `Duplicate webhook debounced` at debug level), or the job ran but failed downstream (check **Settings → Jobs**).
-- **Sonarr "Test connection failed"** — network issue; Sonarr can't reach CHUB. Verify from inside its container: `curl -I http://chub:8000/api/health`.
+- **Poster went to the wrong library / instance** — see [Which instance sent it](#which-instance-sent-it); add `?instance=<name>` to the URL.
+- **Sonarr "Test connection failed"** — network issue; Sonarr can't reach CHUB. Verify from inside its container: `curl -sS http://chub:8000/api/health`.
 - **Download didn't get its poster** — the Plex availability budget ran out before Plex finished scanning. Bump `webhook_max_retries` or wait for the next scheduled rename.
 
 See [Troubleshooting](Troubleshooting) for more.
 
 ## Additional HTTP triggers
 
-Not Sonarr/Radarr-style webhooks — plain HTTP triggers for module runs you can fire from external automation (cron, Home Assistant, a phone shortcut). Each is rate-limited and honours `general.webhook_secret` the same way. CHUB's own UI runs these modules from their dedicated pages.
+Endpoints for external automation (cron, Home Assistant, a phone shortcut). All `/api/webhooks/*` routes are rate-limited. **Auth** is either the webhook secret or a logged-in session (`Authorization: Bearer <token>`; not needed when the login is off).
 
-| Method | Endpoint | What it does |
-| --- | --- | --- |
-| `GET` | `/api/webhooks/unmatched/status` | Return the current unmatched-assets summary. |
-| `POST` | `/api/webhooks/unmatched/process` | Enqueue an `unmatched_assets` run. |
-| `GET` | `/api/webhooks/wiring` | Return the poster/add path + optional secret (used by CHUB's UI to build URLs). |
-| `GET` | `/api/jobs/webhook-origins?days=7` | Summarize recent webhook calls by `client_host` + endpoint. |
+| Method | Endpoint | Auth | What it does |
+| --- | --- | --- | --- |
+| `POST` | `/api/webhooks/unmatched/process` | secret | Enqueue an `unmatched_assets` run. |
+| `GET` | `/api/webhooks/unmatched/status` | session | Return the current unmatched-assets summary. |
+| `GET` | `/api/webhooks/wiring` | session | Return the poster/add path + optional secret (used by CHUB's UI to build URLs). |
+| `GET` | `/api/webhooks/provision/status` | session | Each *arr's auto-setup state (never the secret URL). |
+| `POST` | `/api/webhooks/provision` | session | Add or repair CHUB's webhook in the named *arrs (or `all`). |
+| `POST` | `/api/webhooks/provision/remove` | session | Remove CHUB's webhook from the named *arrs. |
+| `GET` | `/api/jobs/webhook-origins?days=7` | session | Summarize recent webhook calls by `client_host` + endpoint. |
 
 ---
 **Next:** [Troubleshooting](Troubleshooting) · **Related:** [Configuration](Configuration), [Modules](Modules)
