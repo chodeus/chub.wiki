@@ -17,8 +17,6 @@ CHUB is a self-hosted web app that keeps a Plex library tidy. Point it at your R
 
 Run it in Docker, open it in a browser, configure it once, then let it work.
 
-> **ℹ️ Note on this documentation:** These wiki pages are AI-drafted (with Anthropic's Claude) against the actual source and human-reviewed before they land. If a page disagrees with the app, trust the code and please [open an issue](https://github.com/chodeus/chub/issues).
-
 ## 🚀 Where to start
 
 New install? Follow these in order:
