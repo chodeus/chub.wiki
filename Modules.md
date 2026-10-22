@@ -641,14 +641,18 @@ upgradinatorr:
 
 ## ✏️ `renameinatorr`
 
-Walks Radarr/Sonarr and applies the ARR's own naming scheme to existing files — useful after changing a naming template.
+Walks Radarr, Sonarr and Lidarr and applies the ARR's own naming scheme to existing files and folders — useful after changing a naming template.
 
 **Run modes:** Cancellable: yes.
 
 **Setup**
-1. Set `count` (total items per run) — or use `radarr_count`/`sonarr_count` to override per type. `count` accepts an integer **or** an empty string `""` meaning "all items".
+1. Set `count` (total items per run) — or use `radarr_count`/`sonarr_count`/`lidarr_count` to override per type. `count` accepts an integer **or** an empty string `""` meaning "all items".
 2. Set `ignore_tags` (comma-separated ARR tag names) to skip items.
 3. Set `refresh_before_rename: true` to trigger a metadata refresh in the ARR before reading the rename list (skipped on dry runs).
+
+**Folder renames** ask the ARR for each item's folder name first. A folder is left alone when another folder or item already has the new name, when it sits in a subfolder of its root folder, or when the new name would drop its year, an id or its title (usually missing metadata). The notification counts these; the log says why for each. A dry run shows the folder renames it would make.
+
+**Checks** — renameinatorr waits for any refresh the ARR is running before it renames or moves, then checks every renamed item's files. It refreshes only items whose records no longer match their files, and never while a file is missing; a missing file stops the run for that instance and is listed in the notification.
 
 ### Config
 
@@ -661,12 +665,14 @@ renameinatorr:
   count: 100                            # total items per run; integer OR "" = all items
   radarr_count: 0                       # override per type (used when count drives the rest)
   sonarr_count: 0
+  lidarr_count: 0
   tag_name: chub-renameinatorr
   ignore_tags: ""                       # comma-separated ARR tag names; items carrying any are skipped
   enable_batching: false                # batch API calls for speed
   instances:
     - radarr_main
     - sonarr_main
+    - lidarr_main
 ```
 
 | Field | Default | Purpose |
