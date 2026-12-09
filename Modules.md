@@ -367,7 +367,7 @@ Promote each pass `report` → `move` → `remove` after checking a run.
 - **Orphan** keeps a file if its id tag **or** its title matches. CHUB re-syncs the `orphan_instances` first and skips the pass if that fails. `include_collections` keeps collection posters; `orphan_ignore_titles` exempts titles.
 - **Stale** always keeps the folder that matches the media, and never moves or removes a duplicate while that folder isn't on disk yet.
 
-**Instances:** `instances` is Plex only. `orphan_instances` is the Radarr/Sonarr libraries that define which assets are legitimate; empty = fall back to `instances` (older configs that mixed both are split automatically).
+**Instances:** `instances` is Plex only. `orphan_instances` is the Radarr/Sonarr libraries that define which assets are legitimate, for the orphan and stale-duplicate passes; while it is empty, both passes stop with an error (older configs that mixed both are split automatically).
 
 > **Gotcha:** `plex_path` is the container path of the **Plex Media Server data folder** — the one containing `Metadata/`, `Cache/` and `Plug-in Support/`. Mount the host's `Library/Application Support/Plex Media Server/` at, say, `/plex` and enter `/plex`, not `/plex/Metadata`.
 
