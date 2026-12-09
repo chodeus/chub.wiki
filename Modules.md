@@ -562,6 +562,12 @@ Applies each ARR's own naming scheme to existing files and folders in Radarr, So
 
 **Folder renames** ask the ARR for each folder's name first. A folder is left alone when the new name is taken, when it sits in a subfolder of its root folder, or when the new name would drop its year, an id or its title (usually missing metadata). The summary counts these and the log says why. A dry run lists the folder renames it would make.
 
+**Hold Changed Files** (`hold_changed_files`, Radarr and Sonarr, off by default) reads each file rename's old and new name with the ARR's own parser: two reads for each renamed file.
+- A rename that changes more than the title (quality, release group, language, episode or edition) is held: the file keeps its name, the log says what else would change, and the summary and the Discord notification count it. If the item's folder would be renamed too, the whole item waits.
+- A part that only one of the names shows doesn't count, so a naming format that adds or drops a part isn't held. A name the ARR can't parse isn't held either.
+- If the parser doesn't answer, the batch stops and nothing in it is renamed or tagged. An item whose names the parser can't read is left alone, listed with a problem, and tagged.
+- After a change to your naming format, the held renames may be fine: turn the setting off, and Renameinatorr renames them when it next reaches them.
+
 **Checks:** it waits for any running ARR refresh before renaming or moving, then checks each renamed item's files. It refreshes only items whose records no longer match their files, never while a file is missing. A missing file stops the run for that instance and is listed in the summary.
 
 ### Config
@@ -572,6 +578,7 @@ renameinatorr:
   log_level: info
   rename_folders: true
   refresh_before_rename: false
+  hold_changed_files: false             # Radarr and Sonarr
   count: 100                            # integer, or "" = all items
   radarr_count: 0                       # 0 = use count
   sonarr_count: 0
