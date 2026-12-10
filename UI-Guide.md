@@ -107,7 +107,7 @@ On the `full` image, artwork rows also offer a CL2K build action.
 ### `/poster/statistics` — Poster Statistics
 
 - Summary cards: cached assets, matched, unmatched, and synced size, for the last 7, 30 or 90 days or all time.
-- **Low-resolution posters** below a width you choose (default 1000 px). **Backfill dimensions** fills in sizes for older posters, 200 per click.
+- **Low-resolution posters** below a width you choose (default 1000 px). Each full Poster Renamerr run reads the sizes of new or changed posters; a Sync GDrive run does the same for the folders it changes.
 - **Unmatched movies, series, and collections** (same rules as [`unmatched_assets`](Modules#-unmatched_assets)), with a **Request** button that copies a Discord-ready request.
 
 ### `full` image pages

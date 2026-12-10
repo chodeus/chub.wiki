@@ -80,7 +80,7 @@ First-run wizard.
 
 - `GET /api/posters/list` / `search` / `browse` / `stats` — index, search, browse, counts.
 - `GET /api/posters/low-resolution` / `added-since` — cleanup queries.
-- `POST /api/posters/optimize` / `auto-match` / `backfill-dimensions` — batch operations.
+- `POST /api/posters/optimize` / `auto-match` — batch operations.
 - **Asset matching** (powers `/poster/unmatched`):
   - `GET /api/posters/match/{media_id}/candidates` + `/artwork/{image_type}/candidates` — candidate art.
   - `POST /api/posters/match/{media_id}/apply` / `approve` / `ignore` / `unlock` (`/artwork/{image_type}/` has `apply`, `ignore`, `unlock`).

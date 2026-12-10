@@ -96,6 +96,8 @@ Matches poster files against your Radarr/Sonarr/Lidarr libraries, renames them, 
 
 > **Every Sync GDrive drive is a source automatically**, unless it's set to **Browse only**. Drives you don't list in `source_dirs` are added after it, so they outrank your own folders; list a drive there to set its priority yourself.
 
+> **Poster sizes.** Each full run ends by reading the sizes of new or changed posters for the [Low-resolution posters](UI-Guide#posterstatistics--poster-statistics) list. A poster that is not a readable image, or that CHUB may not open, is left out, and the log names the first one.
+
 > **Skip unchanged posters** (`skip_unchanged_uploads`, on by default) skips any poster whose source file hasn't changed since it was applied (Plex method). After adding a Plex library or changing border settings, turn it off for one run so existing posters are applied again.
 
 **How matching works.** CHUB matches against the metadata your *arr holds (title, year, TVDb/TMDb/IMDb id, season), read from its API — not from your media folder names. An id in the poster filename gives the most reliable match; otherwise it uses the title, year and season from the filename. So name your library however you like, and improve matching through the poster files' names and id tags.

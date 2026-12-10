@@ -34,7 +34,7 @@ Find your symptom, jump to the fix. For anything else, open the module's log und
 | `poster_cleanarr` does nothing | Wrong mode or instances | [poster_cleanarr does nothing](#poster_cleanarr-does-nothing) |
 | `jduparr` runs forever | First full hash | [jduparr runs forever](#jduparr-runs-forever) |
 | `sync_gdrive` "Refusing unsafe … value" | Path-safety guard | [sync_gdrive invalid path](#sync_gdrive-fails-with-invalid-path) |
-| Thumbnails slow / low-res filter empty | Dimensions not backfilled | [Posters slow or filter empty](#posters-slow-or-low-res-filter-empty) |
+| Thumbnails slow / low-res filter empty | No full Poster Renamerr run since the upgrade | [Posters slow or filter empty](#posters-slow-or-low-res-filter-empty) |
 | Webhooks return `401` | Missing secret | [Webhooks return 401](#webhooks-return-401) |
 | Sonarr "Test connection failed" | Sonarr can't reach CHUB | [Sonarr test fails](#sonarr-says-test-connection-failed) |
 | `database is locked` | Concurrent writer | [chub.db is locked](#chubdb-is-locked) |
@@ -169,7 +169,7 @@ The log reads `Refusing unsafe <field> value: …`: a drive's location, folder I
 
 ### Posters slow or low-res filter empty
 
-Thumbnails are built on first view, so the first look at a poster is slow. The low-resolution filter needs each poster's size: click **Backfill dimensions** on **Assets → Statistics** (up to 200 posters per click; repeat on a large library).
+Thumbnails are built on first view, so the first look at a poster is slow. The low-resolution filter needs each poster's size, which the last step of each full Poster Renamerr run (**poster sizes** in **Settings → Jobs**) reads for new or changed posters. Run Poster Renamerr once after upgrading. A poster that is not a readable image, or that CHUB may not open, is left out; the run's log names the first one.
 
 ## Webhooks
 
