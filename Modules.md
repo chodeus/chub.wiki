@@ -364,10 +364,10 @@ Three cleanup passes in one module. Each run does the bloat pass in its `mode`, 
 Promote each pass `report` → `move` → `remove` after checking a run.
 
 - **Bloat** uses the first Plex instance in `instances`. Artwork Plex still uses is protected server-wide, collection and people artwork is never bloat, and Plex's live database is re-checked before a delete. `excluded_libraries` skips whole libraries (handy for Music, whose album art otherwise shows as `(unknown)`); it can only reduce what's deleted. `overlays_only: true` skips files without Kometa's overlay EXIF tag, sparing your own uploads.
-- **Orphan** keeps a file if its id tag **or** its title matches. CHUB re-syncs the `orphan_instances` first and skips the pass if that fails. `include_collections` keeps collection posters; `orphan_ignore_titles` exempts titles.
+- **Orphan** keeps a file if its id tag **or** its title matches. CHUB re-syncs the `orphan_instances` first and skips the pass if that fails. `include_collections` keeps the collection posters of every Plex instance in `instances`, read live from all their libraries; with none selected, a deleted one still selected, or a read that fails, the orphan pass stops (the stale pass still runs). `orphan_ignore_titles` exempts titles.
 - **Stale** always keeps the folder that matches the media, and never moves or removes a duplicate while that folder isn't on disk yet.
 
-**Instances:** `instances` is Plex only. `orphan_instances` is the Radarr/Sonarr libraries that define which assets are legitimate, for the orphan and stale-duplicate passes; while it is empty, both passes stop with an error (older configs that mixed both are split automatically).
+**Instances:** `instances` is Plex only; with `include_collections` on, the orphan pass reads collections from each of them. `orphan_instances` is the Radarr/Sonarr libraries that define which assets are legitimate, for the orphan and stale-duplicate passes; while it is empty, both passes stop with an error (older configs that mixed both are split automatically).
 
 > **Gotcha:** `plex_path` is the container path of the **Plex Media Server data folder** — the one containing `Metadata/`, `Cache/` and `Plug-in Support/`. Mount the host's `Library/Application Support/Plex Media Server/` at, say, `/plex` and enter `/plex`, not `/plex/Metadata`.
 
