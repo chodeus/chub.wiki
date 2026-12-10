@@ -191,11 +191,11 @@ asset_renamerr:
 
 Re-applies a brand or holiday border to matched posters. Not cancellable — restart the container to stop a big run.
 
-- **Color mode** — crops `border_width` px off each edge and paints a flat border, cycling through `border_colors` (or the active holiday's `colors`).
+- **Color mode** — crops 26 px, or `border_width` if wider, off each edge and paints a `border_width` px border in one of `border_colors` (or the active holiday's `colors`). A poster's colour comes from its source file, so every run gives it the same one; a border under 26 px trims a little more from two edges to keep the art in proportion.
 - **Image mode** — when the active holiday has `borders:`, composites a 1000×1500 decorative PNG over the poster; `border_width` is ignored.
 - **Remove mode** — no `border_colors` and no active holiday: the border is cropped off and not replaced.
 
-The crop assumes the [TPDB convention](https://github.com/Drazzilb08/daps/wiki/how-to-create-posters-the-right-way) of a 26 px white border; art without one loses `border_width` px of real content per edge. If two holidays overlap, the first listed wins.
+The crop assumes the [TPDB convention](https://github.com/Drazzilb08/daps/wiki/how-to-create-posters-the-right-way) of a 26 px white border; art without one loses 26 px, or `border_width` if wider, of real content per edge (`border_width: 0` crops nothing). If two holidays overlap, the shortest window wins; the first listed on a tie.
 
 **Where settings live:** **Settings → Modules → Border Replacerr** has the paths, `border_width`, default colors, filters and the holiday list (name + date window; a preset fills both). **Assets → Border Replacerr** has the default and per-holiday colors, border art, and a live preview.
 
@@ -242,7 +242,7 @@ Drop PNGs into `/config/borders/<holiday-folder>/`. A file wins over a bundled o
 
 **Folder names:** `newyear`, `lunarnewyear`, `valentines`, `stpatricks`, `easter`, `mothersday`, `fathersday`, `pride`, `independence`, `labor`, `halloween`, `thanksgiving`, `christmas`. A custom holiday's folder is its name in lowercase letters and digits only.
 
-To use one, save it as `/config/borders/<holiday-folder>/<name>.png`, then on **Assets → Border Replacerr** expand the holiday, click it in the **Custom** row, and save. The `borders:` list is the rotation order; names are case-sensitive and the `.png` is optional. A name that matches no file is skipped with a warning.
+To use one, save it as `/config/borders/<holiday-folder>/<name>.png`, then on **Assets → Border Replacerr** expand the holiday, click it in the **Custom** row, and save. Each poster's pick from the `borders:` list comes from its source file, so it keeps the same art every run; names are case-sensitive and the `.png` is optional. A name that matches no file is skipped with a warning.
 
 ### Config
 
