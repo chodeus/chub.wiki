@@ -91,7 +91,7 @@ Matches poster files against your Radarr/Sonarr/Lidarr libraries, renames them, 
 1. Set `apply_method`: `kometa` (write renamed files to `destination_dir`) **or** `plex` (upload to Plex).
 2. List your own poster folders in `source_dirs` (drag to reorder). **Bottom of the list wins** when two sources have a poster for the same item.
 3. List `instances` (Radarr/Sonarr/Lidarr) — they supply the media list.
-4. Pick Plex libraries under **Plex Libraries** (`plex_scope`). For the `plex` method, turn on **Upload posters to this Plex instance**. **Match collections in selected libraries** matches collection posters (no libraries picked = all enabled libraries).
+4. Pick Plex libraries under **Plex Libraries** (`plex_scope`). For the `plex` method, turn on **Upload posters to this Plex instance**. **Match collections in selected libraries** matches collection posters (no libraries picked = all enabled libraries); a plural title such as "Star Wars Collections" also matches the singular's poster.
 5. Optionally chain `run_border_replacerr`, `run_asset_renamerr`, `clean_orphan_assets` and `report_unmatched_assets`.
 
 > **Every Sync GDrive drive is a source automatically**, unless it's set to **Browse only**. Drives you don't list in `source_dirs` are added after it, so they outrank your own folders; list a drive there to set its priority yourself.

@@ -126,8 +126,8 @@ instances:
 | `api` | `""` | API key — for Plex, the [X-Plex-Token](https://support.plex.tv/articles/204059436-finding-an-authentication-token-x-plex-token/). |
 | `enabled` | `true` | Whether CHUB uses this instance. |
 | `webhook_force_reupload` | `false` | On radarr/sonarr/lidarr only: webhook uploads bypass the unchanged-file dedup and re-push to Plex. |
-| `enabled_libraries` | unset | Plex only: the libraries CHUB syncs, counts and shows. Unset = every library the server has at the first sync, then saved as that list, so a library added to Plex later stays hidden until you tick it. `[]` = none. `plex_maintenance` and `poster_cleanarr` ignore this and work on the whole server. |
-| `sync_schedule` | `cron(0 4 * * *)` | How often CHUB refreshes its media cache from every instance — a safety net behind webhooks. The Instances page offers Off, Every 6 hours, Daily and Weekly. |
+| `enabled_libraries` | unset | Plex only: the libraries CHUB syncs, counts and shows. Unset = every library the server has at the first sync, then saved as that list, so a library added to Plex later stays hidden until you tick it. `[]` = none. A library Plex no longer lists (deleted or renamed) leaves CHUB at the next sync, with a warning naming it; tick a renamed library's new name. `plex_maintenance` and `poster_cleanarr` ignore this and work on the whole server. |
+| `sync_schedule` | `cron(0 4 * * *)` | How often CHUB refreshes its media cache from every instance — a safety net behind webhooks. The Instances page offers Off, Every 6 hours, Daily and Weekly. A Plex library whose items can't all be read (Plex restarting mid-sync) keeps its cached items and logs one error for it. Each Plex sync also warns about films and series with no TMDB/IMDb (series: TVDB/TMDB/IMDb) id: posters reach those by title only. |
 
 Connecting and testing instances: [First Run](First-Run). Each card on **Settings → Instances** has **Test**, **Sync**, **Edit**, **Delete** and an enable switch; a Plex card expands to its libraries.
 
