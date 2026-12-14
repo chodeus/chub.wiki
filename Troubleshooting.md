@@ -153,7 +153,7 @@ Check, in order:
 
 Each pass has its own switch — see [Modules → poster_cleanarr](Modules#-poster_cleanarr).
 
-- **Bloat** — `mode`: `report` only lists. Needs `plex_path` set to Plex's `Plex Media Server/` folder (the one containing `Metadata/`), as seen inside the container.
+- **Bloat** — `mode`: `report` only lists. With **Overlays only** (`overlays_only: true`) a run moves or removes only images that carry Kometa's overlay tag; the message after the run says how many it skipped. Untick it to clean up the rest. Needs `plex_path` set to Plex's `Plex Media Server/` folder (the one containing `Metadata/`), as seen inside the container.
 - **Orphan** — `orphan_assets_enabled: true`, `asset_dirs` filled in, and `orphan_instances` naming your Radarr/Sonarr instances.
 - **Stale duplicates** — `stale_duplicates_enabled: true`, with the same `asset_dirs` and `orphan_instances`.
 
