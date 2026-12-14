@@ -102,6 +102,8 @@ Matches poster files against your Radarr/Sonarr/Lidarr libraries, renames them, 
 
 **How matching works.** CHUB matches against the metadata your *arr holds (title, year, TVDb/TMDb/IMDb id, season), read from its API — not from your media folder names. An id in the poster filename gives the most reliable match; otherwise it uses the title, year and season from the filename. So name your library however you like, and improve matching through the poster files' names and id tags.
 
+The run summary's **Matching** line counts the items matched, those waiting for review, and those left unmatched. A *near miss* is an unmatched item where some poster shared its id or title but failed a check; the [Unmatched](UI-Guide#posterunmatched--unmatched-assets) page names that check.
+
 Nothing moving? See [Troubleshooting](Troubleshooting#poster_renamerr-runs-but-nothing-moves). End-to-end Kometa setup: [Kometa Integration](Kometa-Integration).
 
 ### Config

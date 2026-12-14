@@ -97,7 +97,7 @@ Pages under `/poster/…`.
 
 Items missing a poster or other artwork. Switch between **Posters** and **Additional artwork**, and filter by movies, series, seasons or collections. Four tabs:
 
-- **Unmatched** — nothing linked. **Ignore** a row, or just one season of a series.
+- **Unmatched** — nothing linked. The **Why** column says why: the nearest poster and the check it failed (for example *Year differs (poster 2019, item 2022)*), or that no poster has the item's title or id. **Ignore** a row, or just one season of a series.
 - **Needs Review** — a match with a real identity conflict. **Choose a poster** (applies it at once, to the destination and Plex), **Approve** the current match, or **Ignore**.
 - **Locked** — items you chose or approved; later runs leave them alone. **Unlock** lets the next run match again.
 - **Ignored** — grouped by show, kept across re-scans. **Restore** un-ignores.
