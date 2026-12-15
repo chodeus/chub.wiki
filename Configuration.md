@@ -84,12 +84,12 @@ Lost the password? See [Troubleshooting → Reset the admin password](Troublesho
 
 ## tmdb
 
-With an `apikey`, CHUB looks up missing TMDB ids (from TVDB/IMDb ids) for better poster matching, Plex matching, and request links. On **Settings → General → TMDB**.
+With an `apikey`, CHUB looks up missing TMDB ids (from TVDB/IMDb ids) for better poster matching, Plex matching, and request links, and links unmatched movie collections to their TMDB collection (Poster → Unmatched). On **Settings → General → TMDB**.
 
 | Field | Default | Purpose |
 | --- | --- | --- |
 | `apikey` | `""` | TMDB API key. |
-| `cache_expiration` | `60` | Days to cache resolved IDs (1–3650). |
+| `cache_expiration` | `60` | Days to cache resolved IDs and collection links (1–3650). |
 
 ## fanart
 

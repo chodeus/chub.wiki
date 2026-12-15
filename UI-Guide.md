@@ -106,6 +106,8 @@ Items missing a poster or other artwork. Switch between **Posters** and **Additi
 
 On the `full` image, artwork rows also offer a CL2K build action.
 
+An unmatched collection in a Plex movie library shows its TMDB collection (for example *tmdb collection 404609*), linked to its TMDB page. A `poster_renamerr` run finds it by name: the one TMDB collection named the same, or the name plus "Collection". Needs a [TMDB API key](Configuration#tmdb). On the `full` image, the CL2K action opens the maker on that collection.
+
 ### `/poster/statistics` — Poster Statistics
 
 - Summary cards: cached assets, matched, unmatched, and synced size, for the last 7, 30 or 90 days or all time.
