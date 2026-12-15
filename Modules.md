@@ -198,10 +198,11 @@ Re-applies a brand or holiday border to matched posters. Not cancellable — res
 - **Color mode** — crops 26 px, or `border_width` if wider, off each edge and paints a `border_width` px border in one of `border_colors` (or the active holiday's `colors`). A poster's colour comes from its source file, so every run gives it the same one; a border under 26 px trims a little more from two edges to keep the art in proportion.
 - **Image mode** — when the active holiday has `borders:`, composites a 1000×1500 decorative PNG over the poster; `border_width` is ignored.
 - **Remove mode** — no `border_colors` and no active holiday: the border is cropped off and not replaced.
+- **Season posters** (Specials too) — `season_border_mode`: `inherit` (default) borders them like the other posters, holidays included; `remove` crops them with no border; `colors` paints `season_border_colors` (empty = no border). `remove` and `colors` hold all year: a holiday changes only the other posters. `season_border_width` (blank = `border_width`) sets their crop and band the same way.
 
 The crop assumes the [TPDB convention](https://github.com/Drazzilb08/daps/wiki/how-to-create-posters-the-right-way) of a 26 px white border; art without one loses 26 px, or `border_width` if wider, of real content per edge (`border_width: 0` crops nothing). If two holidays overlap, the shortest window wins; the first listed on a tie.
 
-**Where settings live:** **Settings → Modules → Border Replacerr** has the paths, `border_width`, default colors, filters and the holiday list (name + date window; a preset fills both). **Assets → Border Replacerr** has the default and per-holiday colors, border art, and a live preview.
+**Where settings live:** **Settings → Modules → Border Replacerr** has the paths, `border_width`, default colors, Season Posters, filters and the holiday list (name + date window; a preset fills both). **Assets → Border Replacerr** has the default and per-holiday colors, border art, and a live preview.
 
 Run from `poster_renamerr` (`run_border_replacerr`), it processes only that run's posters and ignores `source_dirs` / `destination_dir`.
 
@@ -259,6 +260,9 @@ border_replacerr:
   border_width: 26                      # 0–200, color mode
   border_workers: null                  # re-encode threads; null = min(8, CPU cores)
   border_colors: ["#ff7300"]            # default []; empty = remove the border
+  season_border_mode: inherit           # inherit | remove | colors
+  season_border_colors: []              # colors mode; empty = no border
+  season_border_width: null             # null = border_width
   ignore_folders: []                    # source folder names to skip
   exclusion_list: null                  # media titles to leave alone
   holidays:

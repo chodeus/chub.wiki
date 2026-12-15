@@ -333,6 +333,7 @@ border_replacerr:
   dry_run: false
   border_width: 26                 # 0–200; color-mode only
   border_colors: ["#ff7300"]
+  season_border_mode: inherit      # inherit | remove | colors (see Modules)
   holidays:
     - name: 🎃 Halloween
       schedule: "range(10/01-10/31)"
