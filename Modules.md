@@ -200,10 +200,11 @@ Re-applies a brand or holiday border to matched posters. Not cancellable — res
 - **Remove mode** — no `border_colors` and no active holiday: the border is cropped off and not replaced.
 - **Season posters** (Specials too) — `season_border_mode`: `inherit` (default) borders them like the other posters, holidays included; `remove` crops them with no border; `colors` paints `season_border_colors` (empty = no border). `remove` and `colors` hold all year: a holiday changes only the other posters. `season_border_width` (blank = `border_width`) sets their crop and band the same way.
 - **Band look** — every colour band (default colours, a holiday's colours, season posters on `colors`): `band_style` `solid` or `gradient` (the colours blend `gradient_direction`: `vertical`, `horizontal` or `diagonal`; one colour stays solid); `inner_edge` `none`, `glow` (`glow_color` at `glow_opacity` %) or `fade` (the band blends into the art), `inner_edge_width` px wide; `corner_radius` rounds the band's inside corners. Themed border art and remove mode are left as they are; changing a band setting redoes colour-bordered posters only.
+- **Plex rules** — `rules`, each matching a Plex `label`, `genre` or `collection` (its films and series) by `value`, in any letter case. `include` gives matching posters the rule's `colors`; `except` gives them to the posters Plex has in the searched libraries that don't match (a poster Plex lacks keeps its normal border); `skip` leaves matching posters as their source file, like `exclusion_list`. Empty `colors` removes the border; `border_width` and the band look still apply. The first rule that applies wins, over a holiday too. Seasons follow their series; collection posters, album covers and seasons on their own `season_border_mode` keep their normal border (`skip` still covers those seasons). A run with films or series to border asks each enabled Plex server in **Settings → Instances**, in the film and series libraries CHUB may use there; if one can't be read, the border pass changes no poster and the run fails, naming the cause. The run log lists posters per rule. Plex method with **Skip unchanged posters** on: a rule change, or a tag changed in Plex, reaches a poster when its source changes; turn it off for one run to apply it to all.
 
 The crop assumes the [TPDB convention](https://github.com/Drazzilb08/daps/wiki/how-to-create-posters-the-right-way) of a 26 px white border; art without one loses 26 px, or `border_width` if wider, of real content per edge (`border_width: 0` crops nothing). If two holidays overlap, the shortest window wins; the first listed on a tie.
 
-**Where settings live:** **Settings → Modules → Border Replacerr** has the paths, `border_width`, default colors, the band look, Season Posters, filters and the holiday list (name + date window; a preset fills both). **Assets → Border Replacerr** has the default and per-holiday colors, border art, and a live preview.
+**Where settings live:** **Settings → Modules → Border Replacerr** has the paths, `border_width`, default colors, the band look, Season Posters, Plex Rules, filters and the holiday list (name + date window; a preset fills both). **Assets → Border Replacerr** has the default and per-holiday colors, border art, and a live preview.
 
 Run from `poster_renamerr` (`run_border_replacerr`), it processes only that run's posters and ignores `source_dirs` / `destination_dir`.
 
@@ -271,6 +272,12 @@ border_replacerr:
   glow_color: "#000000"                 # glow only
   glow_opacity: 70                      # 0–100 %
   corner_radius: 0                      # 0–500 px, inside corners
+  rules:                                # Plex rules; the first that applies wins
+    - name: Kids
+      match: label                      # label | genre | collection
+      value: Kids
+      mode: include                     # include | except | skip
+      colors: ["#00FF00"]               # empty = remove the border
   ignore_folders: []                    # source folder names to skip
   exclusion_list: null                  # media titles to leave alone
   holidays:
