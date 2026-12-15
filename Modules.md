@@ -199,10 +199,11 @@ Re-applies a brand or holiday border to matched posters. Not cancellable — res
 - **Image mode** — when the active holiday has `borders:`, composites a 1000×1500 decorative PNG over the poster; `border_width` is ignored.
 - **Remove mode** — no `border_colors` and no active holiday: the border is cropped off and not replaced.
 - **Season posters** (Specials too) — `season_border_mode`: `inherit` (default) borders them like the other posters, holidays included; `remove` crops them with no border; `colors` paints `season_border_colors` (empty = no border). `remove` and `colors` hold all year: a holiday changes only the other posters. `season_border_width` (blank = `border_width`) sets their crop and band the same way.
+- **Band look** — every colour band (default colours, a holiday's colours, season posters on `colors`): `band_style` `solid` or `gradient` (the colours blend `gradient_direction`: `vertical`, `horizontal` or `diagonal`; one colour stays solid); `inner_edge` `none`, `glow` (`glow_color` at `glow_opacity` %) or `fade` (the band blends into the art), `inner_edge_width` px wide; `corner_radius` rounds the band's inside corners. Themed border art and remove mode are left as they are; changing a band setting redoes colour-bordered posters only.
 
 The crop assumes the [TPDB convention](https://github.com/Drazzilb08/daps/wiki/how-to-create-posters-the-right-way) of a 26 px white border; art without one loses 26 px, or `border_width` if wider, of real content per edge (`border_width: 0` crops nothing). If two holidays overlap, the shortest window wins; the first listed on a tie.
 
-**Where settings live:** **Settings → Modules → Border Replacerr** has the paths, `border_width`, default colors, Season Posters, filters and the holiday list (name + date window; a preset fills both). **Assets → Border Replacerr** has the default and per-holiday colors, border art, and a live preview.
+**Where settings live:** **Settings → Modules → Border Replacerr** has the paths, `border_width`, default colors, the band look, Season Posters, filters and the holiday list (name + date window; a preset fills both). **Assets → Border Replacerr** has the default and per-holiday colors, border art, and a live preview.
 
 Run from `poster_renamerr` (`run_border_replacerr`), it processes only that run's posters and ignores `source_dirs` / `destination_dir`.
 
@@ -263,6 +264,13 @@ border_replacerr:
   season_border_mode: inherit           # inherit | remove | colors
   season_border_colors: []              # colors mode; empty = no border
   season_border_width: null             # null = border_width
+  band_style: solid                     # solid | gradient
+  gradient_direction: vertical          # vertical | horizontal | diagonal
+  inner_edge: none                      # none | glow | fade
+  inner_edge_width: 8                   # 1–200 px
+  glow_color: "#000000"                 # glow only
+  glow_opacity: 70                      # 0–100 %
+  corner_radius: 0                      # 0–500 px, inside corners
   ignore_folders: []                    # source folder names to skip
   exclusion_list: null                  # media titles to leave alone
   holidays:
@@ -372,13 +380,14 @@ Three cleanup passes in one module. Each run does the bloat pass in its `mode`, 
 Promote each pass `report` → `move` → `remove` after checking a run.
 
 - **Bloat** uses the first Plex instance in `instances`. Artwork Plex still uses is protected server-wide, collection and people artwork is never bloat, and Plex's live database is re-checked before a delete. `excluded_libraries` skips whole libraries (handy for Music, whose album art otherwise shows as `(unknown)`); it can only reduce what's deleted. `overlays_only: true` skips files without Kometa's overlay EXIF tag, sparing your own uploads.
+- **Plex's database** — when `plex_path` sits on a local disk (zfs, btrfs, xfs, ext4 …), the bloat pass copies Plex's database straight from `Plug-in Support/Databases/`, safely while Plex runs. Otherwise (a network share, Unraid's `/mnt/user`), or if that copy fails, it asks Plex for it, but only once Plex has no task running: it waits up to 30 minutes, then ends the bloat pass with an error naming the tasks (the orphan and stale passes still run). Asking a busy Plex for its database can stall Plex.
 - **Orphan** keeps a file if its id tag **or** its title matches. CHUB re-syncs the `orphan_instances` first and skips the pass if that fails. `include_collections` keeps the collection posters of every Plex instance in `instances`, read live from all their libraries; with none selected, a deleted one still selected, or a read that fails, the orphan pass stops (the stale pass still runs). `orphan_ignore_titles` exempts titles.
 - **Stale** always keeps the folder that matches the media, and never moves or removes a duplicate while that folder isn't on disk yet.
 - An asset that can't be moved or removed stays put, and each pass logs one ERROR with the count and the first reason. A cancel stops the orphan and stale passes between assets. An asset dir a pass can't list fails the run; a locked folder inside one (a recycle bin) is a warning.
 
 **Instances:** `instances` is Plex only; with `include_collections` on, the orphan pass reads collections from each of them. `orphan_instances` is the Radarr/Sonarr libraries that define which assets are legitimate, for the orphan and stale-duplicate passes; while it is empty, both passes stop with an error (older configs that mixed both are split automatically).
 
-> **Gotcha:** `plex_path` is the container path of the **Plex Media Server data folder** — the one containing `Metadata/`, `Cache/` and `Plug-in Support/`. Mount the host's `Library/Application Support/Plex Media Server/` at, say, `/plex` and enter `/plex`, not `/plex/Metadata`.
+> **Gotcha:** `plex_path` is the container path of the **Plex Media Server data folder** — the one containing `Metadata/`, `Cache/` and `Plug-in Support/`. Mount the host's `Library/Application Support/Plex Media Server/` at, say, `/plex` and enter `/plex`, not `/plex/Metadata`. Give CHUB and Plex the **same** host path for that folder: on Unraid a pool path such as `/mnt/cache/appdata/plex` for both, never Plex on `/mnt/user` and CHUB on the pool, or the two don't share the database's locks.
 
 > **Not [`unmatched_assets`](#-unmatched_assets).** That reports media missing a poster; orphan cleanup acts on posters missing their media.
 
@@ -393,9 +402,7 @@ poster_cleanarr:
   plex_path: /plex                      # Plex Media Server data folder
   excluded_libraries: []                # Plex libraries the bloat pass skips
   overlays_only: false
-  local_db: false                       # copy the Plex DB from disk instead of via the API (Plex must be stopped)
   use_existing_db: false                # reuse a DB copy under 2 hours old
-  ignore_running: false                 # local_db: skip the "is Plex running" check
   sleep: 60                             # seconds between operations
   timeout: 600                          # Plex connection timeout (seconds)
   instances: [plex_main]                # Plex only
