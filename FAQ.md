@@ -30,7 +30,7 @@ See the [First-Run](First-Run) walkthrough.
 
 ### Does CHUB work with a 4K-split Plex library?
 
-Yes. Modules pick libraries per Plex instance: `plex_scope` in `poster_renamerr`, `asset_renamerr` and `unmatched_assets`, and `library_mappings` in `nestarr`. List both instances (e.g. `radarr` and `radarr4k`) as a Quality Instance Group on **Settings → General** so shared titles aren't flagged as duplicates.
+Yes. Modules pick libraries per Plex instance: `plex_scope` in `poster_renamerr`, `asset_renamerr` and `unmatched_assets`, and `library_mappings` in `nestarr`. List both instances (e.g. `radarr` and `radarr4k`) as a Quality Instance Group on **Settings → General** so shared titles aren't flagged as duplicates. With `apply_method: plex`, a poster upload goes to every library that holds the title, so a poster you choose stays in both: the other instance's copy of that title doesn't upload over it.
 
 ### Does CHUB support Lidarr?
 
