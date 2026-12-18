@@ -104,6 +104,8 @@ Matches poster files against your Radarr/Sonarr/Lidarr libraries, renames them, 
 
 The run summary's **Matching** line counts the items matched, those waiting for review, and those left unmatched. A *near miss* is an unmatched item where some poster shared its id or title but failed a check; the [Unmatched](UI-Guide#posterunmatched--unmatched-assets) page names that check.
 
+**Episode cards.** An episode title card (`Show (2024) - S02E10.jpg`) is not a poster. Before v2.59.0 CHUB could match one to a show that had no real poster. Each run now clears such a card. Where Plex still shows it, CHUB switches Plex back to its own poster. The run summary's **Episode cards** line counts these. CHUB lists in the log any show where it cannot prove which poster Plex shows (a Kometa overlay, a poster uploaded since), so you can check it in Plex (**Edit → Poster**). If a Plex server cannot be read, the card waits for the next run.
+
 Nothing moving? See [Troubleshooting](Troubleshooting#poster_renamerr-runs-but-nothing-moves). End-to-end Kometa setup: [Kometa Integration](Kometa-Integration).
 
 ### Config
