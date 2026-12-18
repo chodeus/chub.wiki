@@ -86,6 +86,7 @@ Pages under `/poster/…`.
 - **Run scan** runs the passes you tick — **Bloat**, **Stale**, **Orphan** — in the chosen mode: **Report**, **Move** (to `<plex_path>/Poster Cleanarr Restore/`), **Remove**, **Restore**, **Clear** (empty the restore folder) or **Nothing**. Remove and Clear can't be undone. **Overlays only** spares your own uploads. See [Modules → poster_cleanarr](Modules#-poster_cleanarr).
 - When a run finishes, a message says what it moved, removed, restored or cleared. With **Overlays only** on, it also says how many bloat images it skipped because they lack Kometa's overlay tag. If a check you ticked could not run, the message says so; the log says why. After a bloat run the grid rescans.
 - If the scan cannot read an asset folder, a warning names it: the Stale and Orphan lists did not check that folder.
+- Deleting a variant here first checks Plex's database. If Plex's folder reaches CHUB through a network share or Unraid's `/mnt/user`, CHUB cannot check it safely: a warning says so and the variant Delete buttons are off. Give CHUB and Plex the same disk path to Plex's folder (e.g. `/mnt/cache/appdata/plex` for both, not `/mnt/user`), or remove bloat with a Remove run.
 
 > `/poster/manage` is an old bookmark path that redirects here.
 
