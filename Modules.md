@@ -637,9 +637,10 @@ health_checkarr:
 Reports library problems; never moves or deletes:
 
 1. **Unmatched** — items in the ARR but not Plex, or in Plex but in no ARR, from a fresh Plex walk. Only libraries in `library_mappings`; off without mappings.
-2. **Nested paths** — tracked media inside another item's folder, usually a botched import.
-3. **Strays** — folders or video files in an ARR root folder that no item tracks.
-4. **File records** (Radarr/Sonarr) — video files in a tracked folder the ARR doesn't know about, and recorded files missing from disk.
+2. **Unmatched in Plex** — films, shows and artists that Plex itself could not match, in every Plex library you opted in. Needs no mappings. Albums are not listed. To fix one, open its ⋯ menu in Plex and choose **Match…**.
+3. **Nested paths** — tracked media inside another item's folder, usually a botched import.
+4. **Strays** — folders or video files in an ARR root folder that no item tracks.
+5. **File records** (Radarr/Sonarr) — video files in a tracked folder the ARR doesn't know about, and recorded files missing from disk.
 
 Add `path_mapping` when the ARR and CHUB see media at different paths. Results also show on **Library → Manage → Unmatched & Nested Media**, which can start a scan.
 

@@ -44,7 +44,7 @@ Pages under `/media/…`.
 - **Refresh** re-syncs all media from your instances into CHUB's cache; **Export** downloads the library data as JSON.
 - **Duplicate Files** — the same title found in more than one place. **Resolve** keeps the copy you pick and removes the others, optionally deleting their files. Instances you list as a Quality Instance Group on **Settings → General** (for example `radarr` and `radarr4k`) aren't flagged. Bulk delete is available too.
 - **Folder collisions** — items with the same title but missing or unclear external IDs; review them before resolving.
-- **Unmatched & Nested Media** — the [`nestarr`](Modules#-nestarr) results, with a button to scan now.
+- **Unmatched & Nested Media** — the [`nestarr`](Modules#-nestarr) results, with a button to scan now. An **Unmatched in Plex** card shows the library and the file or folder, and says where to fix it in Plex.
 - **Collections** — rename or delete a collection (its media is not deleted).
 - **Library Maintenance** — orphaned cache rows (cache entries whose ARR item is gone, with a purge) and items with incomplete metadata.
 
