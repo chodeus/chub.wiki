@@ -512,7 +512,7 @@ Reports library items with no matching poster. Changes nothing.
 
 **Flagged** when an item has no matched poster, passes your filters, and is released or already has a file (announced / TBA / upcoming items with nothing on disk are skipped). `ignore_unmonitored` respects per-season monitoring. An artist under `ignore_titles`, or an unmonitored one with `ignore_unmonitored` on, takes the albums along.
 
-**Where to act:** **Assets → Unmatched Assets** (`/poster/unmatched`) to ignore an item or a season, pick a poster, or approve a match — see [UI Guide](UI-Guide#posterunmatched--unmatched-assets). **Assets → Statistics** has a **Request** button per row that copies a Discord-ready request (title, TMDb link, and for series the missing seasons).
+**Where to act:** **Assets → Unmatched Assets** (`/poster/unmatched`) to ignore an item or a season, pick a poster, or approve a match — see [UI Guide](UI-Guide#posterunmatched--unmatched-assets). **Request** on a movie or series there copies a Discord-ready request (title, TMDb link, and for series the missing seasons).
 
 ### Config
 

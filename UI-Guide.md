@@ -118,7 +118,7 @@ An unmatched collection in a Plex movie library shows its TMDB collection (for e
 
 - Summary cards: cached assets, matched, unmatched, and synced size, for the last 7, 30 or 90 days or all time.
 - **Low-resolution posters** below a width you choose (default 1000 px). Each full Poster Renamerr run reads the sizes of new or changed posters; a Sync GDrive run does the same for the folders it changes.
-- **Unmatched movies, series, and collections** (same rules as [`unmatched_assets`](Modules#-unmatched_assets)), with a **Request** button that copies a Discord-ready request.
+- **Poster Breakdown** — the poster variants applied to your library. Click one to list its items; the button on a row copies a Discord-ready request (music has none). The items without a poster are on [Unmatched Assets](#posterunmatched--unmatched-assets).
 
 ### `full` image pages
 
