@@ -44,7 +44,12 @@ Pages under `/media/…`.
 - **Refresh** re-syncs all media from your instances into CHUB's cache; **Export** downloads the library data as JSON.
 - **Duplicate Files** — the same title found in more than one place. **Resolve** keeps the copy you pick and removes the others, optionally deleting their files. Instances you list as a Quality Instance Group on **Settings → General** (for example `radarr` and `radarr4k`) aren't flagged. Bulk delete is available too.
 - **Folder collisions** — items with the same title but missing or unclear external IDs; review them before resolving.
-- **Unmatched & Nested Media** — the [`nestarr`](Modules#-nestarr) results, with a button to scan now. An **Unmatched in Plex** card shows the library and the file or folder; a film or show has a **Match** button that shows what Plex found and matches after you confirm, and an artist card says where to fix it in Plex. A **Match Incomplete in Plex** card has a **Refresh** button. Scan waits while a Refresh is in progress.
+- **Unmatched & Nested Media** — the [`nestarr`](Modules#-nestarr) results, with a button to scan now. Scan waits while a Refresh is in progress.
+  - One table per issue type. Click a table's title to close or open it; a table with more than 10 rows and no buttons starts closed.
+  - The type chips show one table at a time, and the box beside them filters every table by name. On a wide screen, click a column header to sort.
+  - **Unmatched in Plex: films and shows** — **Match** shows what Plex found and matches after you confirm. For **Unmatched in Plex: artists**, the table says where to fix it in Plex.
+  - **Match Incomplete in Plex** — **Refresh** asks Plex to complete the match.
+  - **Nested Folder** — **Fix** shows the move out of the other title's folder and does it after you confirm.
 - **Collections** — rename or delete a collection (its media is not deleted).
 - **Library Maintenance** — orphaned cache rows (cache entries whose ARR item is gone, with a purge) and movies and shows with incomplete metadata.
 

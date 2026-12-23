@@ -643,7 +643,7 @@ Reports library problems; never moves or deletes:
 5. **Strays** — folders or video files in an ARR root folder that no item tracks.
 6. **File records** (Radarr/Sonarr) — video files in a tracked folder the ARR doesn't know about, and recorded files missing from disk.
 
-Add `path_mapping` when the ARR and CHUB see media at different paths. Results also show on **Library → Manage → Unmatched & Nested Media**, which can start a scan.
+Add `path_mapping` when the ARR and CHUB see media at different paths. Results also show on **Library → Manage → Unmatched & Nested Media**, one table per issue type, which can start a scan. See the [UI Guide](UI-Guide#mediamanage--manage).
 
 ### Config
 
