@@ -34,7 +34,7 @@ Yes. Modules pick libraries per Plex instance: `plex_scope` in `poster_renamerr`
 
 ### Does CHUB support Lidarr?
 
-Yes: `upgradinatorr` (album searches, all three modes), `renameinatorr`, `labelarr`, `nestarr`, `unmatched_assets`, and `poster_renamerr` for artist and album art.
+Yes: `upgradinatorr` (album searches, all three modes), `renameinatorr`, `labelarr`, `nestarr`, `unmatched_assets`, `poster_renamerr` for artist and album art, and `poster_cleanarr`, whose orphan pass keeps that art. A Lidarr card that says **not synced** is normal while no module reads its music: see [Instances](UI-Guide#settingsinstances).
 
 ### How do I run a module now instead of waiting for the schedule?
 

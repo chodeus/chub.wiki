@@ -85,7 +85,7 @@ Each **Config** block below shows the default values unless a comment says other
 
 Matches poster files against your Radarr/Sonarr/Lidarr libraries, renames them, and either writes them into a Kometa asset folder or uploads them straight to Plex.
 
-**Settings page:** **Inputs** (source directories, instances & Plex, music art when a Lidarr instance exists) and **Output & pipeline** (apply method, chained actions, logging).
+**Settings page:** **Inputs** (source directories, instances & Plex, music art when a Lidarr is selected under **Instances**) and **Output & pipeline** (apply method, chained actions, logging).
 
 **Setup**
 1. Set `apply_method`: `kometa` (write renamed files to `destination_dir`) **or** `plex` (upload to Plex).
@@ -391,11 +391,13 @@ Promote each pass `report` → `move` → `remove` after checking a run.
 
 - **Bloat** uses the first Plex instance in `instances`. Artwork Plex still uses is protected server-wide, collection and people artwork is never bloat, and Plex's live database is re-checked before a delete. `excluded_libraries` skips whole libraries (handy for Music, whose album art otherwise shows as `(unknown)`); it can only reduce what's deleted. `overlays_only: true` skips files without Kometa's overlay EXIF tag, sparing your own uploads.
 - **Plex's database** — when `plex_path` sits on a local disk (zfs, btrfs, xfs, ext4 …) and Plex uses that same path (not `/mnt/user`), the bloat pass copies Plex's database straight from `Plug-in Support/Databases/`, safely while Plex runs. Otherwise (a network share, Unraid's `/mnt/user`), or if that copy fails, it asks Plex for it, but only once Plex has no task running: it waits up to 30 minutes, then ends the bloat pass with an error naming the tasks (the orphan and stale passes still run). Asking a busy Plex for its database can stall Plex.
-- **Orphan** keeps a file if its id tag **or** its title matches. CHUB re-syncs the `orphan_instances` first and skips the pass if that fails. `include_collections` keeps the collection posters of every Plex instance in `instances`, read live from all their libraries; with none selected, a deleted one still selected, or a read that fails, the orphan pass stops (the stale pass still runs). `orphan_ignore_titles` exempts titles.
+- **Orphan** keeps a file if its id tag **or** its title matches. CHUB re-syncs the `orphan_instances` first and skips the pass if that fails.
+- **Orphan and music art** — a Lidarr listed in `poster_renamerr.instances` counts without being picked in `orphan_instances`, so the artist posters and album covers CHUB placed are kept. If CHUB can't read that Lidarr, it skips the orphan pass, removes nothing, and logs the reason. The cover of an album you removed from Lidarr is an orphan when all covers sit in one folder; with a folder per artist (`asset_folders: true`), it stays for as long as the artist does.
+- **Orphan and collections** — `include_collections` keeps the collection posters of every Plex instance in `instances`, read live from all their libraries; with none selected, a deleted one still selected, or a read that fails, the orphan pass stops (the stale pass still runs). `orphan_ignore_titles` exempts titles.
 - **Stale** always keeps the folder that matches the media, and never moves or removes a duplicate while that folder isn't on disk yet.
 - An asset that can't be moved or removed stays put, and each pass logs one ERROR with the count and the first reason. A cancel stops the orphan and stale passes between assets. An asset dir a pass can't list fails the run; a locked folder inside one (a recycle bin) is a warning.
 
-**Instances:** `instances` is Plex only; with `include_collections` on, the orphan pass reads collections from each of them. `orphan_instances` is the Radarr/Sonarr libraries that define which assets are legitimate, for the orphan and stale-duplicate passes; while it is empty, both passes stop with an error (older configs that mixed both are split automatically).
+**Instances:** `instances` is Plex only; with `include_collections` on, the orphan pass reads collections from each of them. `orphan_instances` is the Radarr/Sonarr/Lidarr libraries that define which assets are legitimate, for the orphan and stale-duplicate passes (the stale pass uses only Radarr and Sonarr); while it is empty, both passes stop with an error (older configs that mixed both are split automatically).
 
 > **Gotcha:** `plex_path` is the container path of the **Plex Media Server data folder** — the one containing `Metadata/`, `Cache/` and `Plug-in Support/`. Mount the host's `Library/Application Support/Plex Media Server/` at, say, `/plex` and enter `/plex`, not `/plex/Metadata`. Give CHUB and Plex the **same** host path for that folder: on Unraid a pool path such as `/mnt/cache/appdata/plex` for both, never Plex on `/mnt/user` and CHUB on the pool, or the two don't share the database's locks.
 

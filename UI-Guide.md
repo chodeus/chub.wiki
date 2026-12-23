@@ -34,8 +34,8 @@ Pages under `/media/…`.
 
 ![Media search](images/media-search.png)
 
-- One search box across every Radarr, Sonarr, and Lidarr instance.
-- Filter by type (movies / shows), sort, and order — remembered per browser.
+- One search box across every Radarr, Sonarr, and Lidarr instance. A Lidarr whose card says **not synced** is left out: see [Instances](#settingsinstances).
+- Filter by type (movies / shows / artists / albums), sort, and order — remembered per browser. An artist's name also finds their albums.
 - **Recent searches** on this device.
 - Each result links out to IMDb, TMDB, TVDB or MusicBrainz, and can be deleted from its ARR.
 
@@ -55,7 +55,7 @@ Pages under `/media/…`.
 
 ### `/media/statistics` — Library Statistics
 
-- Totals across Radarr, Sonarr, Lidarr and Plex: total media, in library, missing, monitored, upcoming. Sonarr is counted at the episode level, with series and seasons as context.
+- Totals across Radarr, Sonarr, Lidarr and Plex: total media, in library, missing, monitored, upcoming. Sonarr is counted at the episode level, with series and seasons as context. A Lidarr whose [card](#settingsinstances) says **not synced** is not counted.
 - **By type** and **By instance** cards.
 - **Breakdowns** by genre, decade, rating, language, status, studio, runtime, root folder and tags, plus **Recently Added**.
 
@@ -152,7 +152,8 @@ An unmatched collection in a Plex movie library shows its TMDB collection (for e
 
 - One card per Radarr, Sonarr, Lidarr, and Plex connection, with a health dot and ping: **Test**, **Sync**, **Edit** (including renaming the instance), **Delete**, and an enable switch.
 - Expand a card for the last test time and cache freshness. A Plex card also lists its libraries: tick the ones CHUB may use, or refresh the list.
-- **Force re-upload on webhook** — see [Webhooks → Force re-uploads per instance](Webhooks#force-re-uploads-per-instance).
+- **Not synced** on a Lidarr card — no module reads its music, so CHUB does not copy its artists and albums into the media cache. Modules that ask Lidarr directly, such as `upgradinatorr` and `renameinatorr`, still work. To sync it, select it under **Instances** in Poster Renamerr, under **Library Instances** in Poster Cleanarr, or in an enabled Labelarr mapping or a Nestarr mapping. When you take it out again, the next media sync removes its artists and albums from the cache, except the ones you ignored or locked. Nothing changes in Lidarr.
+- **Force re-upload on webhook** (Radarr and Sonarr) — see [Webhooks → Force re-uploads per instance](Webhooks#force-re-uploads-per-instance).
 - The media-sync cadence (Off, Every 6 hours, Daily, Weekly) is set here too.
 
 See [First Run](First-Run) for connecting instances.
