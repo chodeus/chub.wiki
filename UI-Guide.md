@@ -46,7 +46,7 @@ Pages under `/media/…`.
 - **Folder collisions** — items with the same title but missing or unclear external IDs; review them before resolving.
 - **Unmatched & Nested Media** — the [`nestarr`](Modules#-nestarr) results, with a button to scan now. An **Unmatched in Plex** card shows the library and the file or folder; a film or show has a **Match** button that shows what Plex found and matches after you confirm, and an artist card says where to fix it in Plex. A **Match Incomplete in Plex** card has a **Refresh** button. Scan waits while a Refresh is in progress.
 - **Collections** — rename or delete a collection (its media is not deleted).
-- **Library Maintenance** — orphaned cache rows (cache entries whose ARR item is gone, with a purge) and items with incomplete metadata.
+- **Library Maintenance** — orphaned cache rows (cache entries whose ARR item is gone, with a purge) and movies and shows with incomplete metadata.
 
 ### `/media/statistics` — Library Statistics
 
