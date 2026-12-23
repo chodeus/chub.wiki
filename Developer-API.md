@@ -198,6 +198,8 @@ See [Webhooks](Webhooks) for the walkthrough.
 
 - `POST /api/nestarr/scan` / `GET /api/nestarr/results` — run a scan / read the cached results.
 - `POST /api/nestarr/preview` / `POST /api/nestarr/fix` — preview / apply a path fix in Radarr/Sonarr.
+- `POST /api/nestarr/plex-match/candidates` / `POST /api/nestarr/plex-match` — list what Plex offers for an unmatched film or show (`instance`, `plex_id`) / match it to one of those results (`guid`).
+- `POST /api/nestarr/plex-refresh` — refresh an item Plex holds under a MusicBrainz id only; `resolved` says whether Plex now holds it under a Plex id.
 - `POST /api/labelarr/sync` / `POST /api/labelarr/bulk-sync` — queue ARR tag → Plex label sync for one item / up to 1000 items.
 
 ## Extensions (:full image)
