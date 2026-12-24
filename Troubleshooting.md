@@ -159,6 +159,8 @@ Each pass has its own switch — see [Modules → poster_cleanarr](Modules#-post
 
 > **Gotcha:** "Library title set is empty…" or "No canonical folders for the configured instances…" in the log means `orphan_instances` doesn't name your Radarr/Sonarr instances. The pass skips rather than risk mass deletion.
 
+> **Gotcha:** "CHUB has not read the whole library of …" in the log means that a listed instance was never synced, or was deleted and added again and not synced since. The orphan check skips, because it cannot tell which posters are in use. **Sync** the instance in Settings → Instances; for a Plex, turn its libraries on first.
+
 ### `jduparr` runs forever
 
 The first run hashes the whole library and can take hours; one `jdupes` scan is stopped after 6 hours. Set `hash_database` so later runs reuse the hashes. A cancel takes effect when the current scan ends, before any relinking.
