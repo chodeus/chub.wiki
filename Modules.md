@@ -432,9 +432,11 @@ poster_cleanarr:
 
 ## 🏷️ `labelarr`
 
-Mirrors Radarr/Sonarr tags into Plex labels — tag an item `favorite` in Sonarr and it gets the `favorite` label in the mapped Plex library. Removing the tag removes the label on the next run.
+Mirrors Radarr, Sonarr and Lidarr tags into Plex labels — tag an item `favorite` in Sonarr and it gets the `favorite` label in the mapped Plex library. Removing the tag removes the label on the next run.
 
-**Setup:** add a mapping per ARR instance — `app_instance`, `labels` (the tags to mirror; a list or a comma-separated string), and `plex_instances` with their libraries. Untick **Enabled** to pause a mapping.
+For Lidarr, the artist gets the label and its albums don't. An album that already has the label loses it when its artist loses the tag.
+
+**Setup:** add a mapping per ARR instance — `app_instance`, `labels` (the tags to mirror; a list or a comma-separated string), and `plex_instances` with their libraries. A Plex instance with no library listed syncs nothing. Untick **Enabled** to pause a mapping.
 
 **Library → Label Sync** (`/media/labelarr`) shows each mapping's status and last sync, edits mappings inline, and has **Sync now**.
 

@@ -57,7 +57,8 @@ Pages under `/media/…`.
 
 - Totals across Radarr, Sonarr, Lidarr and Plex: total media, in library, missing, monitored, upcoming. Sonarr is counted at the episode level, with series and seasons as context. A Lidarr whose [card](#settingsinstances) says **not synced** is not counted.
 - **By type** and **By instance** cards.
-- **Breakdowns** by genre, decade, rating, language, status, studio, runtime, root folder and tags, plus **Recently Added**.
+- **Breakdowns** by genre, decade, rating, language, status, studio, runtime, root folder and tags. These and the **Monitored Titles** card count titles: a show or artist counts once, not once more per season or album.
+- **Recently Added** lists films, shows, artists and albums. A new show is listed once, without its seasons.
 
 ### `/media/labelarr` — Label Sync
 
