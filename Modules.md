@@ -500,8 +500,8 @@ nohl:
   source_dirs:
     - { path: /media/movies, mode: resolve }   # scan | resolve
     - { path: /media/tv,     mode: resolve }
-  exclude_profiles: []                  # quality profile names
-  exclude_movies: []
+  exclude_profiles: []                  # quality profiles to leave alone; Nohl stops when one no longer exists
+  exclude_movies: []                    # titles
   exclude_series: []
   instances: [radarr_main, sonarr_main]
 ```
@@ -545,9 +545,9 @@ Tags movies, series and artists by what their files hold: the Dolby Vision layer
 
 **Other video, audio and release group tags.** These come from what the app says about the file, so CHUB opens nothing. A series or artist gets a tag only when all its files have it, except `lossy`: one file is enough. Video tags and release groups don't apply to Lidarr. When you take a tag out of these lists, it comes off again, but only where CHUB added it.
 
-**Keep the full layer (`fel_profile`), Radarr only.** Make a quality profile in Radarr with **Upgrades Allowed** turned off, and enter its name. CHUB moves every movie with a full layer into it and moves it back once the layer is gone. [Nohl](#-nohl) leaves these movies alone too, from its next run. A PROPER or REPACK can still replace the file, unless **Propers and Repacks** in Radarr (**Settings → Media Management**) is set to *Do Not Prefer*.
+**Keep the full layer (`protect_fel`, `fel_profile`), Radarr only.** Make a quality profile in Radarr with **Upgrades Allowed** turned off, then in **Settings → Modules → Tagarr** turn on **Keep Full Layers** and pick that profile. The list shows which profiles still allow upgrades and which an instance doesn't have. CHUB moves every movie with a full layer into it and moves it back once the layer is gone. [Nohl](#-nohl) leaves these movies alone too, from its next run. A PROPER or REPACK can still replace the file, unless **Propers and Repacks** in Radarr (**Settings → Media Management**) is set to *Do Not Prefer*.
 
-> **Gotcha:** to turn this off, empty `fel_profile` and run Tagarr once more with the instance still listed. Without that run, the movies stay in the profile.
+> **Gotcha:** after you turn **Keep Full Layers** off, run Tagarr once more with the instance still picked. Without that run, the movies stay in the profile.
 
 ### Config
 
@@ -561,7 +561,8 @@ tagarr:
   audio_tags: [atmos, lossless]           # default none
   release_groups: []
   tag_prefix: ""                          # e.g. chub-
-  fel_profile: ""                         # a Radarr quality profile name; empty = off
+  protect_fel: false                      # keep movies with a full layer in fel_profile
+  fel_profile: ""                         # a Radarr quality profile name
   path_mapping:                           # default none
     - { arr_path: /movies, local_path: /media/movies }
 ```
@@ -586,7 +587,7 @@ Reports library items with no matching poster. Changes nothing.
 unmatched_assets:
   log_level: info
   ignore_folders: []
-  ignore_profiles: []                   # quality profiles
+  ignore_profiles: []                   # quality profiles; a change counts from the next media sync
   ignore_titles: []                     # an artist also skips their albums
   ignore_tags: []                       # ARR tags
   ignore_collections: []                # Plex collections
