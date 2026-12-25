@@ -536,7 +536,7 @@ Tags movies, series and artists by what their files hold: the Dolby Vision layer
 
 **Dolby Vision layer (`fel`, `mel`), Radarr only.** CHUB opens the Dolby Vision movies to look, and a movie again only when its file changed. Most take under a second. An `.mkv` with a minimal layer (`mel`) takes longer, because CHUB reads more of it to be sure. If CHUB sees your movies under another path than Radarr does, add a `path_mapping`. These two tags belong to CHUB: it also takes them off a movie that has no such layer, even where you set them by hand.
 
-**Dolby Vision profile (`dv-p5`, `dv-p7`, `dv-p8`), Radarr only.** Pick them under `video_tags`. CHUB reads the profile in the same look; a movie that holds two profiles gets both tags. Profile 7 comes from discs. Profiles 7 and 8 also play on a screen without Dolby Vision; 5 usually shows wrong colours there.
+**Dolby Vision profile (`dv-p5`, `dv-p7`, `dv-p8` and the rest), Radarr only.** Pick them under `video_tags`. CHUB reads the profile in the same look; a movie that holds two profiles gets both tags. Profile 7 comes from discs. Profiles 7 and 8 also play on a screen without Dolby Vision; 5 usually shows wrong colours there.
 
 **Other video, audio and release group tags.** These come from what the app says about the file, so CHUB opens nothing. A series or artist gets a tag only when all its files have it, except `lossy`: one file is enough. Video tags and release groups don't apply to Lidarr. When you take a tag out of these lists, it comes off again, but only where CHUB added it.
 
