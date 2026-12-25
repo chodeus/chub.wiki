@@ -34,6 +34,10 @@ None of this replaces what DAPS is — it's a fork with a different direction, n
 
 - **[fanart.tv](https://fanart.tv)** — logos and backgrounds applied by `asset_renamerr` are sourced from fanart.tv. The images and their metadata are provided by fanart.tv and its community of contributors. Using the `fanart` source requires your own free [personal API key](https://fanart.tv/get-an-api-key/).
 
+## Tools in the image
+
+- **[hdrprobe](https://github.com/matthane/hdrprobe)** and **[dovi_tool](https://github.com/quietvoid/dovi_tool)** — read a movie's Dolby Vision profile and layer for `tagarr`.
+
 ## Third-party Python libraries
 
 From `requirements.txt`:

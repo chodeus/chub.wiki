@@ -530,13 +530,15 @@ queue_cleanarr:
 
 ## 🔖 `tagarr`
 
-Tags movies, series and artists by what their files hold: the Dolby Vision layer, the video format, the audio format and the release group. It can also keep movies with a full Dolby Vision layer from being replaced.
+Tags movies, series and artists by what their files hold: the Dolby Vision layer and profile, the video format, the audio format and the release group. It can also keep movies with a full Dolby Vision layer from being replaced.
 
 **Setup:** list the `instances` and pick the tags. Leave `dry_run` on for the first run and read the log.
 
-**Dolby Vision layer (`fel`, `mel`), Radarr only.** CHUB opens each Dolby Vision movie once to look, so the first run is slow. Only `.mkv` files can be read. If CHUB sees your movies under another path than Radarr does, add a `path_mapping`. These two tags belong to CHUB: it also takes them off a movie that has no such layer, even where you set them by hand.
+**Dolby Vision layer (`fel`, `mel`), Radarr only.** CHUB opens each Dolby Vision movie once to look. Most take under a second; one with a minimal layer (`mel`) takes longer, because CHUB reads more of it to be sure, and it must be an `.mkv` file. If CHUB sees your movies under another path than Radarr does, add a `path_mapping`. These two tags belong to CHUB: it also takes them off a movie that has no such layer, even where you set them by hand.
 
-**Video, audio and release group tags.** These come from what the app says about the file, so CHUB opens nothing. A series or artist gets a tag only when all its files have it, except `lossy`: one file is enough. Video tags and release groups don't apply to Lidarr. When you take a tag out of these lists, it comes off again, but only where CHUB added it.
+**Dolby Vision profile (`dv-p5`, `dv-p7`, `dv-p8`), Radarr only.** Pick them under `video_tags`. CHUB reads the profile in the same look. Profile 7 comes from discs. Profiles 7 and 8 also play on a screen without Dolby Vision; 5 usually shows wrong colours there.
+
+**Other video, audio and release group tags.** These come from what the app says about the file, so CHUB opens nothing. A series or artist gets a tag only when all its files have it, except `lossy`: one file is enough. Video tags and release groups don't apply to Lidarr. When you take a tag out of these lists, it comes off again, but only where CHUB added it.
 
 **Keep the full layer (`fel_profile`), Radarr only.** Make a quality profile in Radarr with **Upgrades Allowed** turned off, and enter its name. CHUB moves every movie with a full layer into it and moves it back once the layer is gone. [Nohl](#-nohl) leaves these movies alone too, from its next run. A PROPER or REPACK can still replace the file, unless **Propers and Repacks** in Radarr (**Settings → Media Management**) is set to *Do Not Prefer*.
 
@@ -550,7 +552,7 @@ tagarr:
   log_level: info
   instances: [radarr_main, sonarr_main]   # default none
   dolby_vision: true                      # the fel and mel tags
-  video_tags: [hdr10plus, hevc]           # default none
+  video_tags: [hdr10plus, dv-p8]          # default none
   audio_tags: [atmos, lossless]           # default none
   release_groups: []
   tag_prefix: ""                          # e.g. chub-
