@@ -6,13 +6,13 @@ Acknowledgements for the prior work CHUB builds on.
 
 ## DAPS — the direct lineage
 
-CHUB is a fork of **[DAPS](https://github.com/Drazzilb08/daps)** by **[Drazzilb08](https://github.com/Drazzilb08)**. Twelve of the fourteen core modules — `poster_renamerr`, `jduparr`, `nohl`, `upgradinatorr`, `labelarr`, `renameinatorr`, `health_checkarr`, `border_replacerr`, `nestarr`, `poster_cleanarr`, `unmatched_assets`, `sync_gdrive` — come from DAPS, as do the Plex/ARR integration patterns, the config layout, and the idea of one dashboard for every chore.
+CHUB is a fork of **[DAPS](https://github.com/Drazzilb08/daps)** by **[Drazzilb08](https://github.com/Drazzilb08)**. Twelve of the sixteen core modules — `poster_renamerr`, `jduparr`, `nohl`, `upgradinatorr`, `labelarr`, `renameinatorr`, `health_checkarr`, `border_replacerr`, `nestarr`, `poster_cleanarr`, `unmatched_assets`, `sync_gdrive` — come from DAPS, as do the Plex/ARR integration patterns, the config layout, and the idea of one dashboard for every chore.
 
 What CHUB adds on top:
 
 - A rebranded identity (logos, palette, typography) and a RoomSketch-inspired UI redesign
-- `plex_maintenance` (split out of `poster_cleanarr`) and `asset_renamerr` (logos, square art, backgrounds)
-- Job cancellation on twelve of the fourteen core modules
+- `plex_maintenance` (split out of `poster_cleanarr`), `asset_renamerr` (logos, square art, backgrounds), `queue_cleanarr` (stuck downloads) and `tagarr` (tags for what a file holds)
+- Job cancellation on fourteen of the sixteen core modules
 - Live run-state updates over server-sent events
 - Duplicate and folder-collision review
 - System-health snapshots captured every 6 hours with 30-day retention
