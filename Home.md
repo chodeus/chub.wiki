@@ -32,7 +32,7 @@ Already running? See the [UI Guide](UI-Guide), [Kometa Integration](Kometa-Integ
 
 - **Posters** — renames to match ARR/Plex naming and applies them through Kometa or straight to Plex, optimizes file size, re-applies brand/holiday borders, pulls sets from Google Drive, cleans up orphans and stale copies. Also applies logos, square art, and backgrounds from local files or fanart.tv.
 - **Media** — one search across every instance, finds duplicates and folder collisions, flags incomplete metadata, reports ARR↔Plex mismatches and nested folders, mirrors ARR tags into Plex labels, and shows library statistics.
-- **Chores** — 14 built-in modules (upgrade searches, rename sweeps, health checks, hardlink audits, Google Drive sync, Plex maintenance, etc.) run on hourly, daily, weekly, monthly or cron schedules, or on demand. The `full` image adds a CL2K poster maker and a poster self-healer.
+- **Chores** — 16 built-in modules (upgrade searches, rename sweeps, health checks, hardlink audits, Google Drive sync, Plex maintenance, etc.) run on hourly, daily, weekly, monthly or cron schedules, or on demand. The `full` image adds a CL2K poster maker and a poster self-healer.
 - **Webhooks** — Sonarr/Radarr/Tautulli events trigger a poster job the moment a new item lands. CHUB can add its webhook to your *arrs for you.
 
 ## What CHUB is not

@@ -2,7 +2,7 @@
 
 # Modules
 
-CHUB ships fourteen core modules. Each is a chore you can schedule or run on demand, with its own section in `config.yml` and its own page under **Settings → Modules**.
+CHUB ships sixteen core modules. Each is a chore you can schedule or run on demand, with its own section in `config.yml` and its own page under **Settings → Modules**.
 
 > **🧩 `full` image extensions.** [`cl2k_maker`](#-cl2k_maker) and [`poster_self_heal`](#-poster_self_heal) ship only in the `full` image (`ghcr.io/chodeus/chub:full`, or `vX.Y.Z-full`). On `latest` they are switched off: no config section, no settings page. See [Installation → Image tags](Installation#image-tags).
 
@@ -21,6 +21,8 @@ Each **Config** block below shows the default values unless a comment says other
 - 🏷️ [labelarr](#-labelarr) — mirror ARR tags into Plex labels
 - 🔍 [jduparr](#-jduparr) — hardlink duplicate media files
 - 🔗 [nohl](#-nohl) — find and replace non-hardlinked media
+- 📥 [queue_cleanarr](#-queue_cleanarr) — clear stuck downloads your library no longer needs
+- 🔖 [tagarr](#-tagarr) — tag media by what its files hold, and keep full Dolby Vision layers
 - ❓ [unmatched_assets](#-unmatched_assets) — report media without posters
 - ⬆️ [upgradinatorr](#-upgradinatorr) — trigger ARR upgrade searches
 - ✏️ [renameinatorr](#-renameinatorr) — apply ARR naming to existing files
@@ -61,6 +63,8 @@ Each **Config** block below shows the default values unless a comment says other
 | `labelarr` | Mirror ARR tags into Plex labels | Yes | No |
 | `jduparr` | Hardlink duplicate media files with jdupes | After the current scan | No |
 | `nohl` | Find non-hardlinked media and replace it through the ARR | Yes | No (has `scan` mode) |
+| `queue_cleanarr` | Clear stuck downloads the library no longer needs | Yes | No |
+| `tagarr` | Tag media by what its files hold; keep full Dolby Vision layers | Yes | No |
 | `upgradinatorr` | Trigger ARR upgrade searches | Yes | No |
 | `renameinatorr` | Apply ARR naming to existing files | Yes | No |
 | `health_checkarr` | Delete items removed from TMDB/TVDB | Yes | No |
@@ -500,6 +504,59 @@ nohl:
   exclude_movies: []
   exclude_series: []
   instances: [radarr_main, sonarr_main]
+```
+
+---
+
+## 📥 `queue_cleanarr`
+
+Clears stuck downloads that your library no longer needs: Radarr, Sonarr or Lidarr won't import them, and the library already has as good a file for all of it. CHUB gives the torrent its post-import category and takes it out of the queue. **The torrent stays in your download client and keeps seeding.** CHUB never blocklists, imports or deletes a download.
+
+**Setup:** list the `instances`. In each of those apps, set a **Post-Import Category** on the download client (**Settings → Download Clients**). Without one, CHUB lists the download under *Needs You* and leaves it. Leave `dry_run` on for the first run and read the log.
+
+`min_age_hours` counts from the grab, not from the end of the download. **Library → Stuck Downloads** (`/media/queue`) shows every stuck download and what it needs, before or after a run.
+
+### Config
+
+```yaml
+queue_cleanarr:
+  dry_run: true
+  log_level: info
+  instances: [radarr_main, sonarr_main]   # default none
+  min_age_hours: 24                       # 0 = no wait
+```
+
+---
+
+## 🔖 `tagarr`
+
+Tags movies, series and artists by what their files hold: the Dolby Vision layer, the video format, the audio format and the release group. It can also keep movies with a full Dolby Vision layer from being replaced.
+
+**Setup:** list the `instances` and pick the tags. Leave `dry_run` on for the first run and read the log.
+
+**Dolby Vision layer (`fel`, `mel`), Radarr only.** CHUB opens each Dolby Vision movie once to look, so the first run is slow. Only `.mkv` files can be read. If CHUB sees your movies under another path than Radarr does, add a `path_mapping`. These two tags belong to CHUB: it also takes them off a movie that has no such layer, even where you set them by hand.
+
+**Video, audio and release group tags.** These come from what the app says about the file, so CHUB opens nothing. A series or artist gets a tag only when all its files have it, except `lossy`: one file is enough. Video tags and release groups don't apply to Lidarr. When you take a tag out of these lists, it comes off again, but only where CHUB added it.
+
+**Keep the full layer (`fel_profile`), Radarr only.** Make a quality profile in Radarr with **Upgrades Allowed** turned off, and enter its name. CHUB moves every movie with a full layer into it and moves it back once the layer is gone. [Nohl](#-nohl) leaves these movies alone too, from its next run. A PROPER or REPACK can still replace the file, unless **Propers and Repacks** in Radarr (**Settings → Media Management**) is set to *Do Not Prefer*.
+
+> **Gotcha:** to turn this off, empty `fel_profile` and run Tagarr once more with the instance still listed. Without that run, the movies stay in the profile.
+
+### Config
+
+```yaml
+tagarr:
+  dry_run: true
+  log_level: info
+  instances: [radarr_main, sonarr_main]   # default none
+  dolby_vision: true                      # the fel and mel tags
+  video_tags: [hdr10plus, hevc]           # default none
+  audio_tags: [atmos, lossless]           # default none
+  release_groups: []
+  tag_prefix: ""                          # e.g. chub-
+  fel_profile: ""                         # a Radarr quality profile name; empty = off
+  path_mapping:                           # default none
+    - { arr_path: /movies, local_path: /media/movies }
 ```
 
 ---

@@ -53,6 +53,15 @@ Pages under `/media/…`.
 - **Collections** — rename or delete a collection (its media is not deleted).
 - **Library Maintenance** — orphaned cache rows (cache entries whose ARR item is gone, with a purge) and movies and shows with incomplete metadata.
 
+### `/media/queue` — Stuck Downloads
+
+Every download that Radarr, Sonarr or Lidarr won't import, read live from the instances picked in [`queue_cleanarr`](Modules#-queue_cleanarr). The page moves nothing.
+
+- **Needs You** — import or remove these in their own app. Each row gives CHUB's reason and the app's own message.
+- **Could Not Check** — a read failed, so CHUB leaves them alone. Refresh to try again.
+- **Not Needed** — your library already has as good a file. The next Queue Cleanarr run takes these out of the queue, unless Dry Run is on.
+- **Waiting** — the same, but grabbed less than the minimum age ago.
+
 ### `/media/statistics` — Library Statistics
 
 - Totals across Radarr, Sonarr, Lidarr and Plex: total media, in library, missing, monitored, upcoming. Sonarr is counted at the episode level, with series and seasons as context. A Lidarr whose [card](#settingsinstances) says **not synced** is not counted.
