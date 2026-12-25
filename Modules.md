@@ -534,7 +534,7 @@ Tags movies, series and artists by what their files hold: the Dolby Vision layer
 
 **Setup:** list the `instances` and pick the tags. Leave `dry_run` on for the first run and read the log.
 
-**Dolby Vision layer (`fel`, `mel`), Radarr only.** CHUB opens each Dolby Vision movie once to look. Most take under a second; one with a minimal layer (`mel`) takes longer, because CHUB reads more of it to be sure, and it must be an `.mkv` file. If CHUB sees your movies under another path than Radarr does, add a `path_mapping`. These two tags belong to CHUB: it also takes them off a movie that has no such layer, even where you set them by hand.
+**Dolby Vision layer (`fel`, `mel`), Radarr only.** CHUB opens the Dolby Vision movies to look, and a movie again only when its file changed. Most take under a second. An `.mkv` with a minimal layer (`mel`) takes longer, because CHUB reads more of it to be sure. If CHUB sees your movies under another path than Radarr does, add a `path_mapping`. These two tags belong to CHUB: it also takes them off a movie that has no such layer, even where you set them by hand.
 
 **Dolby Vision profile (`dv-p5`, `dv-p7`, `dv-p8`), Radarr only.** Pick them under `video_tags`. CHUB reads the profile in the same look. Profile 7 comes from discs. Profiles 7 and 8 also play on a screen without Dolby Vision; 5 usually shows wrong colours there.
 
