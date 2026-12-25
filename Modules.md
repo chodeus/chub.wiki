@@ -536,7 +536,12 @@ Tags movies, series and artists by what their files hold: the Dolby Vision layer
 
 **Dolby Vision layer (`fel`, `mel`), Radarr only.** CHUB opens the Dolby Vision movies to look, and a movie again only when its file changed. Most take under a second. An `.mkv` with a minimal layer (`mel`) takes longer, because CHUB reads more of it to be sure. If CHUB sees your movies under another path than Radarr does, add a `path_mapping`. These two tags belong to CHUB: it also takes them off a movie that has no such layer, even where you set them by hand.
 
-**Dolby Vision profile (`dv-p5`, `dv-p7`, `dv-p8` and the rest), Radarr only.** Pick them under `video_tags`. CHUB reads the profile in the same look; a movie that holds two profiles gets both tags. Profile 7 comes from discs. Profiles 7 and 8 also play on a screen without Dolby Vision; 5 usually shows wrong colours there.
+**More about the Dolby Vision (`dv-` tags), Radarr only.** Pick them under `video_tags`. CHUB learns all of it in the same look.
+
+- **Profile**: `dv-p5`, `dv-p7`, `dv-p8` and the rest. A movie that holds two profiles gets both tags. Profile 7 comes from discs. Profiles 7 and 8 also play on a screen without Dolby Vision; 5 usually shows wrong colours there.
+- **Exact profile**: `dv-p8-1` is profile 8.1 (plays as HDR10 without Dolby Vision), `dv-p8-2` is 8.2 (as SDR) and `dv-p8-4` is 8.4 (as HLG). Profiles 10 and 20 have such tags too. The tag has a dash because Radarr allows no dot.
+- **Metadata version**: `dv-cm2-9` and `dv-cm4-0`. A movie that holds both versions gets both tags.
+- **Brighter full layer**: `dv-fel-brighter` marks a movie whose full layer (`fel`) was mastered brighter than the picture under it. CHUB takes this from the film's own data and does not measure the picture, so a movie without the tag can still be one.
 
 **Other video, audio and release group tags.** These come from what the app says about the file, so CHUB opens nothing. A series or artist gets a tag only when all its files have it, except `lossy`: one file is enough. Video tags and release groups don't apply to Lidarr. When you take a tag out of these lists, it comes off again, but only where CHUB added it.
 
