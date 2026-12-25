@@ -500,8 +500,8 @@ nohl:
   source_dirs:
     - { path: /media/movies, mode: resolve }   # scan | resolve
     - { path: /media/tv,     mode: resolve }
-  exclude_profiles: []                  # quality profiles to leave alone; Nohl stops when one no longer exists
-  exclude_movies: []                    # titles
+  exclude_profiles: []                  # quality profiles to leave alone; Nohl follows a renamed one, and stops when no picked instance has it
+  exclude_movies: []                    # titles, in any letter case, with or without accents
   exclude_series: []
   instances: [radarr_main, sonarr_main]
 ```
