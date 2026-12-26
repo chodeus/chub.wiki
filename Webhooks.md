@@ -90,7 +90,7 @@ Also catches items added on the Plex side that the *arrs never see.
 CHUB works out which instance sent each webhook:
 
 1. **`?instance=<name>`** in the URL (or an `X-Chub-Instance: <name>` header) names the instance outright. Auto-setup always adds it. Use the exact instance name from **Settings → Instances**.
-2. Otherwise, by the **caller's IP**. A Docker service name like `sonarr` is resolved automatically. Two instances on the **same** IP but different ports are told apart by the **Application URL**, then the **Instance Name** in the webhook, so give each Sonarr/Radarr its own (*arr **Settings → General**).
+2. Otherwise, by the **caller's IP**. A Docker service name like `sonarr` is resolved automatically. Two instances on the **same** IP but different ports, or different paths behind one proxy, are told apart by the **Application URL**, then the **Instance Name** in the webhook, so give each Sonarr/Radarr its own (*arr **Settings → General**).
 3. **Behind a reverse proxy** (Traefik/nginx/Caddy) the caller's IP is the proxy's. CHUB honors `X-Forwarded-For` from any proxy listed in `general.trusted_proxies` (default `private` = any LAN / loopback / Docker address); a forged header from an untrusted caller is ignored.
 
 A webhook from an instance that is turned off in **Settings → Instances** is ignored.
