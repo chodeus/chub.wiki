@@ -141,7 +141,7 @@ Optional tools — the CL2K poster maker (`cl2k`) and poster self-heal (`poster_
 3. Run the linters and tests, and build the frontend, before pushing.
 4. Use a Conventional Commits title (`feat: …`, `fix: …`). release-please writes `CHANGELOG.md` from it; don't edit that file by hand.
 
-**Releases and images.** A push to `main` that changes code publishes `:latest` and `:full` once CI passes. release-please keeps a release PR open on `main`; merging it tags `vX.Y.Z` and publishes `vX.Y.Z`, `X.Y.Z`, and their `-full` twins, plus fresh `:latest` and `:full`.
+**Releases and images.** A push to `main` that changes code publishes `:main` and `:full` once CI passes. release-please keeps a release PR open on `main`; merging it tags `vX.Y.Z` and publishes `vX.Y.Z`, `X.Y.Z`, their `-full` twins, and `:latest`. Between releases, `:latest` is rebuilt from the newest release when a system package or a base image gets an update; a new Python 3.x or a new major Node waits for the next release.
 
 ---
 **Next:** [REST API](Developer-API) · **Related:** [Configuration](Configuration), [Modules](Modules)

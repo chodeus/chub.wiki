@@ -54,7 +54,7 @@ Once running, open **http://<unraid-host>:8000** and follow [First Run](First-Ru
 
 - **Auto-start** under **Advanced view** to bring CHUB up with the array.
 - Unraid writes as `99:100`; CHUB runs as the same pair by default, so appdata is writable out of the box. More on [PUID/PGID](Installation#puid--pgid--permissions).
-- **Pinning:** a release tag (`ghcr.io/chodeus/chub:vX.Y.Z`, or `vX.Y.Z-full`) is more stable than `:latest`, which moves with every change on `main`.
+- **Pinning:** a release tag (`ghcr.io/chodeus/chub:vX.Y.Z`, or `vX.Y.Z-full`) stays on that release. `:latest` moves to each new release, and `:full` moves with every change on `main`.
 
 ---
 **Next:** [First Run](First-Run) · **Related:** [Installation](Installation)

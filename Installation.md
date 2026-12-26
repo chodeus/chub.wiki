@@ -14,11 +14,11 @@ Run CHUB in Docker from `ghcr.io/chodeus/chub`. This page also holds the PUID/PG
 
 | Tag | What you get |
 | --- | --- |
-| `latest` | Core CHUB, kept minimal (~210 MB compressed). |
-| `full` | `latest` plus the extension tools: the CL2K poster maker and the poster self-heal module (~345 MB). |
-| `vX.Y.Z` / `vX.Y.Z-full` | The same two images pinned to a release. |
+| `latest` | The newest release of core CHUB, kept minimal (~210 MB compressed). System package updates arrive between releases; changes to CHUB wait for the next one. |
+| `full` | Every change as soon as it is merged, plus the extension tools: the CL2K poster maker and the poster self-heal module (~345 MB). |
+| `vX.Y.Z` / `vX.Y.Z-full` | One release, without and with the extension tools. |
 
-You can switch between `latest` and `full` either way; your config folder works with both.
+You can switch between `latest` and `full` either way; your config folder works with both. `full` can be ahead of the newest release: a move from `full` to `latest` can take you back to that release, and a setting newer than it is dropped the next time CHUB saves its config.
 
 ## Docker Compose (recommended)
 
